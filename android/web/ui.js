@@ -1,5 +1,8 @@
 'use strict';
 const paths={
+ draftPages:'M3 7h13v14H3z M7 3h13v14 M6 11h7 M6 15h6',
+ discard:'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',
+ grid:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
  palette:'M12 3a9 9 0 1 0 0 18h1a2 2 0 0 0 1.6-3.2 2 2 0 0 1 1.6-3.2H18c5.5 0 4-11.6-6-11.6zM7.5 12h.1M10 8h.1m4.3-.4h.1m2.9 3h.1',
  video:'M3 5h12v14H3zM15 10l6-4v12l-6-4',
  mic:'M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6',
@@ -25,6 +28,7 @@ const paths={
  image:'M4 3h16a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1 M3 17l5-5 4 4 4-6 5 6 M10 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0',
  right:'M9 5l7 7-7 7',back:'M15 5l-7 7 7 7',forward:'M4 12h16m-7-7 7 7-7 7',
  mark:'M5 4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17l-7-5-7 5z',
+ pushpin:'M15 3l6 6-2 2-2-1-4 5v3l-1 1-7-7 1-1h3l5-4-1-2z M9 15l-6 6',
  edit:'M4 16L16 4l4 4L8 20l-5 1z M13 7l4 4',
  pin:'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0 M15 10a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
  share:'M4 12v9h16v-9M12 16V3m-5 5 5-5 5 5',
@@ -52,18 +56,30 @@ function row(action,title,small='',k='',photo='',saved=false){
 function bar(title,extra=''){return `<div class="bar">${circle('back','back','返回')}<h2>${esc(title)}</h2><span>${extra}</span></div>`;}
 function section(title,extra=''){return `<div class="section"><h2>${esc(title)}</h2>${extra}</div>`;}
 function empty(k,title,hint,action=''){return `<div class="empty panel">${icon(k,31)}<h3>${esc(title)}</h3><p>${esc(hint)}</p>${action}</div>`;}
-function head(){return `<header><div class="brand"><img src="yuji.png" alt="">羽迹</div><div>${circle('guide','search','搜索鸟种')+circle('stars','mark','我的收藏')}</div></header>`;}
+function head(title='羽迹',actions){
+ const buttons=actions||circle('guide','search','搜索鸟种')+circle('stars','mark','我的收藏');
+ return '<header class="app-head'+(actions?' social-head':'')+'"><div class="brand"><img src="yuji.png" alt=""><span>'+esc(title)+'</span></div><div class="brand-tools">'+buttons+'</div></header>';
+}
 function choices(){return `<div class="pairs top">${btn('photo:camera','拍照识别','primary','camera')+btn('photo:album','相册选图','secondary','image')}</div>`;}
 let timer;
 function toast(s){
  clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3000);
 }
 function sheet(title,desc,actions){
+ Motion.clearExit();
  document.body.classList.add('hasSheet');
  overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
  Typing.schedule();
 }
-function closeSheet(){if(document.getElementById('look'))Look.release();if(document.getElementById('plan'))Layout.release();if(document.getElementById('bookTitle'))Studio.cancelPicks();document.body.classList.remove('hasSheet');overlay.innerHTML='';}
+function closeSheet(animate=false){
+ if(overlay.querySelector('.sign-in'))SocialUI.cancelAuth();
+ Transfer.cancel();
+ if(document.getElementById('look'))Look.release();
+ if(document.getElementById('plan'))Layout.release();
+ if(document.getElementById('bookTitle'))Studio.cancelPicks();
+ if(animate===true)Motion.exit();
+ document.body.classList.remove('hasSheet');overlay.innerHTML='';
+}
 function dateNow(){
  const d=new Date();
  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');

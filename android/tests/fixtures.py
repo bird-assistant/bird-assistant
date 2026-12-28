@@ -34,3 +34,17 @@ window.Field={
  remove:()=>{},clearExports:()=>{},send:(x,s)=>window.sent=[x.length,s]
 }
 """
+
+
+def assert_uncropped(page, selector, limit):
+    """Check the photo's own box, including the landscape height constraint."""
+    photo = page.locator(selector + ':visible').last
+    photo.evaluate('img => img.decode()')
+    w, h, iw, ih, ceiling, fill, radius = photo.evaluate("""img=>{
+      const s=getComputedStyle(img);
+      return [img.offsetWidth,img.offsetHeight,img.naturalWidth,img.naturalHeight,
+              innerHeight,s.backgroundColor,s.borderTopLeftRadius];
+    }""")
+    assert iw and ih and w and h
+    assert abs(w - iw*h/ih) <= 2 and h <= ceiling*limit+1, (selector, w, h, iw, ih, ceiling)
+    assert fill == 'rgba(0, 0, 0, 0)' and radius == '0px', (selector, fill, radius)

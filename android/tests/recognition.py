@@ -30,7 +30,8 @@ def review(browser, w, h, dark):
     if dark:
         p.add_style_tag(content='body{font-size:20px} small{font-size:16px}')
     ev(multi)
-    p.wait_for_function("document.querySelector('.target-frame img').naturalWidth>0")
+    p.locator('.target-frame img').first.evaluate('node => node.decode()')
+    assert ev("document.querySelector('.target-frame img').naturalWidth>0")
     p.wait_for_timeout(180)
     assert ev("""() => {
       const rect=s=>document.querySelector(s).getBoundingClientRect(), im=rect('.target-frame img'),
@@ -124,9 +125,10 @@ def review(browser, w, h, dark):
     click('rec:cloud')
     assert '连接鸟友号' in p.locator('.sheet').inner_text() and ev("cloudCalls.length===0")
     click('so:account')
-    p.fill('#pairCode','23456789ABCD')
+    p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','23456789ABCD')
     click('so:pair')
-    p.wait_for_function("SocialUI.own()")
+    p.wait_for_selector('#pairCode',state='detached')
+    assert ev("!!SocialUI.own()")
     click('focus')
     click('resume')
     click('rec:cloud')

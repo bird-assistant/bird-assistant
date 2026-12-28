@@ -9,7 +9,7 @@ import java.util.*;
 import org.json.*;
 
 final class BookHub {
-    static final int PICK=41;
+    static final int PICK=44;
     static final String BOOK="book_[0-9a-f]{32}";
     private final Main app;
     private final File library,temporary;

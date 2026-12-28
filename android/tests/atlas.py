@@ -16,13 +16,14 @@ with sync_playwright() as engine:
  b=engine.chromium.launch(executable_path=os.environ["CHROME"],args=['--no-sandbox'])
  for w,h,dark in ([(393,852,False),(320,568,True),(812,375,False),(680,791,True)]):
     errors=[];p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN')
+    p.set_default_navigation_timeout(18000)
     p.set_default_timeout(3500);p.on('pageerror',lambda e:errors.append(str(e)))
     p.route('**/*',fixtures.handler);p.add_init_script(fixtures.mock)
     p.goto('https://appassets.androidplatform.net/index.html');p.wait_for_selector('.hero')
     ev=p.evaluate
     if dark:ev('patch({dark:true});render()')
     def tap(a):
-        prefix='.sheet ' if p.locator('.sheet').count() else ''
+        prefix='.sheet ' if p.locator('#overlay .sheet').count() else ''
         p.locator(prefix+'[data-act="'+a+'"]:visible').first.tap()
     def shot(n):
         p.wait_for_timeout(270)
@@ -89,14 +90,22 @@ with sync_playwright() as engine:
             p.wait_for_timeout(285)
         c=p.context.new_cdp_session(p)
         flick('.dock-grip',0,76)
-        assert ev("$('.atlas-dock').dataset.open==='1'")
+        assert ev("$('.atlas-dock').dataset.open==='0'")
+        flick('.dock-grip',0,-83)
+        assert ev("$('.atlas-dock').dataset.open==='2'")
+        tap('geo:preview');p.wait_for_timeout(260)
         flick('.atlas-item button',-78,0)
-        assert ev("$('.atlas-item b').textContent==='苍鹭'&&$('.map-dot.selected')&&!overlay.firstChild")
+        assert ev("$('.atlas-item b').firstChild.textContent==='苍鹭'&&$('.site-origin').textContent==='羽迹'&&$('.map-dot.selected')&&!overlay.firstChild")
         flick('.dock-grip',0,-94)
         assert ev("$('.atlas-dock').dataset.open==='2'")
-    tap('geo:record,1');tap('geo:record,1');shot('record')
-    tap('close');tap('geo:minus');tap('geo:plus')
-    p.fill('#place-search','鸳鸯');p.locator('#place-search').blur();shot('find')
+    tap('geo:record,1');shot('record')
+    tap('fp:exit');tap('geo:minus');tap('geo:plus')
+    # Open the field through the same tap path as a touch keyboard.
+    query=p.locator('#place-search')
+    query.tap()
+    p.keyboard.insert_text('鸳鸯')
+    assert query.input_value()=='鸳鸯'
+    p.locator('#place-search').blur();shot('find')
     assert p.locator('.map-dot').count()==1
     if w==393:
         p.focus('#place-search');ev('window.origSearch=$("#place-search")')
@@ -115,7 +124,7 @@ with sync_playwright() as engine:
     tap('geo:layers');tap('geo:forgetFix')
     tap('geo:layers');tap('geo:radius');tap('geo:setRadius,5');tap('geo:fix,0')
     p.wait_for_selector('.geo-me');assert '5 km' in p.locator('.atlas-watch').inner_text()
-    tap('geo:locate');assert not p.locator('.sheet').count()
+    tap('geo:locate');assert not p.locator('#overlay .sheet').count()
     tap('geo:clearWatch');ev("Atlas.act('fit')");p.locator('[data-act^="geo:focus,"]').first.tap()
     shot('position')
     tap('geo:places');tap('geo:markCenter')
@@ -218,10 +227,10 @@ with sync_playwright() as engine:
         tap('close')
         tap('geo:tiles');tap('geo:hide')
         ev("delete Field.mapRequest")
-    tap('geo:layers');tap('geo:finder')
+    tap('geo:layers');tap('geo:watchPicker')
     p.locator('[data-taxon]').nth(0).tap();p.locator('[data-taxon]').nth(1).tap()
     shot('finder');tap('geo:watch')
-    assert p.locator('.atlas-watch [data-act="geo:finder"]').count()==2
+    assert p.locator('.atlas-watch [data-act="geo:watchPicker"]').count()==2
     tap('geo:clearWatch')
     ev('''Field.nearby=(s,n,w,e,t,cursor)=>{window.sentCursor=cursor;
       receive('area'+t,JSON.stringify({items:network.map.items,nextCursor:cursor?'':'v2|recent|date',total:14}));}''')

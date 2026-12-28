@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib, json, subprocess, os
 base=Path(__file__).resolve().parents[1]
-apk=base/'.build/Yuji-0.5.6.apk'
+apk=base/'.build/Yuji-0.5.18.apk'
 bt=Path(os.environ.get('BUILD_TOOLS',str(Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0')))
 with ZipFile(apk) as z:
     assert z.testzip() is None
@@ -19,6 +19,12 @@ with ZipFile(apk) as z:
         assert fn in z.read('assets/paper.js')
     for asset in ['cloud-scroll-left','cloud-scroll-right','sharing-whisper','swan-black','swan-ivory','swan-cygnet']:
         assert Image.open(BytesIO(z.read('assets/'+asset+'.png'))).width > 80
+    atlas=Image.open(BytesIO(z.read('assets/pelican.png')))
+    assert atlas.size==(4*352,3*348)
+    alpha=atlas.convert("RGBA").getchannel("A")
+    for y in range(0,atlas.height,348):
+        for x in range(0,atlas.width,352):
+            assert alpha.crop((x,y,x+352,y+348)).getextrema()==(0,255)
     assert b'renderJournal' in z.read('assets/paper.js')
     assert len([n for n in z.namelist() if n.startswith('assets/art-') and n.endswith('.jpg')])==30
     assert len([n for n in z.namelist() if n.startswith('assets/art-') and n.endswith('.png')])==33
@@ -28,12 +34,18 @@ with ZipFile(apk) as z:
     assert labels[166][:2]==['鸳鸯','Aix galericulata']
     assert labels[567][:2]==['苍鹭','Ardea cinerea']
     assert len(labels)>=964
+    illustrated=[b[4]['image'] for b in labels if b[4].get('image')]
+    assert len(illustrated)>60 and sum('wing' in b[4] for b in labels)>1500
+    for entry in illustrated:
+        assert entry['license'] in ('CC BY 4.0','CC0 1.0') and entry['credit'] and entry['sourceUrl'] and entry['licenseUrl']
+        Image.open(BytesIO(z.read('assets/'+entry['src']))).verify()
     for abi in ['armeabi-v7a','arm64-v8a','x86','x86_64']:
         assert z.read('lib/'+abi+'/libtensorflowlite_jni.so').startswith(b'\x7fELF')
     assert z.read('classes.dex').startswith(b'dex\n')
     assert Image.open(BytesIO(z.read('assets/yuji.png'))).convert('RGBA').tobytes()==Image.open(BytesIO(z.read('res/drawable-nodpi-v4/yuji.png'))).convert('RGBA').tobytes()
 info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),'dump','badging',str(apk)]).decode()
-assert "package: name='cn.yuji.field.studio' versionCode='15' versionName='0.5.6'" in info
+app="cn.yuji.field.studio"+(".preview" if os.getenv("YUJI_PREVIEW")=="1" else "")
+assert f"package: name='{app}' versionCode='27' versionName='0.5.18'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
 assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA","android.permission.RECORD_AUDIO"}
 print('Passed packaged files, model label mapping, platform and permission checks')
@@ -50,7 +62,7 @@ def component(name):
     return matches[0]
 for name in ('Viewfinder','Transfers'):
     assert re.search(r'android:exported\([^\n]*\)0x0\s',component(name)),name
-assert '"cn.yuji.field.studio.files"' in component('Transfers')
+assert f'"{app}.files"' in component('Transfers')
 assert re.search(r'android:exported\([^\n]*\)0xffffffff',component('Main'))
 with ZipFile(apk) as z:
     dex=z.read('classes.dex')

@@ -231,7 +231,7 @@ const SoundEvidence=(()=>{
   if(!removed.size)return;
   if(next)removed.delete(next.src);
   for(const r of after.records)if(r.sound)removed.delete(r.sound.src);
-  for(const path of removed)native.remove(path);
+  Studio.release(removed);
  }
  return {summary,act,result,begin,release,onlineResult,cancelOnline};
 })();

@@ -47,7 +47,7 @@ body.framing{overflow:hidden}
 }
 
 .pick-record{display:flex;width:100%;background:var(--pale);color:var(--green);min-height:54px}
-.record-image{position:relative;border-radius:16px;background:var(--pale);overflow:hidden}
-.record-image>div{display:flex;justify-content:center}
-.record-image button{font-size:14px;color:var(--green)}
+.record-image{position:relative;margin:6px 0 12px}
+.record-image>div{display:flex;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.record-image button{min-height:44px;font-size:14px;color:var(--green);background:var(--pale);border-radius:22px;margin:2px 4px}
 .record-image .scene{max-height:230px}

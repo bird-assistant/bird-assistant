@@ -116,6 +116,7 @@ BRIDGE_SETUP = """() => {
 
 def run_viewport(browser, w, h, dark):
     p = browser.new_page(viewport=dict(width=w, height=h), is_mobile=True, has_touch=True, reduced_motion='reduce')
+    p.set_default_navigation_timeout(18000)
     p.set_default_timeout(6000)
     errors = []
     p.on('pageerror', lambda e: errors.append(str(e)))
@@ -185,11 +186,17 @@ def run_viewport(browser, w, h, dark):
     p.wait_for_timeout(80)
     assert '多模态交叉支持' in p.locator('.enc-ledger').inner_text()
     assert ev("document.documentElement.scrollWidth<=innerWidth"), (w, h, dark)
+    assert ev('''() => {
+      const strip=document.querySelector('.enc-strip');
+      return strip.scrollWidth<=strip.clientWidth+1 &&
+        [...strip.querySelectorAll('.enc-card-pick span')].every(label=>label.scrollHeight<=label.clientHeight+1) &&
+        strip.querySelectorAll('.enc-card-pick[aria-pressed="true"]').length===1;
+    }'''), (w, h, dark)
     p.screenshot(path=shots / f'encounter-{w}-{"dark" if dark else "light"}.png')
 
     # 4. Pair account and run explicit opt-in online bound review (photo + BirdNET)
     ev("act('connect');act('so:account')")
-    p.fill('#pairCode', '23456789ABCD')
+    p.click('[data-act="so:auth,pair"]');p.fill('#pairCode', '23456789ABCD')
     click('so:pair')
     p.wait_for_function("() => SocialUI.own()")
     ev("act('enc:open')")

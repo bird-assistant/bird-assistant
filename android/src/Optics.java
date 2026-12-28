@@ -8,6 +8,14 @@ final class Optics {
     static int relative(int sensor,int display){
         return (sensor-display+360)%360;
     }
+    // Keep Camera2 facing constants out of this host-tested geometry class.
+    static int facingRotation(int sensor,int display,boolean front){
+        return relative(sensor,front?-display:display);
+    }
+    // Prefer a rear lens. For webcam-only hosts prefer external to front.
+    static int lensGroup(boolean rear,boolean external,int jpeg,int preview){
+        return jpeg<1||preview<1?-1:rear?0:external?1:2;
+    }
     // Map a touch on a fitted rear preview back into the active sensor rectangle.
     // Camera2 zoomRatio already reports post-zoom coordinates, so use crop=1 there.
     static int[] meter(float x,float y,int rotation,int left,int top,int width,int height,

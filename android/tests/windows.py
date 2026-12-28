@@ -122,10 +122,14 @@ def run(browser,w,h):
     assert p.locator('.map-dot').count()==(2 if w==640 else 3)
     assert ev("Array.from(document.querySelectorAll('.map-dot b')).reduce((s,e)=>s+Number(e.textContent),0)===4")
     p.locator('[data-act="geo:pin,0,1"]').click()
-    assert p.locator('.atlas-item b').inner_text()=='苍鹭'
+    assert p.locator('.atlas-item b').evaluate_all('els=>els.map(el=>el.firstChild.textContent)')==['鸳鸯','苍鹭']
     shot('cluster')
-    press('geo:expand');press('geo:record,3')
-    assert p.locator('.atlas-item b').inner_text()=='黑天鹅'
+    press('geo:record,1');assert '苍鹭' in p.locator('.sighting-body').inner_text()
+    press('fp:back');press('geo:regional')
+    press('geo:record,3');assert '黑天鹅' in p.locator('.sighting-body').inner_text()
+    press('fp:back');press('geo:focus,3')
+    assert p.locator('.atlas-item.picked b').evaluate('el=>el.firstChild.textContent')=='黑天鹅'
+    press('geo:preview')
     press('geo:layers');press('geo:retry');ev('receive("net"+query[2],"bad-data")');shot('retry')
     assert ev('failed')
     press('geo:layers');press('geo:retry');ev('window.stale=query[2]');press('back')

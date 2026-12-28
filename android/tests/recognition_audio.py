@@ -39,7 +39,10 @@ def run(tmp):
         session = client.post(root + "android/session", json={"code": link.json()["code"]})
         android = auth(session.json()["token"])
         assert client.get(root + "account", headers=android).status_code == 200
-        assert client.get(root + "encounters/capabilities", headers=android).status_code == 403
+        encounter = client.get(root + "encounters/capabilities", headers=android)
+        assert encounter.status_code == 200
+        assert encounter.json()["maxPhotos"] == 4 and encounter.json()["maxAudio"] == 1
+        assert client.get(root + "encounters/capabilities").status_code == 401
         source = tone()
         files = {"audio": ("tone.wav", source, "audio/wav")}
         assert audio.get(path, headers=android).status_code == 401
@@ -54,7 +57,7 @@ def run(tmp):
         for changed in ("source_sha256", "principal_sha256"):
             altered = {**proof, changed: "0" * 64}
             assert audio.post(path, headers=user, files=files, data=altered).status_code == 409
-        print("3 s WAV, real FFmpeg, mock engine. Android account 200, encounter 403, audio GET/POST 401.")
+        print("3 s WAV, real FFmpeg, mock engine. Android account 200, encounter 200, guest encounter 401, audio GET/POST 401.")
         print("Test mobile session audio 200, owner and file mismatch 409.")
 
 

@@ -14,15 +14,35 @@ from playwright.sync_api import sync_playwright
 from fixtures import assets, mock
 
 old=Path(sys.argv[1])
-v50=hashlib.sha256(old.read_bytes()).hexdigest()=="a0a8e27005984ad8fe7aef8af1b74ec58cc6019b6b1b4b259b75570e6469c7db" or hashlib.sha256(old.read_bytes()).hexdigest()=='b7aa11fb21b143350bfbc256c862a878f8ca06df80abbc2cf326a9a82791aefe' or hashlib.sha256(old.read_bytes()).hexdigest()=='2edc746f5f4c28ac365d9a5c5ab5badf478497646e10ecb4b830f262763b9e27' or hashlib.sha256(old.read_bytes()).hexdigest()=="9bdc3f14758df4ce499c909cd706b9069fbb010cf25cf2a2f291fd6d8ce0dad7" or hashlib.sha256(old.read_bytes()).hexdigest()=="3791b06bf7bfd4d585dee811144128ea37f22a0a9d02875dd33fa9e9c7a9226c" or hashlib.sha256(old.read_bytes()).hexdigest()=="9c9765327e790f61082642bd0a70dd0c1384827a42e86c1a9640c0bf2ae4275b"
-v44=v50 or hashlib.sha256(old.read_bytes()).hexdigest()=="6f524c33eec6263fb26e1f41e8d1dc92850cb7bcb7ac4518ff3284db4c8de9b7"
-v43=v44 or hashlib.sha256(old.read_bytes()).hexdigest()=="b3e8679d98f1760e420d735e72eefde48791c87e84c728585a485035f4aff293"
-v42=v43 or hashlib.sha256(old.read_bytes()).hexdigest()=="114f857cb9ee773c722335fedd7668b4fae667a5945765b58e759e89f00e81f8"
-v41=v42 or hashlib.sha256(old.read_bytes()).hexdigest()=="d67c3b54d63378d99eb19d47e953868083bece316281bcb5e082ac0287e56692"
-v4=v41 or hashlib.sha256(old.read_bytes()).hexdigest()=='b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd'
-v3=v4 or hashlib.sha256(old.read_bytes()).hexdigest()=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
-assert v3 or hashlib.sha256(old.read_bytes()).hexdigest()=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
-new=assets.parent/'Yuji-0.5.6.apk'
+digest=hashlib.sha256(old.read_bytes()).hexdigest()
+v50=digest in {
+    'b8916d651fdd969312fffe94341e64afaac18db87ecb2ea3ff2eecef2832a85b',
+    '33fc664a5c7840b83bee09c234acbd9c56f6063aa9a4b0f82fae90565f003ec8',
+    'a9880e0bc52aedd2542406ffe2afef92e4e2bc282d59b780d78a043ef73d7946',
+    'f3d8f431cd5e5f7260858fbd93151cd69101147567b6e70617731745d2cd6102',
+    '7bbce2686cc0f0aee348f1fa6705ec6407f8ebefa35b0bf99cf7e0234c4ffcc5',
+    '2a31c02f795a63cd92583211792784267cf122652ee192aa3b4615e05c9417d0',
+    'bef64e373497b685b64d1b1c97d26a8ce2e65d89783d6a055f47ae3638931228',
+    '95dc48f9757c46de05e575910f10761f3593d0b0d5621f1bac42897674f4bdb3',
+    'fcdbbac15903add482a2ca54f0a31fbca4c464baf4f26e393917f2d6d770939a',
+    '29937dc93e8ec965c2bf7745f8a1c0a9572215c8358399e706f8d5ba14754c02',
+    'd78fd2ccc3ec4ca4579cd41b416ea3eaedb29dca816074045e250adeedd4028f',
+    'a0a8e27005984ad8fe7aef8af1b74ec58cc6019b6b1b4b259b75570e6469c7db',
+    'b7aa11fb21b143350bfbc256c862a878f8ca06df80abbc2cf326a9a82791aefe',
+    '2edc746f5f4c28ac365d9a5c5ab5badf478497646e10ecb4b830f262763b9e27',
+    '9bdc3f14758df4ce499c909cd706b9069fbb010cf25cf2a2f291fd6d8ce0dad7',
+    '3791b06bf7bfd4d585dee811144128ea37f22a0a9d02875dd33fa9e9c7a9226c',
+    '9c9765327e790f61082642bd0a70dd0c1384827a42e86c1a9640c0bf2ae4275b',
+    '2e3bfd32b4055b0124c0c1f1597620cd574adfbc40ec19e4783cff8391165132',
+}
+v44=v50 or digest=="6f524c33eec6263fb26e1f41e8d1dc92850cb7bcb7ac4518ff3284db4c8de9b7"
+v43=v44 or digest=="b3e8679d98f1760e420d735e72eefde48791c87e84c728585a485035f4aff293"
+v42=v43 or digest=="114f857cb9ee773c722335fedd7668b4fae667a5945765b58e759e89f00e81f8"
+v41=v42 or digest=="d67c3b54d63378d99eb19d47e953868083bece316281bcb5e082ac0287e56692"
+v4=v41 or digest=='b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd'
+v3=v4 or digest=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
+assert v3 or digest=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
+new=assets.parent/'Yuji-0.5.18.apk'
 url='https://appassets.androidplatform.net/index.html'
 with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     current=before
@@ -51,6 +71,9 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     click('fav')
     click('back')
     click('guide')
+    if p.locator('.gl-tools').count():
+        # Starting with 0.5.15 the default family tree is collapsed.
+        p.fill('#search', p.evaluate('birds[166][1]'))
     click('bird:166')
     click('star')
     click('back')
@@ -115,5 +138,5 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.wait_for_selector('.hero')
     assert p.evaluate('records().length===2 && data.draft===null')
     assert not errors,errors
-    print(old.name,'-> 0.5.6 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    print(old.name,'-> 0.5.18 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
     browser.close()

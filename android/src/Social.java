@@ -13,10 +13,184 @@ final class Social {
     final DiscussionMedia media=new DiscussionMedia();
     private volatile String ticket,member;
     private volatile int epoch;
+    // Native accounts have access to their own observation library. A WeChat
+    // pairing continues to use only the explicitly permitted map read routes.
+    private final LinkedHashSet<String> fieldPreviews=new LinkedHashSet<>();
+
+    private JSONObject fieldAction(String op, JSONObject p, String secret, int generation)throws Exception{
+        if(!secret.startsWith("yn1.")||!p.optString("owner").equals(member))throw new Failure(403);
+        if(op.equals("observationLibrary")){
+            int offset=p.getInt("offset");
+            if(offset<0)throw new Failure(400);
+            return exchange("GET","/api/v2/observations?limit=40&offset="+offset,secret,null,null);
+        }
+        if(op.equals("saveObservation")){
+            JSONObject data=new JSONObject().put("reference","android-"+segment(p.getString("reference"),HEX))
+                    .put("date",segment(p.getString("date"),"[0-9]{4}-[0-9]{2}-[0-9]{2}"));
+            if(p.has("species"))data.put("species",segment(p.getString("species"),Community.SPECIES));
+            if(p.has("media"))data.put("media",segment(p.getString("media"),"[a-f0-9]{64}"));
+            for(String key:new String[]{"place","note"}){
+                String text=p.optString(key,"").trim();
+                if(text.length()>(key.equals("place")?100:2000))throw new Failure(422);
+                data.put(key,text);
+            }
+            if(p.has("point")){
+                JSONArray coords=p.getJSONArray("point");
+                double lat=coords.getDouble(0),lon=coords.getDouble(1);
+                if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180))throw new Failure(422);
+                data.put("point",new JSONObject().put("latitude",lat).put("longitude",lon).put("system","WGS84"));
+            }
+            // POST never overwrites a different payload for the same reference.
+            return exchange("POST","/api/v2/observations",secret,data,null);
+        }
+        if(op.equals("publishObservation")){
+            String preview=segment(p.getString("preview"),"preview_"+HEX);
+            synchronized(this){
+                if(generation!=epoch||!fieldPreviews.contains(preview))throw new Failure(403);
+            }
+            JSONObject result=request("POST","publications",secret,new JSONObject().put("preview",preview));
+            synchronized(this){fieldPreviews.remove(preview);}
+            return result;
+        }
+        boolean map=p.optBoolean("map"),post=p.optBoolean("post"),linked=p.has("sighting");
+        if(!(post||map)||map&&!linked)throw new Failure(422);
+        JSONArray channels=new JSONArray();
+        if(map)channels.put("map");
+        if(post)channels.put("post");
+        JSONObject body=new JSONObject().put("title",p.optString("title","")).put("body",p.optString("body",""))
+                .put("anonymous",!p.optBoolean("signed")).put("channels",channels);
+        if(linked){
+            body.put("sighting",segment(p.getString("sighting"),"obs_"+HEX));
+            body.put("location_precision",map&&p.optBoolean("exact")?"selected":"approximate");
+            body.put("share_date",p.optBoolean("date"));
+            body.put("share_photo",p.optBoolean("photo"));
+            body.put("share_camera",p.optBoolean("photo")&&p.optBoolean("camera"));
+            if(post&&!map&&p.optBoolean("help"))body.put("identification_help",true);
+        }else if(p.has("external")){
+            body.put("external",segment(p.getString("external"),"gbif_[0-9]{1,20}"));
+        }else if(p.optBoolean("help")){
+            body.put("identification_help",true);
+        }else if(p.has("species")){
+            body.put("species",segment(p.getString("species"),Community.SPECIES));
+        }
+        if(post&&p.has("tags")){
+            JSONArray tags=p.getJSONArray("tags"),valid=new JSONArray();
+            if(tags.length()>5)throw new Failure(422);
+            for(int i=0;i<tags.length();i++)valid.put(segment(tags.getString(i),Community.SPECIES));
+            body.put("species_tags",valid);
+        }
+        JSONObject result=request("POST","previews",secret,body);
+        String id=segment(result.getString("id"),"preview_"+HEX);
+        synchronized(this){
+            if(generation!=epoch)throw new Failure(401);
+            if(fieldPreviews.size()>=16)fieldPreviews.remove(fieldPreviews.iterator().next());
+            fieldPreviews.add(id);
+        }
+        return result;
+    }
+
+
     int epoch(){return epoch;}
     String member(){return member;}
     String token(){return ticket;}
-    synchronized void forget(){ticket=null;member=null;epoch++;media.clear();photos.evictAll();}
+    interface Storage {
+        boolean exists();
+        JSONObject load() throws Exception;
+        void save(JSONObject record) throws Exception;
+        void clear();
+    }
+    private final Storage storage;
+    private JSONObject grant;
+    private boolean remember;
+    // A rotating refresh grant may be used only once, even during Activity recreation.
+    private static final Object rotation=new Object();
+    Social(){this(null);}
+    Social(Storage storage){this.storage=storage;}
+    boolean saved(){return storage!=null&&storage.exists();}
+    synchronized void detach(){
+        grant=null;remember=false;ticket=null;member=null;epoch++;fieldPreviews.clear();media.clear();photos.evictAll();
+    }
+    synchronized void forget(){
+        detach();
+        if(storage!=null)storage.clear();
+    }
+    private static final String ACCESS="yn1\\.[A-Za-z0-9_-]{43}", RENEW="yr1\\.[A-Za-z0-9_-]{43}";
+    private static long now(){return System.currentTimeMillis()/1000L;}
+    private static JSONObject record(JSONObject reply,long start)throws Exception{
+        String id=segment(reply.getJSONObject("account").getString("id"),BIRD);
+        long ttl=Math.min(86400,reply.getLong("expiresIn"));
+        long life=Math.min(90L*86400,reply.getLong("refreshExpiresIn"));
+        if(ttl<=15||life<ttl)throw new Failure(401);
+        return new JSONObject().put("id",id).put("expires",start+ttl).put("until",start+life)
+                .put("access",segment(reply.getString("accessToken"),ACCESS))
+                .put("refresh",segment(reply.getString("refreshToken"),RENEW));
+    }
+    private void retain(JSONObject next,boolean keep){
+        grant=next;remember=keep&&storage!=null;
+        if(storage==null)return;
+        if(remember){
+            try{storage.save(next);return;}
+            catch(Exception unavailable){remember=false;}
+        }
+        storage.clear();
+    }
+    private JSONObject status(JSONObject result)throws Exception{
+        return result.put("sessionSeconds",Math.max(1,grant.getLong("expires")-now()))
+                .put("remembered",remember).put("renewable",true);
+    }
+    private JSONObject renew(int generation,boolean startup)throws Exception{
+        synchronized(rotation){
+            JSONObject current;
+            boolean keep;
+            synchronized(this){
+                if(epoch!=generation||startup!=(ticket==null))throw new Failure(409);
+                if(startup&&grant==null){
+                    if(!saved())throw new Failure(401);
+                    try{grant=storage.load();remember=true;}
+                    catch(Exception invalid){storage.clear();throw new Failure(401);}
+                }
+                current=grant;keep=remember;
+            }
+            if(current==null||now()>=current.getLong("until"))throw new Failure(401);
+            String id=segment(current.getString("id"),BIRD);
+            String secret=segment(current.getString("access"),ACCESS);
+            if(now()+300>=current.getLong("expires")){
+                JSONObject body=new JSONObject().put("refreshToken",segment(current.getString("refresh"),RENEW));
+                long started=now();
+                // A lost response is ambiguous. Once the socket is connected, retire
+                // the old single-use value before writing. A replay revokes other devices.
+                Runnable spend=()->{
+                    synchronized(this){
+                        if(generation!=epoch||grant!=current)throw new IllegalStateException();
+                        if(keep)storage.clear();
+                        grant=null;
+                    }
+                };
+                JSONObject reply=exchange("POST",Community.ROOT+"android/auth/refresh",null,body,null,spend);
+                JSONObject next=record(reply,started);
+                secret=next.getString("access");
+                boolean accept;
+                synchronized(this){
+                    accept=epoch==generation&&id.equals(next.getString("id"));
+                    if(accept){
+                        retain(next,keep);
+                        if(!startup)ticket=secret;
+                    }
+                }
+                if(!accept){revoke(secret);throw new Failure(401);}
+            }
+            // Startup verifies server revocation before showing any account UI.
+            JSONObject result=startup?list("account",secret):new JSONObject();
+            synchronized(this){
+                if(generation!=epoch||grant==null)throw new Failure(401);
+                if(startup){
+                    if(!id.equals(result.optString("id")))throw new Failure(401);
+                    ticket=secret;member=id;
+                }
+                return status(result);
+            }
+        }
+    }
     // Share approved photo bytes across feed, detail and zoom. Never cache private media.
     private static final class Photo {
         final long at=android.os.SystemClock.elapsedRealtime();
@@ -40,6 +214,12 @@ final class Social {
         final int status;
         Failure(int code){status=code;}
     }
+    private static JSONArray targets(JSONObject p)throws Exception{
+        JSONArray ids=p.getJSONArray("speciesIds"),result=new JSONArray();
+        if(ids.length()>5)throw new Failure(400);
+        for(int i=0;i<ids.length();i++)result.put(segment(ids.getString(i),Community.SPECIES));
+        return result;
+    }
     static String segment(String id,String pattern)throws IOException{
         if(!id.matches(pattern))throw new Failure(400);
         return id;
@@ -48,8 +228,15 @@ final class Social {
         return request(method,path,token,payload,null);
     }
     static JSONObject request(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
-        HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+Community.ROOT+path).openConnection();
-        http.setConnectTimeout(8000);http.setReadTimeout(path.equals("android/journal/suggestions")?65000:10000);
+        return exchange(method,Community.ROOT+path,token,payload,syncOwner);
+    }
+    // Paths outside the community API are assembled from fixed routes in call().
+    private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
+        return exchange(method,path,token,payload,syncOwner,null);
+    }
+    private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner,Runnable beforeSend)throws Exception{
+        HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+path).openConnection();
+        http.setConnectTimeout(8000);http.setReadTimeout((path.endsWith("/android/journal/suggestions")||path.equals("/api/v1/map/trip-plan")||path.startsWith("/api/v1/map/find-birds"))?65000:10000);
         http.setUseCaches(false);http.setInstanceFollowRedirects(false);
         try{
             http.setRequestMethod(method);
@@ -59,32 +246,72 @@ final class Social {
                 byte[] bytes=payload.toString().getBytes(StandardCharsets.UTF_8);
                 http.setRequestProperty("Content-Type","application/json; charset=utf-8");
                 http.setDoOutput(true);http.setFixedLengthStreamingMode(bytes.length);
-                try(OutputStream out=http.getOutputStream()){out.write(bytes);}
+                try(OutputStream out=http.getOutputStream()){if(beforeSend!=null)beforeSend.run();out.write(bytes);}
             }else if(method.equals("PUT")){
                 http.setDoOutput(true);http.setFixedLengthStreamingMode(0);
                 http.getOutputStream().close();
             }
             int code=http.getResponseCode();
             if(code<200||code>=300)throw new Failure(code);
-            int limit="android/map/viewport".equals(path)?4000000:2000000;
+            int limit=path.endsWith("/android/map/viewport")?4000000:2000000;
             return new JSONObject(new String(Main.read(http.getInputStream(),limit),StandardCharsets.UTF_8));
         }finally{http.disconnect();}
     }
     static JSONObject list(String path,String secret)throws Exception{return request("GET",path,secret,null);}
+    static void revoke(String token){
+        try{
+            if(token.startsWith("yn1."))request("POST","android/auth/logout",token,new JSONObject().put("all",false));
+            else request("DELETE","android/session",token,null);
+        }catch(Exception ignored){}
+    }
     JSONObject call(String op,String json,int generation)throws Exception{
         if(json.length()>("journalAI".equals(op)?6*1024*1024:"savePlaces".equals(op)?48000:16000)||generation!=epoch)throw new Failure(400);
+        if(op.equals("resume")||op.equals("renew"))return renew(generation,op.equals("resume"));
         JSONObject p=new JSONObject(json);
-        if(op.equals("pair")){
-            String code=segment(p.getString("code"),"[A-Z2-9]{12}");
-            String secret=request("POST","android/session",null,new JSONObject().put("code",code)).getString("token");
-            segment(secret,"ya1\\.[A-Za-z0-9_-]{43}");
-            JSONObject account=list("account",secret);
-            segment(account.getString("id"),BIRD);
-            synchronized(this){
-                if(generation!=epoch)throw new Failure(401);
-                member=account.getString("id");ticket=secret;
+        if(op.equals("pair")||op.equals("login")||op.equals("register")||op.equals("adopt")){
+            if(ticket!=null)throw new Failure(409);
+            boolean paired=op.equals("pair");
+            JSONObject body=new JSONObject();
+            if(paired||op.equals("adopt"))body.put("code",segment(p.getString("code"),"[A-Z2-9]{12}"));
+            if(!paired){
+                String password=p.getString("password");
+                if(password.isEmpty()||password.length()>256||!password.equals(password.trim()))throw new Failure(422);
+                body.put("password",password);
+                if(op.equals("login"))body.put("account",p.getString("account").trim());
+                else{
+                    body.put("username",segment(p.getString("username"),"[A-Za-z0-9_.-]{3,32}"));
+                    if(!p.optString("email").isEmpty())body.put("email",p.getString("email").trim());
+                }
             }
-            return account;
+            String path=paired?"android/session":"android/auth/"+(op.equals("adopt")?"adopt-wechat":op);
+            long started=now();
+            JSONObject grant=request("POST",path,null,body);
+            // Neither credential nor refresh grant crosses the bridge in a response.
+            String secret=segment(grant.getString(paired?"token":"accessToken"),
+                    (paired?"ya1":"yn1")+"\\.[A-Za-z0-9_-]{43}");
+            try{
+                // A password-only registration has no public profile. The identity
+                // endpoint preserves any existing profile and otherwise creates a
+                // random, non-discoverable handle unrelated to username or email.
+                JSONObject account=paired?list("account",secret):request("PUT","account/identity",secret,null);
+                String id=segment(account.getString("id"),BIRD);
+                if(!paired&&!id.equals(grant.getJSONObject("account").getString("id")))throw new Failure(401);
+                int ttl=paired?3600:Math.min(86400,grant.getInt("expiresIn"));
+                if(ttl<=15)throw new Failure(401);
+                account.put("sessionSeconds",ttl);
+                synchronized(this){
+                    if(generation!=epoch||ticket!=null)throw new Failure(401);
+                    if(!paired){
+                        retain(record(grant,started),p.optBoolean("remember",false));
+                        status(account);
+                    }
+                    member=id;ticket=secret;
+                }
+                return account;
+            }catch(Exception problem){
+                revoke(secret);
+                throw problem;
+            }
         }
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);
@@ -134,6 +361,91 @@ final class Social {
             case "places":return list("android/places",secret);
             case "savePlaces":return request("PUT","android/places",secret,p,member);
             case "account":return list("account",secret);
+            case "speciesList":{
+                String q=p.getString("q").trim();
+                if(q.isEmpty()||q.length()>128)throw new Failure(400);
+                return exchange("GET","/api/v1/species?limit=30&q="+URLEncoder.encode(q,"UTF-8"),secret,null,null);
+            }
+            case "speciesGuide":{
+                String id=segment(p.getString("id"),"[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}");
+                return exchange("GET","/api/v1/species/"+id+"/guide",secret,null,null);
+            }
+            case "birdChoice":{
+                String action=segment(p.getString("action"),"vote|resolve|retract");
+                String base="publications/"+segment(p.getString("id"),"post_"+HEX)+"/identification/";
+                if(action.equals("retract"))return request("DELETE",base+"vote",secret,null);
+                return request("PUT",base+action,secret,new JSONObject().put("species",
+                        segment(p.getString("species"),"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,79}")));
+            }
+            case "observationLibrary":case "saveObservation":case "previewObservation":case "publishObservation":
+                return fieldAction(op,p,secret,generation);
+            case "ownCells": case "ownRows":return Community.observations(p,op.equals("ownCells"),secret);
+            case "ownSighting":{
+                String id=segment(p.getString("id"),"obs_"+HEX);
+                return exchange("GET","/api/v1/map/observations/"+id,secret,null,null);
+            }
+            case "findContext":case "findAdvice":case "findPlace":{
+                JSONObject body=new JSONObject().put("version",1).put("radius",p.getInt("radius"));
+                for(String key:new String[]{"latitude","longitude"}){
+                    double v=p.getDouble(key);
+                    if(!(Math.abs(v)<=(key.equals("latitude")?90:180)))throw new Failure(400);
+                    body.put(key,Math.round(v*1000)/1000d);
+                }
+                body.put("speciesIds",targets(p));
+                if(op.equals("findPlace"))body.put("name",p.getString("name"));
+                else {
+                    for(String key:new String[]{"date","startHour","startMinute"})body.put(key,p.get(key));
+                    body.put("sourceWindow",segment(p.optString("sourceWindow","all"),"all|recent30"));
+                    body.put("forceRefresh",p.optBoolean("forceRefresh"));
+                }
+                String suffix=op.equals("findPlace")?"-place":op.equals("findContext")?"-context":"";
+                return exchange("POST","/api/v1/map/find-birds"+suffix,secret,body,null);
+            }
+            case "tripPlan":{
+                JSONObject trip=new JSONObject();
+                for(String key:new String[]{"date","startHour","startMinute","hours","radius","species","question","requestId"})
+                    trip.put(key,p.get(key));
+                for(String key:new String[]{"latitude","longitude"}){
+                    double coordinate=p.getDouble(key);
+                    if(!Double.isFinite(coordinate)||Math.abs(coordinate)>(key.equals("latitude")?90:180))throw new Failure(400);
+                    trip.put(key,Math.round(coordinate*10)/10d);
+                }
+                if(p.has("speciesIds"))trip.put("speciesIds",targets(p));
+                if(p.has("parentTurn"))trip.put("parentTurn",segment(p.getString("parentTurn"),HEX));
+                return exchange("POST","/api/v1/map/trip-plan",secret,trip,null);
+            }
+            case "findPeople":{
+                String q=p.getString("q").trim();
+                if(q.isEmpty()||q.codePointCount(0,q.length())>64)throw new Failure(400);
+                return list("members?q="+URLEncoder.encode(q,"UTF-8"),secret);
+            }
+            case "member":return list("members/"+segment(p.getString("id"),BIRD),secret);
+            case "showcase":return request("PUT","account/showcase",secret,p);
+            case "friend":return request("PUT","friends/"+segment(p.getString("id"),BIRD)+"/"+
+                    segment(p.getString("action"),"request|accept|decline|remove"),secret,null);
+            case "blocks":case "activity":return list(op,secret);
+            case "block":return request(p.getBoolean("on")?"PUT":"DELETE",
+                    "blocks/"+segment(p.getString("id"),BIRD),secret,null);
+            case "newRoom":case "renameRoom":{
+                String name=p.getString("name").trim();
+                if(name.isEmpty()||name.codePointCount(0,name.length())>40)throw new Failure(400);
+                JSONObject body=new JSONObject().put("name",name);
+                if(op.equals("newRoom"))return request("POST","groups",secret,
+                        body.put("reference",segment(p.getString("reference"),HEX)));
+                return request("PUT","groups/"+segment(p.getString("id"),GROUP)+"/name",
+                        secret,body.put("expectedName",p.getString("expectedName")));
+            }
+            case "invite":return request("PUT","groups/"+segment(p.getString("id"),GROUP)+
+                    "/invites/"+segment(p.getString("peer"),BIRD),secret,null);
+            case "membership":return request("PUT","groups/"+segment(p.getString("id"),GROUP)+
+                    "/membership/"+segment(p.getString("action"),"accept|decline|leave"),secret,null);
+            case "reminders":case "mute":{
+                String id=p.getString("id");
+                String target=id.matches(GROUP)?"group/"+id:"chat/"+segment(id,BIRD);
+                if(op.equals("reminders"))return list("chat-reminders/"+target,secret);
+                return request("PUT","chat-reminders/"+target+"/mute",secret,
+                        new JSONObject().put("muted",p.getBoolean("muted")));
+            }
             case "mine":case "bookmarks":case "inbox":case "groups":case "friends":
                 String suffix=op.equals("bookmarks")?"?limit=100&offset="+Math.min(10000,Math.max(0,p.optInt("offset"))):"";
                 return list(op+suffix,secret);
@@ -165,9 +477,22 @@ final class Social {
                 String id=segment(p.getString("id"),"(?:msg|gmsg|post)_"+HEX);
                 return request("POST","reports/"+id,secret,new JSONObject().put("reason",reason));
             }
+            case "editPost":
+                return list("publications/"+segment(p.getString("id"),"post_"+HEX)+"/edit",secret);
+            case "revisePost":{
+                String path="publications/"+segment(p.getString("id"),"post_"+HEX)+"/edit";
+                String title=p.getString("title").trim(),body=p.getString("body").trim();
+                if(title.codePointCount(0,title.length())>100||body.codePointCount(0,body.length())>2000)
+                    throw new Failure(400);
+                JSONObject edit=new JSONObject().put("version",segment(p.getString("version"),"[0-9a-f]{64}"))
+                        .put("title",title).put("body",body).put("anonymous",p.getBoolean("anonymous"))
+                        .put("confirm_attribution",p.optBoolean("confirm_attribution",false));
+                return request("PUT",path,secret,edit);
+            }
+            case "pinReply":
             case "replyLike":{
                 String path="publications/"+segment(p.getString("id"),"post_"+HEX)
-                    +"/replies/"+segment(p.getString("reply"),"reply_"+HEX)+"/like";
+                    +"/replies/"+segment(p.getString("reply"),"reply_"+HEX)+(op.equals("pinReply")?"/pin":"/like");
                 return request(p.getBoolean("on")?"PUT":"DELETE",path,secret,null);
             }
             case "read":{

@@ -42,6 +42,7 @@ with sync_playwright() as engine:
  b=engine.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
  for w,h,dark in [(393,852,False),(320,568,True),(393,852,True),(812,375,False),(673,791,False)]:
     p=b.new_page(viewport=dict(width=w,height=h),locale='zh-CN',is_mobile=True,has_touch=True)
+    p.set_default_navigation_timeout(18000)
     p.set_default_timeout(3800)
     errors=[]
     p.on('pageerror',lambda e:errors.append(str(e)))
@@ -57,6 +58,13 @@ with sync_playwright() as engine:
         p.wait_for_timeout(265)
         p.screenshot(path=out/(str(w)+('-dark' if dark else '')+'-'+k+'.png'))
         assert not errors,errors
+        if k in ('offer','online'):
+            geometry=ev("""()=>[...document.querySelectorAll('.sheet .book-options>.cell')].map(b=>{
+              const bounds=b.getBoundingClientRect(),label=b.querySelector('.body');
+              return [bounds.top,bounds.bottom,label.offsetWidth,bounds.width,b.closest('.book-options').clientWidth];
+            })""")
+            assert len(geometry)>=2 and all(width>=150 and x>=parent-1 for _,_,width,x,parent in geometry),(w,k,geometry)
+            assert all(a[1]<=b[0]+1 for a,b in zip(geometry,geometry[1:])),(w,k,geometry)
         assert ev('document.documentElement.scrollWidth<=innerWidth') and ev('innerWidth')==w,(w,k)
     def book(k):tap('bk:'+k)
     ev("""()=>{

@@ -9,6 +9,7 @@ with sync_playwright() as pw:
     browser=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
     for w,h,dark in [(393,852,False),(320,568,True),(812,375,False),(432,960,True),(673,791,False)]:
         p=browser.new_page(viewport=dict(width=w,height=h),has_touch=True,is_mobile=True,locale='zh-CN')
+        p.set_default_navigation_timeout(18000)
         p.set_default_timeout(4000)
         errors=[]
         p.on('pageerror',lambda e: errors.append(str(e)))
@@ -65,20 +66,26 @@ with sync_playwright() as pw:
         assert not errors,errors
         if w==393:
             from pathlib import Path
-            script=(Path(__file__).parent/'field.py').read_text()
+            from field_samples import account
             ev((Path(__file__).parent/'visual.py').read_text().split('seed = """')[1].split('"""')[0])
             ev('window.publicSample={};true')
-            ev(script.split('account = """')[1].split('"""')[0])
+            ev(account)
             ev("act('chat');act('connect')")
             def press(key):p.locator('[data-act="so:'+key+'"]').first.click()
-            press('inbox');p.wait_for_selector('#pairCode')
+            press('inbox');p.click('[data-act="so:auth,pair"]');p.wait_for_selector('#pairCode')
             p.fill('#pairCode','A3B4C5D6E7F8');press('pair')
             p.wait_for_selector('.avatar-entry')
             press('inbox');press('room,0');p.wait_for_selector('#compose')
             p.fill('#compose','明早见！')
-            tap('chat');tap('chat,2');tap('apply')
+            previous=ev('data.look.chat')
+            tap('chat');tap('chat,2');shot('room');tap('apply')
+            assert ev('data.walls[SocialUI.wallpaperKey()].chat===2')
+            assert ev('data.look.chat')==previous
             assert ev('$("#compose").value==="明早见！"&&!$("#toast").textContent')
             shot('thread')
+            tap('chat');tap('inherit');tap('apply')
+            assert ev('!data.walls[SocialUI.wallpaperKey()]&&$("#compose").value==="明早见！"')
+            assert ev('data.look.chat')==previous
             assert not errors,errors
         p.close()
         print(w,h,'ok',flush=True)

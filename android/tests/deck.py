@@ -92,6 +92,37 @@ with sync_playwright() as engine:
     click('journal')
     covers()
     assert_painted('.front > :first-child')
+    # A decoded but blank side cover was missed by checking the front only.
+    def side_cover(index):
+        card=f'.leaf-card[data-index="{index}"]'
+        assert_painted(card+' > :first-child')
+        info=p.locator(card).evaluate('''n=>{
+          const img=n.firstChild,r=n.getBoundingClientRect();
+          return [n.style.transform,n.style.webkitClipPath,
+                  r.right>0&&r.left<innerWidth&&r.width>8];
+        }''')
+        assert info[2] and ('rotateY' in info[0])!=legacy,info
+        # Sample both vertical edge endpoints in screen space. A plain scale()
+        # can put the sides at the right X but loses the inner/outer height.
+        ratio=p.locator(card).evaluate("""n=>{
+          const left=n.getBoundingClientRect().left<document.querySelector('.front').getBoundingClientRect().left;
+          if(n.style.webkitClipPath){
+            const pts=n.style.webkitClipPath.match(/[.0-9]+/g).map(Number);
+            const h=n.getBoundingClientRect().height/n.offsetHeight;
+            const a=h*pts[7]/100,b=h*pts[25]/100,c=h*pts[9]/100,d=h*pts[23]/100;
+            return [left?d-c:b-a,left?b-a:d-c,Math.abs(a+b-c-d)];
+          }
+          const marks=[[0,0],[0,100],[100,0],[100,100]].map(([x,y])=>{
+            const t=document.createElement('i');
+            t.style.cssText='position:absolute;left:'+x+'%;top:'+y+'%;width:0;height:0';
+            n.appendChild(t);return t;
+          });
+          const [a,b,c,d]=marks.map(t=>t.getBoundingClientRect().y);
+          marks.forEach(t=>t.remove());
+          return [(left?d-c:b-a)/n.offsetHeight,(left?b-a:d-c)/n.offsetHeight,Math.abs(a+b-c-d)];
+        }""")
+        assert abs(ratio[0]-.90)<.006 and abs(ratio[1]-.7965)<.006 and ratio[2]<.2,ratio
+    side_cover(1)
     shot('examples')
     sd('copySample');click('close')
     assert ev('!data.books')
@@ -118,6 +149,7 @@ with sync_playwright() as engine:
     touch('Move',(x-140,y));touch('End')
     wait('.front[data-index="1"]')
     covers()
+    side_cover(0);side_cover(2)
     shot('deck')
     assert ev("Deck.current().id===data.books[1].id")
     print('Passed first-use examples, edge resistance and horizontal touch swipe')
@@ -129,8 +161,14 @@ with sync_playwright() as engine:
     assert not p.locator('#folio.lift').count()
     x,y=hold();touch('Move',(x+64,y));touch('End')
     assert not p.locator('[role=dialog]').count()
-    x,y=hold();touch('Move',(x,y+210));shot('down');touch('End')
+    x,y=hold();touch('Move',(x,y+68));shot('peek')
+    assert ev("!!$('#folio.down')&&!$('#folio.bin-ready')")
+    touch('Move',(x,y+210));shot('down')
+    assert ev("!!$('#folio.bin-ready')&&$('.catcher').dataset.frame==='6'")
+    touch('Move',(x,y+40));assert ev("!$('#folio.bin-ready')&&$('.catcher').dataset.frame==='0'")
+    touch('Move',(x,y+210));touch('End')
     wait('[data-act="sd:dropBook"]');shot('delete')
+    assert ev("!!$('.catch-review .perched')&&!$('.gulp')")
     assert ev("document.body.classList.contains('deck-away')")
     click('close');until("!document.body.classList.contains('deck-away')")
     assert ev('localStorage.data')==previous
@@ -194,13 +232,13 @@ with sync_playwright() as engine:
     ready()
     assert ev('localStorage.data')!=old
     sd('undo');ready()
-    sd('ink');p.locator('#soft').fill('70');sd('brush.pen')
+    sd('ink');p.locator('#soft').fill('70');sd('brush.pen');p.click('#ink-save')
     x,y=center('#artboard')
     touch('Start',(x-90,y))
     for j in range(-80,91,10):touch('Move',(x+j,y))
     touch('End');ready()
     assert ev('data.books[0].strokes[0].softness===.7')
-    sd('ink');sd('brush.rub')
+    sd('ink');sd('brush.rub');p.click('#ink-save')
     touch('Start',(x,y-25));touch('Move',(x,y+25));touch('End');ready()
     assert ev('data.books[0].strokes.length===2')
     sd('undo');ready()
@@ -251,36 +289,86 @@ with sync_playwright() as engine:
             shot(f'{direction}-{w}')
             perspective=ev('''() => {
               const n=$('.front'),m=new DOMMatrix(getComputedStyle(n).transform);
-              const edge=y=>{const p=new DOMPoint(n.offsetWidth,y).matrixTransform(m);return n.offsetWidth/p.w};
-              const r=n.getBoundingClientRect(),b=$('.basket').getBoundingClientRect()
-              return [edge(-n.offsetHeight/2)/edge(n.offsetHeight/2),b.top-r.bottom]
+              const edge=y=>{const p=new DOMPoint(0,y).matrixTransform(m);return n.offsetWidth/p.w};
+              const r=n.getBoundingClientRect(),b=$('.catcher').getBoundingClientRect()
+              return [edge(-n.offsetHeight*.5)/edge(n.offsetHeight*.5),b.top-r.bottom,
+                m.m12,n.style.transform,getComputedStyle(n).transformOrigin]
             }''')
-            assert (perspective[0]<.7 if direction=='up' else perspective[0]>1.2 and perspective[1]>0),(w,direction,perspective)
+            # Projection precedes scaling. Both edges keep the same sign of
+            # foreshortening even for a small paper or a landscape window.
+            if direction=='down':
+                bird=ev("""() => {
+                  const c=$('#folio .catcher'),b=c.getBoundingClientRect()
+                  return [b.bottom,innerHeight,innerWidth,document.documentElement.scrollWidth]
+                }""")
+                assert abs(bird[0]-h)<1 and bird[1:]==[h,w,w],(w,h,bird)
+            ratio,clearance,roll,transform,pivot=perspective
+            assert 'perspective(' in transform and 'rotate(' in transform,perspective
+            assert (.68<ratio<.92 and roll<0 if direction=='up' else 1<ratio<1.25 and roll==0 and clearance>0),(w,direction,perspective)
             metrics=ev("""()=>{
-                const box=$('#folio').getBoundingClientRect(),limit=Math.min(box.bottom,nav.getBoundingClientRect().top)
+                const limit=innerHeight
                 return Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>{
                     const r=n.getBoundingClientRect()
-                    return [getComputedStyle(n).opacity,r.left,r.right,r.top-Math.max(box.top,0),limit-r.bottom]
+                    return [getComputedStyle(n).opacity,r.left,r.right,r.top,limit-r.bottom]
                 })
             }""")
             assert len(metrics)==3 and all(o=='1' and l>=-1 and r<=w+1 and a>=-1 and b>=-1 for o,l,r,a,b in metrics),(direction,w,metrics)
         if w==393:
+            # Step through the contact phase even on busy CI runners.
             ev('''() => {
-              window.fitFrames=[]
-              function check(){
-                if(!$('#folio.lift'))return
-                const b=$('.basket').getBoundingClientRect()
-                const faces=Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>n.getBoundingClientRect())
-                if(faces.some(r=>r.bottom>b.top))
-                  fitFrames.push(faces.every(r=>r.left>b.left&&r.right<b.right&&r.bottom<b.bottom))
-                requestAnimationFrame(check)
-              }
-              requestAnimationFrame(check)
+              window.fitFrames=[]; window.jobs=[];window.clock=performance.now();
+              window.oldFrame=requestAnimationFrame;window.oldNow=performance.now;
+              window.requestAnimationFrame=f=>jobs.push(f);performance.now=()=>clock;
             }''')
             touch('End')
+            ev('''() => {
+              for(let step=0;step<59;step++){
+                window.clock+=10;const pending=jobs.splice(0);pending.forEach(f=>f(clock));
+                const b=$('.catcher').getBoundingClientRect(),u=b.width/352;
+                if(!$('#carousel').style.webkitClipPath)throw Error('missing pouch mask');
+                const cover=$('.front').getBoundingClientRect();
+                if(Math.abs((cover.left+cover.right)/2-(b.left+146*u))>.1)throw Error('catch left axis');
+                if(step && cover.bottom<window.lastBottom-.05)throw Error('catch reversed');
+                window.lastBottom=cover.bottom;
+                const faces=Array.from(document.querySelectorAll('.front .inner-page,.front>:first-child')).map(n=>n.getBoundingClientRect());
+                if(faces.some(r=>r.bottom>b.top+8*u)&&Number(getComputedStyle($('.front')).opacity)>.01){
+                  for(const r of faces)fitFrames.push([(r.left-b.left)/u,(r.right-b.left)/u,(r.bottom-b.top)/u]);
+                }
+              }
+              window.requestAnimationFrame=oldFrame;performance.now=oldNow;
+            }''')
             wait('[data-act="sd:dropBook"]')
-            assert ev('fitFrames.length>0&&fitFrames.every(Boolean)'),ev('fitFrames')
+            assert ev("!$('#carousel').style.webkitClipPath")
+            coords=ev('fitFrames')
+            assert coords and all(left>98 and right<199 and bottom<212 for left,right,bottom in coords),coords
+            assert any(bottom>180 and right-left>64 for left,right,bottom in coords),coords
             click('close');until("!document.body.classList.contains('deck-away')")
+        elif w==320:
+            touch('End')
+            wait('[data-act="sd:dropBook"]')
+            shot('catch-small')
+            assert ev("$('.catch-review .sheet').scrollHeight<=$('.catch-review .sheet').clientHeight+1")
+            copy=ev('data.books');count=len(copy)
+            # A busy device can finish the 600 ms exit before click() returns.
+            # Record the order of the actual changes inside the page.
+            ev("""()=>{
+                window.catchEvents=[];
+                window.catchObserver=new MutationObserver(()=>{
+                    const gulp=!!$('.gulp'),undo=!!$('.undo-book');
+                    if(gulp||undo)catchEvents.push([gulp,undo,data.books.length]);
+                });
+                catchObserver.observe(document.body,{subtree:true,childList:true});
+            }""")
+            sd('dropBook')
+            until("!document.body.classList.contains('deck-away')&&!$('.gulp')")
+            wait('.undo-book')
+            events=ev("()=>{catchObserver.disconnect();return catchEvents}")
+            assert events and events[0]==[True,False,count-1] and events[-1]==[False,True,count-1],events
+            assert all(a!=b and c==count-1 for a,b,c in events),events
+            p.locator('.undo-book').click()
+            until("data.books.length==="+str(count))
+            ev('books=>{patch({books});Deck.select(books[0].id);render()}',copy)
+            covers()
         else:touch('Cancel')
         p.wait_for_timeout(400)
     p.set_viewport_size(dict(width=393,height=852))

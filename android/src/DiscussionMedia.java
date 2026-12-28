@@ -55,9 +55,13 @@ final class DiscussionMedia {
     static File readClip(Main owner,android.net.Uri uri,String kind,JSONObject preview)throws Exception{
         boolean video=kind.equals("video");
         String ext=Clips.format(owner.getContentResolver().getType(uri),video);
+        return copyClip(owner,uri,null,kind,preview,ext);
+    }
+    static File copyClip(Main owner,android.net.Uri uri,File local,String kind,JSONObject preview,String ext)throws Exception{
+        boolean video=kind.equals("video");
         File path=File.createTempFile("forum-","."+ext,owner.getCacheDir());
         try{
-            try(InputStream in=owner.getContentResolver().openInputStream(uri);
+            try(InputStream in=local==null?owner.getContentResolver().openInputStream(uri):new FileInputStream(local);
                 OutputStream out=new FileOutputStream(path)){
                 boundedCopy(in,out,16*1024*1024);
             }
@@ -65,6 +69,8 @@ final class DiscussionMedia {
             try{
                 info.setDataSource(path.getAbsolutePath());
                 long duration=Long.parseLong(info.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_DURATION));
+                if(video!="yes".equals(info.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_VIDEO))||
+                    (!video&&!"yes".equals(info.extractMetadata(android.media.MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO))))throw new IOException();
                 if(duration<250||duration>(video?10000:60000))throw new IOException();
                 preview.put("ms",duration);
                 if(video){

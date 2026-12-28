@@ -39,6 +39,13 @@ with sync_playwright() as pw:
     ev("""()=>{go('home',true);act('focus');receive("photo",JSON.stringify({photo:'mandarin-water.jpg',width:1200,height:900,ranks:[[166,188],[107,21],[567,5]]}))}""")
     tap('lib:shortlist')
     assert p.locator('.compare-card').count()==3
+    assert p.locator('.compare-photo img').get_attribute('src')=='mandarin-water.jpg'
+    assert p.locator('.match-score i').count()==3
+    assert ev('document.documentElement.scrollWidth<=innerWidth+1')
+    assert ev("$('.match-rail').scrollWidth<=$('.match-rail').clientWidth+1")
+    tap('lib:full')
+    assert ev("$('.compare-photo').getAttribute('aria-expanded')==='true'")
+    tap('lib:full')
     shot('compare')
     tap('pick:107')
     assert ev("page==='edit'&&data.draft.latin===birds[107][1]&&data.draft.photo==='mandarin-water.jpg'")

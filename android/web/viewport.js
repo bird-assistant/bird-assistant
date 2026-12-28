@@ -12,7 +12,7 @@ const Typing=(()=>{
   mirror.style.width=el.clientWidth+'px';
   mirror.textContent=el.value+'\u200b';
   const line=parseFloat(s.lineHeight)||24,pad=parseFloat(s.paddingTop)+parseFloat(s.paddingBottom)+2;
-  const maxH=compact?Math.min(el.id==='replyText'?96:92,height()*.255):Math.min(line*10+pad,height()*.44);
+  const maxH=compact?Math.min(el.id==='replyText'?96:92,height()*.255):Math.min(el.closest('.obs-copy')?190:line*10+pad,height()*.44);
   const minH=compact?44:Math.min(maxH,pad+line*Math.min(el.rows,el.id==='discussionText'?5:3));
   const h=Math.ceil(Math.max(44,minH,Math.min(maxH,mirror.offsetHeight+2)));
   if(el.style.height!==h+'px'){
@@ -25,10 +25,10 @@ const Typing=(()=>{
  function reveal(){
   const el=document.activeElement;
   if(!accepts(el)||!el.isConnected)return;
-  const rect=el.getBoundingClientRect(),box=el.closest('.plan-options,.sheet,.memo-content,.send-box,.reply-dock');
+  const rect=el.getBoundingClientRect(),box=el.closest('.plan-options,.sheet,.memo-content,.send-box,.reply-dock,.field-scroll');
   const head=document.querySelector('#root>header,#root>.bar'),sticky=head&&getComputedStyle(head).position==='sticky';
   const limit=box?box.getBoundingClientRect():null,offset=vv?vv.offsetTop:0;
-  const fixed=box&&box.querySelector('.cue-top');
+  const fixed=box&&box.querySelector('.tool-heading');
   const y0=Math.max(offset,fixed?fixed.getBoundingClientRect().bottom:limit?limit.top:sticky?head.getBoundingClientRect().bottom:0)+9;
   const y1=Math.min(height()+offset,limit?limit.bottom:innerHeight)-9;
   if(rect.top>=y0-1&&rect.bottom<=y1+1||rect.height>y1-y0)return;
@@ -36,6 +36,18 @@ const Typing=(()=>{
   if(box)box.scrollTop+=d;
   else window.scrollBy(0,d);
  }
+ // The IME, quoted messages and attachment strips all change the top edge
+ // of the composer. Follow its actual bounds while a status message is visible.
+ const feedback=document.getElementById('toast');
+ function clearComposer(){
+  const dock=feedback.textContent&&document.querySelector('.reply-dock,.send-box');
+  const y=dock&&dock.getBoundingClientRect().top;
+  if(y>0&&y<innerHeight)feedback.style.setProperty('--clear-composer',Math.ceil(innerHeight-y+8)+'px');
+  else feedback.style.removeProperty('--clear-composer');
+ }
+ new MutationObserver(clearComposer).observe(feedback,{childList:true});
+ let observed=null;
+ const watch=window.ResizeObserver?new ResizeObserver(clearComposer):null;
  function settle(){
   frame=0;
   if(Math.abs(innerWidth-width)>35){width=innerWidth;tall=innerHeight;}
@@ -48,7 +60,13 @@ const Typing=(()=>{
   document.querySelectorAll('textarea').forEach(fit);
   const dock=document.querySelector('.reply-dock');
   if(dock)root.style.setProperty('--dock-height',dock.classList.contains('guest')?'0px':dock.offsetHeight+residual+'px');
+  const next=dock||document.querySelector('.send-box');
+  if(watch&&next!==observed){
+   watch.disconnect();observed=next;
+   if(next)watch.observe(next);
+  }
   if(active)reveal();
+  if(feedback.textContent)clearComposer();
  }
  function schedule(){if(!frame)frame=requestAnimationFrame(settle);}
  // Android 9 may keep the text field active after Back dismisses the
@@ -62,8 +80,14 @@ const Typing=(()=>{
  });
  document.addEventListener('focusin',e=>{if(accepts(e.target))schedule();});
  document.addEventListener('input',e=>{
-  if(e.target.id==='memoBody')schedule();
-  else if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id))fit(e.target);
+  if(e.target.id==='memoBody'||!watch&&feedback.textContent)schedule();
+  else if(e.target.tagName==='TEXTAREA'&&!['replyText','compose'].includes(e.target.id)){
+   // The IME can finish resizing before a paste or composition grows the box.
+   // Reveal the final bounds once per frame without changing focus or selection.
+   const before=e.target.style.height;
+   fit(e.target);
+   if(before!==e.target.style.height&&e.target===document.activeElement)schedule();
+  }
  },true);
  document.addEventListener('compositionstart',e=>field=e.target,true);
  document.addEventListener('compositionend',()=>{field=null;schedule();},true);
@@ -73,30 +97,126 @@ const Typing=(()=>{
  return {fit,schedule,composing:()=>!!field};
 })();
 
-// The first photograph defines the gallery height. A swipe or flip never moves the text below it.
+// Each page gets its own measured bounds. Remember the selected index rather
+// than a pixel offset so resizing, late image loads and tab changes commute.
 const PhotoLayout=(()=>{
- let lastW=0,lastH=0;
- function apply(front){
-  if(!front.naturalWidth||!front.isConnected)return;
-  const plate=front.closest('.plate'),url='url("'+front.src+'")';
+ let lastW=0,lastH=0,post='',selection=0;
+ function start(id,i=0){post=id;selection=i;}
+ function controls(n){
+  if(n<2)return '';
+  return '<div class="picture-step">'+circle('pc:prev','back','上一张')+
+   '<span aria-live="polite" aria-atomic="true">1 / '+n+'</span>'+circle('pc:next','right','下一张')+'</div>';
+ }
+ function meta(front){
+  const plate=front.closest('.plate');
   if(!plate)return;
-  plate.style.setProperty('--scene',url);
-  const story=plate.closest('.story');
-  if(!story||story.querySelector('.plate')!==plate)return;
-  const wide=innerWidth>=640&&innerHeight<490;
-  const max=wide?Math.min(245,innerHeight*.63):Math.min(630,innerHeight*.61);
-  const h=Math.round(Math.max(wide?172:193,Math.min(plate.clientWidth*front.naturalHeight/front.naturalWidth,max)));
-  story.style.setProperty('--frame',h+'px');
+  const dimensions=plate.querySelector('.image-size');
+  if(dimensions)dimensions.textContent='预览尺寸  '+front.naturalWidth+' × '+front.naturalHeight;
+  plate.style.setProperty('--scene','url("'+front.src+'")');
+ }
+ function bounds(img,w,h){
+  if(!img||!img.naturalWidth)return [w,Math.min(w*2/3,h)];
+  const r=img.naturalWidth/img.naturalHeight;
+  return [Math.min(w,h*r),Math.min(h,w/r)];
+ }
+ function size(el,w,h,room){
+  if(el.classList.contains('plate')){
+   // Move the actions off exceptionally narrow/short originals. The reverse
+   // then has a legible full-width face, even for e.g. a 7:1 panorama.
+   const outside=w<136||h<103;
+   el.classList.toggle('separate-actions',outside);
+   if(outside){
+    el.style.setProperty('--photo-w',w+'px');
+    el.style.setProperty('--photo-h',h+'px');
+    w=room;h=Math.max(h+48,120);
+   }
+   el.classList.toggle('thin',w<194||h<129);
+  }
+  el.style.width=w+'px';el.style.height=h+'px';
+  return h;
+ }
+ function record(img){
+  const card=img.closest('.plate'),pane=card.parentNode,css=getComputedStyle(pane);
+  const w=pane.clientWidth-parseFloat(css.paddingLeft)-parseFloat(css.paddingRight);
+  if(w>0)size(card,...bounds(img,w,Math.min(480,innerHeight*.46)),w);
+ }
+ function sync(strip){
+  if(!strip.isConnected||!strip.clientWidth)return;
+  const slides=strip.children,len=slides.length,g=strip.parentNode;
+  const at=Math.min(len-1,Math.max(0,strip.scrollLeft/strip.clientWidth)),i=Math.round(at);
+  if(!strip.sizes)return;
+  // Interpolate during native horizontal scrolling, including reverse drags.
+  const j=Math.floor(at),k=Math.ceil(at),h=strip.sizes[j]+(at-j)*(strip.sizes[k]-strip.sizes[j]);
+  strip.style.height=h+'px';
+  if(strip.index===i)return;
+  strip.index=i;
+  if(g.dataset.post)start(g.dataset.post,i);
+  const counter=g.querySelector('.picture-step>span');
+  if(counter)counter.textContent=(i+1)+' / '+len;
+  g.querySelectorAll('.photo-by').forEach((node,n)=>node.hidden=n!==i);
+  Array.from(slides).forEach((node,n)=>{
+   node.setAttribute('aria-hidden',n!==i);
+   node.querySelectorAll('button').forEach(b=>b.tabIndex=i===n?0:-1);
+  });
+ }
+ function film(strip,index){
+  const w=strip.clientWidth;
+  if(!w)return;
+  const guide=strip.classList.contains('guide-film'),g=strip.parentNode;
+  const h=guide?Math.min(485,strip.closest('.field-scroll').clientHeight*.43):Math.min(630,innerHeight*.61);
+  const resized=strip.measuredWidth!==w;
+  strip.measuredWidth=w;
+  strip.sizes=Array.from(strip.children,node=>{
+   const item=node.firstElementChild,img=item.querySelector('img');
+   const [x,y]=bounds(img,w,h);
+   const height=size(item,x,y,w);
+   if(!guide&&img.naturalWidth)meta(img);
+   return height;
+  });
+  if(!strip.onscroll){
+   let task;
+   strip.onscroll=()=>{
+    if(!task)task=requestAnimationFrame(()=>{task=0;sync(strip);});
+   };
+   strip.addEventListener('keydown',e=>{
+    if(e.key==='ArrowLeft'||e.key==='ArrowRight'){
+     e.preventDefault();
+     step(g,e.key==='ArrowLeft'?-1:1);
+    }
+   });
+  }
+  if(index==null&&strip.index==null)index=g.dataset.post===post?selection:0;
+  if(index!=null||resized)strip.scrollLeft=w*Math.min(index==null?strip.index:index,strip.sizes.length-1);
+  sync(strip);
+ }
+ function step(g,by){
+  const strip=g.querySelector('.guide-film,.album-strip');
+  const n=strip.children.length,i=(strip.index+n+by)%n;
+  goTo(strip,i);
+ }
+ function goTo(strip,i,instant=false){
+  const x=strip.clientWidth*i;
+  if(instant||Motion.less()||Math.abs(i-strip.index)>1){strip.scrollLeft=x;sync(strip);}
+  else strip.scrollTo({left:x,behavior:'smooth'});
  }
  function mount(){
   lastW=innerWidth;lastH=innerHeight;
-  document.querySelectorAll('.front-photo>img').forEach(apply);
+  document.querySelectorAll('.guide-film,.album-strip').forEach(s=>film(s));
+  document.querySelectorAll('.feed-entry .front-photo>img,.inspector .front-photo>img').forEach(img=>{
+   if(img.naturalWidth){meta(img);if(img.closest('.inspector'))record(img);}
+  });
  }
- document.addEventListener('load',e=>{if(e.target.matches&&e.target.matches('.front-photo>img'))apply(e.target);},true);
+ document.addEventListener('load',e=>{
+  const img=e.target;
+  if(!img.matches||!img.matches('.front-photo>img,.guide-film img'))return;
+  const strip=img.closest('.album-strip,.guide-film');
+  if(strip)film(strip);
+  else{meta(img);if(img.closest('.inspector'))record(img);}
+ },true);
  window.addEventListener('resize',()=>{
-  if(innerWidth!==lastW||innerHeight>lastH+100&&!document.activeElement.matches('textarea,input'))mount();
+  if(innerWidth!==lastW||Math.abs(innerHeight-lastH)>80&&!document.activeElement.matches('textarea,input'))mount();
  });
- return {mount};
+ return {mount,start,controls,film,step,goTo};
 })();
 
 /* Keep hardware keyboard navigation inside the active sheet. Choosing a

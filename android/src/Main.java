@@ -26,7 +26,8 @@ public final class Main extends Activity {
     private Clips.Player playback;
     private MediaReview review;
     void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
-    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41,MIC_PERMIT=42,CAPTURE_PERMIT=43,ENCOUNTER_PHOTO=44,ENCOUNTER_AUDIO=45,ENCOUNTER_EXPORT=46,ENCOUNTER_MIC=47;
+    static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41,MIC_PERMIT=42,CAPTURE_PERMIT=43,IMPORT_SHELF=45;
+    static final int ENCOUNTER_EXPORT=46,ENCOUNTER_MIC=47,ENCOUNTER_PHOTO=48,ENCOUNTER_AUDIO=49;
     private int pickSession=-1;
     private String pickKind, encounterExport;
     private File playingCopy;
@@ -61,13 +62,26 @@ public final class Main extends Activity {
     private String capture,export;
     private boolean ready;
     private final List<String> queue=new ArrayList<>();
-    private final Social social=new Social();
+    private Social social;
     private volatile boolean online;
+    // One queued replacement per channel. Fast drags must never starve login,
+    // forum traffic or a new map of workers with obsolete viewport requests.
+    private static ExecutorService views(int workers){
+        return new ThreadPoolExecutor(workers,workers,20,TimeUnit.SECONDS,
+            new ArrayBlockingQueue<Runnable>(1),new ThreadPoolExecutor.DiscardOldestPolicy());
+    }
+    private final ExecutorService terrain=views(2),cells=views(2),sightings=views(2);
+    private final ViewportPipe viewport = new ViewportPipe();
+    private volatile int latestTerrain,latestCells,latestRecords;
+    private boolean latest(String kind,int id){
+        return online&&geo.enabled&&id==("viewport".equals(kind)?latestTerrain:"cells".equals(kind)?latestCells:latestRecords);
+    }
     private AtomicFile store;
     private FieldShelf shelf;
     private EncounterStore encounters;
     private BookHub hub;
     private volatile boolean shelfBusy;
+    private ShelfImport imported;
     static byte[] read(InputStream stream,int limit) throws IOException {
         try(InputStream in=stream;ByteArrayOutputStream out=new ByteArrayOutputStream()){
             byte[] buf=new byte[32768];
@@ -110,6 +124,7 @@ public final class Main extends Activity {
     @Override protected void onCreate(Bundle state){
         super.onCreate(state);
         if(state!=null){requested=state.getString("requested");capture=state.getString("capture");export=state.getString("export");}
+        social=new Social(new SessionVault(this));
         hub=new BookHub(this,social);
         shelf=new FieldShelf(getFilesDir());
         encounters=new EncounterStore(getFilesDir());
@@ -117,7 +132,7 @@ public final class Main extends Activity {
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
         if(cached!=null) for(File f:cached)
-            if(f.getName().startsWith("forum-")||(f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(Transfers.ENCOUNTER_EXPORT)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+            if(f.getName().startsWith("forum-")||(f.getName().startsWith("yuji-archive-")||f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(Transfers.ENCOUNTER_EXPORT)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
         FrameLayout root=new FrameLayout(this);
         geo=new MapAccess(this,m->event("fix",m));
         view=new WebView(this);
@@ -145,6 +160,13 @@ public final class Main extends Activity {
                 try{
                     if(!url.startsWith(APP)||!req.getMethod().equals("GET")) throw new IOException();
                     String path=url.substring(APP.length());
+                    if(path.startsWith("terrain/")){
+                        if(!online || !geo.enabled || req.isForMainFrame()) throw new IOException();
+                        int generation=social.epoch();
+                        ViewportPipe.Frame picture=viewport.take(path,generation);
+                        if(!online || !geo.enabled || generation!=social.epoch()) throw new IOException();
+                        return response(picture.mime,new ByteArrayInputStream(picture.bytes));
+                    }
                     if(path.startsWith("reader/")){
                         File f=hub.resource(path,false);
                         String mime=MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substring(path.lastIndexOf('.')+1));
@@ -188,10 +210,11 @@ public final class Main extends Activity {
     }
     @Override protected void onDestroy(){
         if(review!=null)review.dismiss();
+        discardArchive();
         clearStagedBook();clearClip();
-        geo.enabled=false;geo.finish(null);
-        online=false;social.forget();
-        hub.close();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
+        geo.enabled=false;viewport.clear();geo.finish(null);
+        online=false;social.detach();
+        hub.close();terrain.shutdownNow();cells.shutdownNow();sightings.shutdownNow();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
     }
@@ -319,9 +342,44 @@ public final class Main extends Activity {
         dialog.setOnDismissListener(d->{if(review==dialog)review=null;});
         try{dialog.show();}catch(RuntimeException e){dialog.dismiss();throw e;}
     }
+    private synchronized void discardArchive(){
+        if(imported!=null)imported.close();
+        imported=null;
+    }
+    private void importArchive(Uri uri){
+        if(uri==null||!"content".equals(uri.getScheme())||Transfers.AUTH.equals(uri.getAuthority())){
+            shelfBusy=false;event("archiveReady","cancel");return;
+        }
+        worker.execute(()->{
+            ShelfImport pending=null;
+            try{
+                pending=ShelfImport.open(getContentResolver().openInputStream(uri),getCacheDir());
+                for(Map.Entry<String,File> entry:pending.files.entrySet()){
+                    if(!entry.getKey().substring(6).matches(PHOTO))continue;
+                    BitmapFactory.Options opt=new BitmapFactory.Options();
+                    opt.inJustDecodeBounds=true;
+                    BitmapFactory.decodeFile(entry.getValue().getPath(),opt);
+                    if(opt.outWidth<1||opt.outHeight<1||(long)opt.outWidth*opt.outHeight>50000000)
+                        throw new IOException();
+                }
+                synchronized(Main.this){
+                    if(isFinishing()||isDestroyed())return;
+                    discardArchive();imported=pending;pending=null;
+                    event("archiveReady",imported.token);
+                }
+            }catch(Exception|OutOfMemoryError ex){event("archiveReady","failed");}
+            finally{
+                if(pending!=null)pending.close();
+                shelfBusy=false;
+            }
+        });
+    }
     @Override protected void onActivityResult(int code,int status,Intent data){
         super.onActivityResult(code,status,data);
-        if(code==ENCOUNTER_PHOTO||code==ENCOUNTER_AUDIO){
+        // Keep the result codes in one switch. A duplicate used to consume the
+        // journal picker result in the outbound share chooser's cancel path.
+        switch(code){
+        case ENCOUNTER_PHOTO:case ENCOUNTER_AUDIO:{
             Uri uri=data==null?null:data.getData();
             if(status!=RESULT_OK||uri==null||!"content".equals(uri.getScheme())||Transfers.AUTH.equals(uri.getAuthority())){
                 event("encMedia","{\"cancel\":true}");return;
@@ -359,7 +417,7 @@ public final class Main extends Activity {
             });
             return;
         }
-        if(code==ENCOUNTER_EXPORT){
+        case ENCOUNTER_EXPORT:{
             Uri dest=data==null?null:data.getData();
             File staged=encounterExport==null?null:new File(getCacheDir(),encounterExport);
             encounterExport=null;
@@ -378,7 +436,7 @@ public final class Main extends Activity {
             });
             return;
         }
-        if(code==MediaReview.VIDEO_FRAME||code==MediaReview.SOUND){
+        case MediaReview.VIDEO_FRAME:case MediaReview.SOUND:{
             Uri uri=data==null?null:data.getData();
             if(status!=RESULT_OK){event("cancel","");return;}
             if(!MediaReview.valid(uri)){error("请选择本机文件");return;}
@@ -388,9 +446,12 @@ public final class Main extends Activity {
             }catch(Exception|OutOfMemoryError ex){error("无法打开所选媒体");}
             return;
         }
-        if(code==SHARE_JOURNAL){event("cancel","");return;}
-        if(code==BookHub.PICK){hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;}
-        if(code==SHELF){
+        case SHARE_JOURNAL:event("cancel","");return;
+        case BookHub.PICK:hub.picked(status==RESULT_OK&&data!=null?data.getData():null);return;
+        case IMPORT_SHELF:
+            importArchive(status==RESULT_OK&&data!=null?data.getData():null);
+            return;
+        case SHELF:{
             Uri dest=data==null?null:data.getData();
             if(status!=RESULT_OK||dest==null||!"content".equals(dest.getScheme())||Transfers.AUTH.equals(dest.getAuthority())){
                 shelfBusy=false;event("shelfDone","cancel");return;
@@ -404,6 +465,7 @@ public final class Main extends Activity {
                 event("shelfDone",ok?"saved":"failed");
             });
             return;
+        }
         }
         if(code==DISCUSSION_PHOTO){
             int generation=pickSession;pickSession=-1;String kind=pickKind;
@@ -571,6 +633,16 @@ public final class Main extends Activity {
         @JavascriptInterface public void start(){
             runOnUiThread(()->{ready=true;for(String js:queue)view.evaluateJavascript(js,null);queue.clear();});
         }
+        // Only the last public catalogue card and time. Never write the full
+        // journal store for an automatic homepage change.
+        @JavascriptInterface public String coverClock(){
+            return getSharedPreferences("home",MODE_PRIVATE).getString("clock","null");
+        }
+        @JavascriptInterface public void rememberCover(int id,long at){
+            if(id<0 || id>255 || at<=0)return;
+            getSharedPreferences("home",MODE_PRIVATE).edit()
+                .putString("clock","{\"id\":"+id+",\"at\":"+at+"}").apply();
+        }
         @JavascriptInterface public String load(){
             synchronized(Main.this){
                 try{return new String(store.readFully(),StandardCharsets.UTF_8);}
@@ -594,7 +666,21 @@ public final class Main extends Activity {
                 if(online&&gen==social.epoch())event("area"+stamp,result);
             });
         }
-        @JavascriptInterface public void streets(boolean enabled){geo.enabled=enabled;}
+        // Only accepts a finite coordinate and label. Never accept an arbitrary URI.
+        @JavascriptInterface public void openPoint(double lat,double lon,String title){
+            if(!(Math.abs(lat)<=90&&Math.abs(lon)<=180)||title==null||title.length()>160)return;
+            String point=String.format(Locale.US,"%.6f,%.6f",lat,lon);
+            Uri uri=Uri.parse("geo:"+point+"?q="+Uri.encode(point+"("+title+")"));
+            runOnUiThread(()->{
+                if(isFinishing()||isDestroyed())return;
+                try{startActivity(new Intent(Intent.ACTION_VIEW,uri));}
+                catch(ActivityNotFoundException|SecurityException unavailable){
+                    android.widget.Toast.makeText(Main.this,"未能打开其他地图，请使用羽迹地图",android.widget.Toast.LENGTH_SHORT).show();
+                }
+            });
+        }
+        @JavascriptInterface public void streets(boolean enabled){geo.enabled=enabled;if(!enabled)viewport.clear();}
+        @JavascriptInterface public void releaseTerrain(){viewport.clear();}
         @JavascriptInterface public void clearStreets(){worker.execute(geo::clear);}
         @JavascriptInterface public void locate(boolean exact){runOnUiThread(()->geo.start(exact));}
         @JavascriptInterface public void cancelFix(){runOnUiThread(()->geo.finish(null));}
@@ -608,6 +694,42 @@ public final class Main extends Activity {
                     out.write(json.getBytes(StandardCharsets.UTF_8));store.finishWrite(out);
                     return true;
                 } catch(Exception e){if(out!=null) store.failWrite(out);return false;}
+            }
+        }
+        @JavascriptInterface public void archivePick(){
+            synchronized(Main.this){
+                if(shelfBusy){event("archiveReady","busy");return;}
+                shelfBusy=true;discardArchive();
+            }
+            runOnUiThread(()->{
+                try{
+                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
+                        .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/zip","application/x-zip-compressed","application/octet-stream"})
+                        .addCategory(Intent.CATEGORY_OPENABLE),IMPORT_SHELF);
+                }catch(Exception ex){shelfBusy=false;event("archiveReady","failed");}
+            });
+        }
+        @JavascriptInterface public String archiveRead(String token,boolean paths){
+            synchronized(Main.this){
+                if(imported==null||!imported.token.equals(token))return "";
+                return paths?new JSONObject(imported.names).toString():imported.json;
+            }
+        }
+        @JavascriptInterface public void archiveCancel(String token){
+            synchronized(Main.this){
+                if(imported!=null&&imported.token.equals(token))discardArchive();
+            }
+        }
+        @JavascriptInterface public boolean archiveCommit(String token,String json){
+            synchronized(Main.this){
+                if(imported==null||!imported.token.equals(token))return false;
+                try{
+                    if(json.length()>4000000)return false;
+                    Set<String> used=new HashSet<>();
+                    references(new JSONObject(json),used);
+                    return imported.commit(getFilesDir(),used,()->save(json));
+                }catch(Exception e){return false;}
+                finally{discardArchive();}
             }
         }
         @JavascriptInterface public String shelfRead(){
@@ -703,23 +825,58 @@ public final class Main extends Activity {
                 requestPermissions(ask,CAPTURE_PERMIT);
             });
         }
+        @JavascriptInterface public void observations(String kind,String args,int ticket){
+            if(!online||!geo.enabled||kind==null||!kind.matches("cells|records")||args==null||args.length()>2048)return;
+            boolean grouped=kind.equals("cells");
+            if(grouped)latestCells=ticket;else latestRecords=ticket;
+            (grouped?cells:sightings).execute(()->{
+                if(!latest(kind,ticket))return;
+                JSONObject response=new JSONObject();
+                try{
+                    response.put("result",Community.observations(new JSONObject(args),grouped));
+                }catch(Exception problem){
+                    try{response.put("error",0);}catch(JSONException ignored){}
+                }
+                if(latest(kind,ticket))event("mapReq"+ticket,response);
+            });
+        }
+        @JavascriptInterface public void fieldRead(String op,String args,int ticket){
+            if(!online||op==null||!op.matches("bird|taxa|catalogue|sighting|occurrences|speciesPosts|external|positionRows")||args==null||args.length()>2048)return;
+            int generation=social.epoch();
+            internet.execute(()->{
+                if(!online||social.epoch()!=generation)return;
+                JSONObject response=new JSONObject();
+                try{response.put("result",op.equals("positionRows")?Community.observations(new JSONObject(args),false):Community.guide(op,new JSONObject(args)));}
+                catch(Exception e){try{response.put("error",0);}catch(JSONException ignored){}}
+                if(online&&social.epoch()==generation)event("mapReq"+ticket,response);
+            });
+        }
         @JavascriptInterface public void mapRequest(String op,String args,int ticket){
             if(!online||op==null||!op.matches("viewport|place|district")||args==null||args.length()>4096)return;
             int generation=social.epoch();
             String token=social.token();
-            internet.execute(()->{
+            boolean frame=op.equals("viewport");
+            if(frame){latestTerrain=ticket;viewport.begin(ticket,generation);}
+            (frame?terrain:internet).execute(()->{
+                if(frame&&!latest(op,ticket))return;
                 JSONObject response=new JSONObject();
                 try{
                     if("viewport".equals(op)&&!geo.enabled)throw new Social.Failure(403);
                     JSONObject data=token!=null
                         ?Social.request("POST","android/map/"+op,token,new JSONObject(args))
                         :Community.mapApi(op,args);
+                    if(frame){
+                        if(!latest(op,ticket)||social.epoch()!=generation)return;
+                        String url=viewport.publish(ticket,generation,data.getString("image"));
+                        // Never concatenate a multi-megabyte base64 image into evaluateJavascript.
+                        data=new JSONObject().put("image",url).put("scale",data.optInt("scale",1));
+                    }
                     response.put("result",data);
                 }catch(Exception e){
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
                     catch(JSONException ignored){}
                 }
-                if(online&&social.epoch()==generation)event("mapReq"+ticket,response);
+                if(online&&social.epoch()==generation&&(!frame||latest(op,ticket)))event("mapReq"+ticket,response);
             });
         }
         @JavascriptInterface public void reviewSound(String path,int start,int end,boolean readonly){
@@ -955,9 +1112,10 @@ public final class Main extends Activity {
                 runOnUiThread(()->give(file,share));
             });
         }
+        @JavascriptInterface public boolean savedLogin(){return social.saved();}
         @JavascriptInterface public void permission(boolean active){
             online=active;
-            if(!active)social.forget();
+            if(!active){viewport.clear();social.forget();}
         }
         @JavascriptInterface public void copyText(String text){
             if(text==null||text.length()>8192)return;
@@ -970,8 +1128,45 @@ public final class Main extends Activity {
         @JavascriptInterface public void logout(){
             String token=social.token();social.forget();
             if(token!=null&&online)internet.execute(()->{
-                try{Social.request("DELETE","android/session",token,null);}
-                catch(Exception ignored){}
+                Social.revoke(token);
+            });
+        }
+        // The library passes an app-private media key. Re-encode stills and
+        // copy clips into the usual staging area. Never expose the original
+        // to deletion, account logout or a later edit of this draft.
+        @JavascriptInterface public void stageLocal(String kind,String path){
+            final int generation=social.epoch();
+            worker.execute(()->{
+                Bitmap image=null;
+                File temporary=null;
+                try{
+                    if(!online||generation!=social.epoch()||social.member()==null||
+                       path==null||!path.startsWith("local/")||!kind.matches("photo|video|audio"))throw new IOException();
+                    String name=path.substring(6);
+                    if(!name.matches("photo".equals(kind)?PHOTO:Clips.NAME))throw new IOException();
+                    File file=new File(getFilesDir(),name);
+                    byte[] jpeg=null;
+                    JSONObject preview=new JSONObject();
+                    if("photo".equals(kind)){
+                        image=decode(ImageDecoder.createSource(file));
+                        ByteArrayOutputStream out=new ByteArrayOutputStream();
+                        if(!image.compress(Bitmap.CompressFormat.JPEG,88,out))throw new IOException();
+                        jpeg=out.toByteArray();
+                    }else{
+                        temporary=DiscussionMedia.copyClip(Main.this,null,file,kind,preview,name.substring(name.lastIndexOf('.')+1));
+                    }
+                    synchronized(social){
+                        if(!online||generation!=social.epoch())return;
+                        String key=temporary==null?social.media.add(jpeg):social.media.addClip(temporary,kind,preview.toString());
+                        temporary=null;
+                        event("attachment",key);
+                    }
+                }catch(Exception|OutOfMemoryError e){
+                    if(generation==social.epoch())event("attachment","error");
+                }finally{
+                    if(image!=null)image.recycle();
+                    if(temporary!=null)temporary.delete();
+                }
             });
         }
         @JavascriptInterface public void pickDiscussionPhoto(){pickMedia("photo");}
@@ -1018,6 +1213,29 @@ public final class Main extends Activity {
         @JavascriptInterface public String draftInventory(){return social.media.inventory();}
         @JavascriptInterface public String clipPreview(String key){return online?social.media.preview(key):null;}
         @JavascriptInterface public void dropPhoto(String key){social.media.drop(key);}
+        // Only re-encode a selected local still. No original file metadata, path,
+        // or composer draft attachment is exposed through the upload request.
+        private JSONObject observationPhoto(String args,int generation)throws Exception{
+            JSONObject p=new JSONObject(args);
+            String path=p.getString("photo"),secret=social.token();
+            if(!online||generation!=social.epoch()||secret==null||!secret.startsWith("yn1.")||
+                    !p.getString("owner").equals(social.member()))throw new Social.Failure(403);
+            if(!path.startsWith("local/")||!path.substring(6).matches(PHOTO))throw new Social.Failure(422);
+            Bitmap image=null;
+            String key=null;
+            try{
+                image=decode(ImageDecoder.createSource(new File(getFilesDir(),path.substring(6))));
+                ByteArrayOutputStream out=new ByteArrayOutputStream();
+                if(!image.compress(Bitmap.CompressFormat.JPEG,88,out))throw new IOException();
+                if(!online||generation!=social.epoch())throw new Social.Failure(401);
+                key=social.media.add(out.toByteArray());
+                return social.call("upload",new JSONObject().put("key",key).toString(),generation);
+            }catch(OutOfMemoryError e){throw new IOException("image too large");}
+            finally{
+                if(image!=null)image.recycle();
+                if(key!=null)social.media.drop(key);
+            }
+        }
         @JavascriptInterface public void social(String op,String args,int ticket){
             if(!online)return;
             int generation=social.epoch();
@@ -1025,7 +1243,8 @@ public final class Main extends Activity {
                 JSONObject response=new JSONObject();
                 try{
                     if("mapView".equals(op)&&!geo.enabled)throw new Social.Failure(403);
-                    response.put("result",social.call(op,args,generation));
+                    response.put("result","observationPhoto".equals(op)?
+                            observationPhoto(args,generation):social.call(op,args,generation));
                 }catch(Exception e){
                     try{response.put("error",e instanceof Social.Failure?((Social.Failure)e).status:0);}
                     catch(JSONException ignored){}
@@ -1044,7 +1263,8 @@ public final class Main extends Activity {
                 }catch(Exception ex){
                     if(online&&social.epoch()==generation){
                         boolean expired=token!=null&&ex instanceof Social.Failure&&((Social.Failure)ex).status==401;
-                        event("net"+ticket,expired?"expired":"");
+                        // A late 401 from a previous access grant cannot end the new session.
+                        event("net"+ticket,expired&&token.equals(social.token())?"expired":"");
                     }
                 }
             });

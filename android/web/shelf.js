@@ -1,6 +1,7 @@
 'use strict';
 // Restore only missing IDs. Never import an untrusted archive into the rendering model.
 const Shelf=(()=>{
+ paths.toDevice='M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5';
  let found=[],prior,lost=[],choice=null;
  function read(){
   const text=native.shelfRead&&native.shelfRead();
@@ -11,47 +12,58 @@ const Shelf=(()=>{
  }
  function panel(){
   try{prior=read();}catch{return toast('备份无法读取，已保留原文件。');}
-  const counts=prior?prior.time+' · '+prior.records.length+' 条观察 · '+prior.books.length+' 册手帐 · '+prior.memos.length+' 条笔记':'尚无备份';
-  sheet('本机备份','备份保留观察、手帐、随手记、收藏鸟种、收藏地点和出行清单。与原件共用本机素材，清除应用数据或卸载会同时移除备份。',
-   '<section class="panel summary-card"><b>'+esc(counts)+'</b></section>'+
-   btn('shelf:write',prior?'更新本机备份':'创建本机备份','primary top','storage')+
-   (prior?btn('shelf:merge','恢复缺少的内容','secondary top')+btn('shelf:export','导出 ZIP 存档','secondary top','share')+btn('shelf:forget','移除本机备份','danger top'):''));
+  const stats=prior?'<div class="copy-stats">'+[['records','观察'],['books','手帐'],['memos','笔记']].map(([k,label])=>'<div><b>'+prior[k].length+'</b>'+label+'</div>').join('')+'</div>':'';
+  sheet('本机备份',prior?'最近备份　'+prior.time:'尚未在本机创建备份',
+   stats+'<div class="box">'+row('shelf:write',prior?'更新本机备份':'创建本机备份','观察、手帐、笔记、收藏与出行','storage')+
+   (prior?row('shelf:merge','恢复缺少的内容','保留已有修改','rewind'):'')+'</div>'+
+   '<div class="zip-actions">'+(prior?btn('shelf:export','导出 ZIP','secondary','share'):'')+
+   btn('shelf:import','导入 ZIP','secondary','toDevice')+'</div>'+
+   '<p>本机备份与原件共用素材。卸载应用或清除数据前，请先更新备份并导出 ZIP。</p>'+
+   (prior?btn('shelf:forget','移除本机备份','erase-copy'):''));
+  $('.sheet').classList.add('local-copy');
  }
  function writeCopy(){
   const s={format:1,time:dateNow()+' '+new Date().toTimeString().slice(0,5),records:records(),books:data.books||[],memos:(data.memos||[]).filter(n=>!n.removed),stars:data.stars,plan:data.plan,trips:pastTrips(),places:data.places||[]};
   if(!native.shelfWrite||!native.shelfWrite(JSON.stringify(s)))return toast('备份失败，检查空间和素材是否完整。');
   panel();toast('本机备份已更新');
  }
- function diff(){
+ function diff(source=prior){
   const change={};let count=0;
   for(const k of ['records','books','memos']){
    const present=data[k]||[],ids=new Set(present.map(n=>n.id));
-   const add=prior[k].filter(n=>!ids.has(n.id));
+   if(k==='books')for(const entry of Originals.bin())ids.add(entry.book.id);
+   const add=source[k].filter(n=>!ids.has(n.id));
    change[k]=present.concat(add);count+=add.length;
   }
-  if(Array.isArray(prior.places)){
-   const local=data.places||[],merged=PrivateBooks.merge(local,prior.places);
+  if(Array.isArray(source.places)){
+   const local=data.places||[],merged=PrivateBooks.merge(local,source.places);
    change.places=merged.slice(0,150);count+=change.places.length-local.length;
   }
-  change.stars=Array.from(new Set([...data.stars,...prior.stars]));
+  change.stars=Array.from(new Set([...data.stars,...source.stars]));
   count+=change.stars.length-data.stars.length;
-  if(!data.plan&&prior.plan){change.plan=prior.plan;count++;}
-  if(Array.isArray(prior.trips)){
+  if(!data.plan&&source.plan){change.plan=source.plan;count++;}
+  if(Array.isArray(source.trips)){
    const previous=pastTrips(),unique=previous.slice();
-   for(const t of prior.trips)if(t&&typeof t.where==='string'&&typeof t.date==='string'&&unique.length<20&&
+   for(const t of source.trips)if(t&&typeof t.where==='string'&&typeof t.date==='string'&&unique.length<20&&
      !unique.some(p=>p.where===t.where&&p.date===t.date))unique.push(t);
    if(unique.length>previous.length){change.trips=unique;count+=unique.length-previous.length;}
   }
   return {change,count};
  }
  function result(type,value){
+  if(type==='archiveReady')return Transfer.ready(value,diff);
   if(type==='shelfDone')return toast(value==='saved'?'ZIP 存档已导出':value==='cancel'?'已取消导出':'导出失败，请检查素材和保存位置');
   if(!$('#scanning'))return;
   if(!value)return $('#scanning').textContent='检查未完成，请重试。';
   const {missing,photos}=JSON.parse(value);found=photos;
   const problems=[];
   lost=records().filter(r=>missing.includes(r.photo));choice=null;
+  const absent=new Set(missing);
+  for(const n of data.memos||[])if((n.attachments||[]).some(a=>[a.src,a.original,a.media&&a.media.poster].some(p=>absent.has(p))))
+   problems.push((n.removed?'笔记回收站':'随手记')+' · '+(n.title||n.date||'未命名'));
+  for(const r of records())if(r.sound&&absent.has(r.sound.src))problems.push('观察录音 · '+r.name);
   for(const b of data.books||[])if(PaperKit.journalMedia(b).some(e=>missing.includes(e.src)))problems.push('手帐 · '+b.title);
+  for(const e of Originals.bin())if(PaperKit.journalMedia(e.book).some(m=>missing.includes(m.src)))problems.push('原稿回收站 · '+e.book.title);
   sheet('本机素材检查','缺少 '+missing.length+' 个文件。找到 '+found.length+' 张未关联照片，最多显示最近 24 张。'+(found.length?'可逐张恢复为草稿。未关联的照片可能在 24 小时后自动清理。':''),
    lost.map((r,i)=>found.length?row('shelf:match,'+i,r.name||'未命名观察',(r.date||'')+' · 选择照片补回','photo'):'<p>观察 · '+esc(r.name)+'</p>').join('')+
    problems.map(t=>'<p>'+esc(t)+'</p>').join('')+
@@ -96,11 +108,17 @@ const Shelf=(()=>{
     return sheet('恢复 '+n+' 项内容？','只补回缺少的项目。已有记录、相同编号的修改和回收站中的笔记会保留。',btn('shelf:restore','确认恢复'));
    }
    case 'restore':if(patch(diff().change)){closeSheet();render();toast('已恢复缺少的内容');}return;
-   case 'export':return sheet('导出到文件','存档包含本机照片、媒体、文字和地点，未加密。请保存在可信位置。ZIP 供留存，不支持直接导入应用。',btn('shelf:zip','选择保存位置'));
+   case 'export':return sheet('导出到文件','存档包含本机照片、媒体、文字和地点，未加密。请保存在可信位置。可在另一台设备上选择「导入 ZIP」补回缺少的内容。',btn('shelf:zip','选择保存位置'));
+   case 'import':return sheet('从存档补回','仅支持羽迹安卓版本机备份导出的 ZIP。将先核对项目，再由你决定是否导入。单个文件上限 64 MB，存档与展开后内容各不超过 256 MB。',btn('shelf:pickZip','选择 ZIP 文件'));
+   case 'pickZip':
+    if(!native.archivePick)return toast('请使用支持导入的安卓版本');
+    sheet('核对存档','正在检查文件与媒体。','<span id="await-zip"></span>');
+    return native.archivePick();
+   case 'adopt':return Transfer.accept();
    case 'zip':closeSheet();return native.shelfExport();
    case 'forget':return sheet('移除备份？','当前内容不变。备份独有的内容将无法恢复。',btn('shelf:erase','移除备份','danger'));
    case 'erase':if(native.shelfWrite('')){prior=null;closeSheet();toast('已移除本机备份');}else toast('移除失败');return;
-   case 'scan':sheet('本机素材检查','检查手帐、观察和备份引用的本机文件。','<p id="scanning">检查中…</p>');return native.shelfScan?native.shelfScan():result('shelfScan','');
+   case 'scan':sheet('本机素材检查','检查手帐、观察、笔记及备份引用的本机文件。','<p id="scanning">检查中…</p>');return native.shelfScan?native.shelfScan():result('shelfScan','');
    case 'recover':{
     if(data.draft)return toast('请先完成现有草稿');
     const n=found[id];if(!n)return;

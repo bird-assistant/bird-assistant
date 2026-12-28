@@ -1,0 +1,136 @@
+"""Offline 0.5.17/18 visual review. Run field.py on both revisions and field_map.py on 0.5.18.
+Run the flows listed in routes.py, observations.py top_slots.py and motion_frames.py on the new build."""
+import argparse
+import base64
+from concurrent.futures import ThreadPoolExecutor
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+from review import names, sizes
+from routes import android, inventory
+
+actions = {
+    'list': '本区域观察', 'record': '观察详情', 'bird': '鸟种资料', 'places': '出现位置',
+    'related': '关联鸟讯', 'search': '找鸟', 'found': '五种鸟的地点', 'filtered': '筛选结果',
+    'detail': '地点详情', 'fold': '收起面板', 'insight': '观鸟线索', 'habitat': '生境与月份',
+    'advice': '推荐地点', 'trip': '出行顾问', 'keyboard': '输入区域缩小', 'answer': '行程建议',
+    'nearby': '附近鸟讯'
+}
+windows = {393: '393 × 890 · 浅色', 320: '320 × 568 · 深色', 812: '812 × 375 · 浅色', 680: '680 × 791 · 深色'}
+
+
+def build(previous, current, output, cache):
+    cache.mkdir(parents=True, exist_ok=True)
+    files = {}
+    for tag, root in [('17', previous), ('18', current)]:
+        for name in names:
+            for width in sizes:
+                for mode in ('light', 'dark'):
+                    key = f'{width}-{mode}-{name}'
+                    files[f'{tag}-{key}'] = root / (key + '.png')
+    for width in windows:
+        for step in actions:
+            key = f'{width}-{step}'
+            files[key] = current.parent / 'field-map' / (key + '.png')
+    extra = {}
+    root = current.parent
+    def sample(group, caption, path):
+        key = 'extra-' + str(len(extra))
+        extra[key] = [group, caption]
+        files[key] = root / (path + '.png')
+    for path, (entry, focus, location, scope) in inventory().items():
+        sample('小程序入口', path, focus or 'field/360-light-' + entry)
+    # These comparisons include the actual interaction, beyond the generic
+    # route landing page. The baseline pair is optional on fresh checkouts.
+    for tag in ('360-light', '320-dark', '393-light', '812-light'):
+        for phase, name in [('preview','单条鸟讯'),('expanded','展开观察'),('focus','定位到第二条')]:
+            key = 'sighting-motion/' + tag + '-' + phase
+            old = previous.parent / (key + '.png')
+            if old.exists():
+                sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.17', str(old.absolute().with_suffix('')))
+            sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.18', key)
+    for width in (360, 320, 393, 720, 812):
+        for phase, name in [('feed','单图预览'),('grid','多图与音频'),('collection','本页图集'),
+                            ('detail','原比例照片'),('turn','翻面看参数'),('zoom','全屏浏览'),
+                            ('landscape','横图'),('guide','图鉴竖图'),('wide','图鉴宽图')]:
+            key = f'geometry/{width}-{phase}'
+            old = previous.parent / (key + '.png')
+            if old.exists() and phase in ('grid','guide','feed','detail'):
+                sample('媒体对照 · '+str(width), name+' · 0.5.17', str(old.absolute().with_suffix('')))
+            sample('媒体对照 · '+str(width), name+' · 0.5.18', key)
+    for w in (320,360,812):
+        sample('媒体对照 · '+str(w), '局部重试', f'geometry/{w}-retry')
+    for w in (360,320,393,812):
+        sample('讨论草稿','编辑 · '+str(w),f'post-drafts/{w}-compose')
+        sample('讨论草稿','切换 · '+str(w),f'post-drafts/{w}-list')
+    sample('讨论草稿','九张照片', 'post-drafts/360-nine')
+    for tab, name in [('species','鸟种资料'),('forum','讨论'),('library','分类名录')]:
+        for phase, label in [('0','开始'),('34','拉伸'),('100','落点')]:
+            sample('切换动画',name+' · '+label,f'travel/360-{tab}{phase}')
+    sample('切换动画','图鉴滚动索引','travel/360-taxonomy')
+    tabs = dict(home='首页', journal='手帐', focus='识别', latest='最新讨论',
+                user='我的', consent='联网前', mine='尚未发布', bookmarks='账号收藏',
+                local='本机收藏', member='已登录')
+    tabs.update({'guest-mine':'访客 · 我的发布','guest-bookmarks':'访客 · 我的收藏'})
+    tabs['scrolled']='滚动中的标题栏'
+    for width in ('361x644','320x568','360x696','393x852','673x791','812x375'):
+        for theme, suffix in (('浅色','light'), ('深色','dark')):
+            for key, title in tabs.items():
+                sample(width + ' · ' + theme, title, f'top-slots/{width}-{suffix}-{key}')
+    for key, title in {'record-step':'切换观察','places-order':'距离排序','public-grid':'外部鸟讯','public-dates':'按日期查看'}.items():
+        for w in [320,393,812]:
+            sample('鸟讯与图鉴', title+' · '+str(w), f'field-map/{w}-{key}')
+    for key, title in {'empty':'空列表','save':'选择私人内容','saved':'私人副本','library':'云端观察','record':'私人观察',
+                       'options':'选择公开范围','typing':'输入时','tags':'关联鸟种','preview':'公开范围预览',
+                       'sent':'提交审核','mine':'我的发布','status':'鸟讯审核进度'}.items():
+        for device in ('393-light','320-dark','361-light','812-dark','680-dark'):
+            sample('私人观察 · '+device.split('-')[0], title, 'observations/'+device+'-'+key)
+    for path, label in [('reading/393-offer','整本分享'),('reading/393-online','整本管理'),('reading/320-dark-offer','窄屏分享'),
+                        ('reading/320-dark-online','窄屏管理'),('reading/393-web','网页配对'),('reading/393-versions','版本历史'),
+                        ('discussion/393-compose','发帖'),('discussion/393-front','讨论详情'),('discussion/393-reverse','照片背面'),
+                        ('discussion/393-chain','嵌套回复'),('discussion/393-typing','键盘与回复'),('discussion/393-repair','附件检查')]:
+        sample('分享与讨论', label, path)
+    frames = root / 'motion-frames'
+    scenes = json.loads((frames / 'index.json').read_text())
+    for name, _, count, _ in scenes:
+        for i in range(count):
+            key = f'{name}-{i}'
+            files[key] = frames / (key + '.png')
+    missing = [p for p in files.values() if not p.is_file()]
+    if missing:
+        raise FileNotFoundError(f'{len(missing)} missing captures, first {missing[0]}')
+    # Reuse identical PNGs across releases. Store only one encoded copy in the viewer.
+    by_digest = {}
+    sources = {}
+    keys = {}
+    for name, path in files.items():
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        keys[name] = by_digest.setdefault(digest, len(by_digest))
+        sources[digest] = path
+
+    def encode(digest):
+        target = cache / (digest + '.webp')
+        if not target.exists():
+            src = sources[digest]
+            subprocess.run(['magick', str(src), '-strip', '-quality', '83',
+                            '-define', 'webp:method=2', str(target)], check=True)
+        data = target.read_bytes()
+        assert data[8:12] == b'WEBP'
+        return base64.b64encode(data).decode()
+
+    with ThreadPoolExecutor(max_workers=3) as workers:
+        images = list(workers.map(encode, by_digest))
+    catalog = dict(extra=extra, scenes=scenes, names=names, sizes=sizes, routes=inventory(), actions=actions,
+                   windows=list(windows.items()), keys=keys, images=images)
+    template = (android / 'tests/field_review.html').read_text(encoding='utf8')
+    serialized = json.dumps(catalog, separators=(',', ':')).replace('<', r'\u003c')
+    output.write_text(template.replace('/*CAPTURES*/null', serialized), encoding='utf8')
+    print(len(files), 'captures,', len(images), 'distinct frames,', output.stat().st_size, 'bytes')
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    for name in ('previous', 'current', 'output', 'cache'):
+        parser.add_argument(name, type=Path)
+    build(**vars(parser.parse_args()))

@@ -74,6 +74,7 @@ with sync_playwright() as engine:
         p=browser.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,
                            locale='zh-CN',timezone_id='Asia/Shanghai',device_scale_factor=2 if w==393 else 1)
         p.on('pageerror',lambda err:errors.append(str(err)))
+        p.set_default_navigation_timeout(18000)
         p.set_default_timeout(3700)
         p.route('**/*',serve)
         p.add_init_script(fixtures.mock)
@@ -98,13 +99,14 @@ with sync_playwright() as engine:
             p.locator('[data-frame=ok]').click()
             wait('[data-act="so:revert,0"]')
             assert ev("$('.staged-original').src.endsWith('f'.repeat(36)+'.jpg')")
+            fixtures.assert_uncropped(p, '.staged-original', .42)
             if revert:
                 tap('so:revert,0')
                 assert ev("!$('.staged-original').src.endsWith('f'.repeat(36)+'.jpg')&&dropped.includes('f'.repeat(36))")
             tap('close')
             assert ev("ops.filter(x=>x[0]==='upload').length")==before
         ev("go('chat',true)");tap("connect");wait('.feed-entry')
-        tap('so:inbox');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair')
+        tap('so:inbox');p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair')
         wait('.avatar-entry')
         assert not p.locator('.feed-entry').nth(1).locator('.plume,.rim').count()
         p.wait_for_selector('#toast',state='hidden',timeout=6000)
@@ -167,7 +169,10 @@ with sync_playwright() as engine:
                 assert ev("""()=>{const el=originalField,r=el.getBoundingClientRect();
                    return el===document.activeElement&&r.height<=96&&r.y>=0&&r.bottom<=innerHeight&&
                      el.selectionStart===el.value.length&&el.scrollHeight>el.clientHeight}"""),h2
-                if h2==418:capture('typing')
+                if h2==418:
+                    ev("toast('已添加照片')");p.wait_for_timeout(100)
+                    assert ev("$('#toast').getBoundingClientRect().bottom<$('.reply-dock').getBoundingClientRect().top")
+                    capture('typing')
             p.fill('#replyText',previous);p.wait_for_timeout(80)
             assert ev("originalField.getBoundingClientRect().height<96")
             for width,height in [(393,416),(852,393),(393,852)]:
@@ -245,6 +250,8 @@ with sync_playwright() as engine:
             assert p.input_value('#compose').startswith('岸边手记')
             tap('so:attach');tap('so:pick,photo');wait('.film img')
             p.fill('#compose','留一张照片')
+            ev("toast('已添加照片')");p.wait_for_timeout(100)
+            assert ev("$('#toast').getBoundingClientRect().bottom<$('.send-box').getBoundingClientRect().top")
             crop_attachment()
             assert p.locator('#compose').input_value()=='留一张照片'
             tap('so:remove,0')
@@ -252,9 +259,9 @@ with sync_playwright() as engine:
             p.fill('#compose','听听这段鸟鸣')
             ev('window.streamBefore=$(".stream")')
             tap('look:chat');tap('look:chat,2');tap('look:apply')
-            assert ev('data.look.chat===2&&$(".stream")===streamBefore&&$("#compose").value==="听听这段鸟鸣"&&!!$(".film .play-clip")')
+            assert ev('data.walls[SocialUI.wallpaperKey()].chat===2&&$(".stream")===streamBefore&&$("#compose").value==="听听这段鸟鸣"&&!!$(".film .play-clip")')
             capture('wallpaper')
-            tap('look:chat');tap('look:reset');tap('look:apply')
+            tap('look:chat');tap('look:inherit');tap('look:apply')
             capture('message');tap('so:send');tap('so:deliver');wait('#line-0')
             assert ev("ops.some(x=>x[0]==='send'&&x[1].items[0].kind==='audio')")
             tap('so:media,0');wait('.sheet .play-clip');p.locator('.sheet .play-clip').click()

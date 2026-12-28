@@ -40,6 +40,30 @@ import {mediaElement,cleanJournalClip} from './journal-media-model'
 export `+projection.replace('function clean(', 'function portableJournal('))
 put('index',units.concat(['writing','portable','canvas' ,'presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
 require('esbuild').buildSync({entryPoints:[join(dir,'index.ts')],bundle:true,globalName:'PaperKit',target:'chrome66',platform:'browser',outfile:join(out,'paper.js')})
+// Bundle the same projection, selection and evidence rules as the field map.
+// Keep WeChat page controllers, session management and storage out of the APK.
+// The shelf also imports WeChat storage. Only its last, pure projection is shared.
+const externalProjection=read(join(src,'field/services/guide-shelf.ts')).split('export function externalExplore(')
+if(externalProjection.length!==2)throw Error('Missing external sightings externalProjection')
+put('external-explore','export function externalExplore('+externalProjection[1])
+const sharedMap=[
+  ['travel/services/sheet-snap','SheetSnap'],
+  ['travel/services/occurrence-map','occurrenceAreas,occurrenceDates'],
+  ['travel/services/occurrence-density','occurrenceDensity'],
+  ['travel/services/finder-comparison','comparePublicAreas'],
+  ['travel/services/finder-evidence','finderUrl,finderDate,finderDates,finderPoint'],
+  ['travel/services/finder-evidence-view','finderAnswer,finderKnowledge'],
+  ['travel/services/finder-areas','finderAreas,finderDistance'],
+  ['travel/services/trip-advice','adviceHeading,adviceSections,adviceParagraphs'],
+  ['travel/services/trip-plan','presentTrip'],
+  ['travel/services/nearby-watch','nearbyEvidence,departureScene'],
+  ['field/services/recorded-atlas','atlasView,orderName,familyName']
+]
+put('recorded-atlas',read(join(src,'field/services/recorded-atlas.ts'))
+ .replace("import {picture} from '../../services/field-guide';", "const picture=(id:string)=>'api/api/v1/species/'+encodeURIComponent(id)+'/photo';"))
+const field="export {externalExplore} from "+JSON.stringify(require('node:path').resolve(dir,'external-explore.ts'))+"\n"+sharedMap.map(([file,names])=>'export {'+names+'} from '+JSON.stringify(file==='field/services/recorded-atlas'?require('node:path').resolve(dir,'recorded-atlas.ts'):'./'+file)).join('\n')
+require('esbuild').buildSync({stdin:{contents:field,loader:'ts',resolveDir:src},bundle:true,
+  globalName:'FieldKit',target:'chrome66',platform:'browser',outfile:join(out,'field-kit.js')})
 for(const kind of ['textures','decorations']){
   let base=join(src,'journal/assets',kind)
   for(const f of fs.readdirSync(base))if(f.endsWith('.png'))fs.copyFileSync(join(base,f),join(out,'art-'+f))

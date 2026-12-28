@@ -123,7 +123,12 @@ with sync_playwright() as engine:
     ready()
     assert p.evaluate("data.books[0].elements.slice(-1)[0].bodyStyle.bold")
     sd('ink')
+    shot('brush')
+    original=p.evaluate("document.getElementById('ink-sample').toDataURL()")
+    p.click('[data-color="#42748f"]')
     sd('brush.marker')
+    assert p.evaluate("document.getElementById('ink-sample').toDataURL()")!=original
+    p.click('#ink-save')
     p.mouse.move(*point(.22,.53))
     p.mouse.down()
     p.mouse.move(*point(.75,.53),steps=20)
@@ -155,6 +160,13 @@ with sync_playwright() as engine:
     p.evaluate("""receive('insert',JSON.stringify({type:'video',src:'local/video.mp4',
      media:{version:1,duration:8,start:0,end:8,loop:false,muted:false,format:'mp4',poster:'summer-palace.jpg',title:'湖畔'}}))""")
     sd('segment')
+    rail=p.locator('.cue-ruler').bounding_box()
+    p.mouse.move(rail['x']-8,rail['y']+15);p.mouse.down()
+    p.mouse.move(rail['x']+rail['width']*.33,rail['y']+12,steps=4);p.mouse.up()
+    assert 2300<int(p.input_value('#cue-start'))<3300
+    p.click('#cue-all')
+    p.click('[data-edge="start"][data-ms="100"]')
+    assert p.input_value('#cue-start')=='100'
     p.fill('#cue-title','水面上的风')
     for field,value in [('start',1600),('end',6100)]:
         p.eval_on_selector('#cue-'+field,"(e,x)=>{e.value=x;e.dispatchEvent(new Event('input'))}",value)
@@ -213,6 +225,12 @@ with sync_playwright() as engine:
     sd('more')
     sd('delete')
     sd('deleted')
+    assert p.evaluate("data.bookBin.length===1 && !removed.includes('local/voice.m4a') && !removed.includes('local/video.mp4')")
+    archived=p.evaluate("data.bookBin[0].id")
+    p.evaluate("act('orig:bin')")
+    click('orig:ask,'+archived)
+    click('orig:purge,'+archived)
+    click('close')
     assert p.evaluate("removed.includes('local/voice.m4a') && removed.includes('local/video.mp4') && data.books.length===1")
     assert not errors,errors
     sd('new')

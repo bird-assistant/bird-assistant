@@ -15,18 +15,22 @@ body.typing main[data-page=post]>.bar,body.typing .social-head,body.typing [data
  .typing .reply-dock .film,.typing .send-box .film{margin:0}
  .typing .responding{min-height:32px}
 }
-.story .plate,.story.illustrated .album-strip .plate{height:var(--frame,63vw);max-height:none}
-.story .front-photo:before,.spec-back:before,.spec-back:after{content:"";position:absolute;pointer-events:none;top:0;bottom:0;left:0;right:0}
-.story .front-photo:before,.spec-back:before{background:var(--scene) center/cover no-repeat;transform:scale(1.08);filter:blur(3px)}
-.story .front-photo:before{filter:blur(13px) brightness(.46);transform:scale(1.18)}
+.spec-back:before,.spec-back:after{content:"";position:absolute;pointer-events:none;top:0;bottom:0;left:0;right:0}
+.spec-back:before{background:var(--scene) center/cover no-repeat;transform:scale(1.08);filter:blur(3px)}
 .story .front-photo>img{position:relative;object-fit:contain}
+.plate.separate-actions .front-photo{display:flex;justify-content:center;align-items:center;padding-bottom:48px}
+.plate.separate-actions .front-photo img{width:var(--photo-w);height:var(--photo-h);max-height:100%;object-fit:contain}
+.plate.separate-actions .front-photo .turn-label{left:4px;bottom:8px;background:none;color:var(--green);font-size:14px}
+.plate.separate-actions .flip-target[aria-pressed=false]+.round,
+.plate.separate-actions .flip-target:not([aria-pressed])+.round{background:var(--pale);color:var(--green)}
+.plate.separate-actions .spec-scroll{left:10px;right:10px;top:8px}
 .spec-back:after{background:linear-gradient(115deg,rgba(5,26,23,.8),rgba(6,20,20,.49) 70%,rgba(3,19,17,.66))}
 .spec-back .spec-scroll,.spec-back .scroll-hint,.spec-back .turn-label{z-index:1;text-shadow:0 1px 3px #0009}
 .spec-grid small{color:#e5f4ec}
 .spec-grid b{font-weight:600}
 .spec-label em{color:#ffdc8d}
-.reply-pic:only-child{width:auto;max-width:90%;height:auto;max-height:none}
-.reply-pic:only-child img{display:block;width:auto;max-width:100%;height:auto;max-height:32vh;object-fit:contain}
+.reply-pic:only-child:not(.guide-original):not(.guide-frame){width:auto;max-width:90%;height:auto;max-height:none}
+.reply-pic:only-child:not(.guide-original):not(.guide-frame) img{display:block;width:auto;max-width:100%;height:auto;max-height:32vh;object-fit:contain}
 
 .spec-scroll{top:9px;bottom:43px;line-height:1.32}
 .spec-grid{padding:6px 0;grid-row-gap:4px}
@@ -38,3 +42,10 @@ body.typing main[data-page=post]>.bar,body.typing .social-head,body.typing [data
 
 /* Login belongs beside the article. Only an editable reply stays above the keyboard. */
 .reply-dock.guest{position:static;padding:8px 0;box-shadow:none;border:0}
+
+/* A retry fills the same cell, including film cells whose neighbours loaded. */
+button.image-failed:not(.flip-target){position:relative}
+button.image-failed>:not(.retry-frame),.flip-target.image-failed+.round{visibility:hidden}
+button.reply-pic.image-failed{min-width:58px;min-height:54px}
+button.image-failed>.retry-frame{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;flex-direction:column;border:1px dashed var(--line);border-radius:inherit;color:var(--green);font:500 12px/1.65 sans-serif}
+button.image-failed[aria-busy]>.retry-frame{opacity:.6}

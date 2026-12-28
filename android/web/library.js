@@ -84,25 +84,51 @@ const Library=(()=>{
   if(!q)rows.sort((a,b)=>(Number(star(b))*2+Number(!!birdPhoto(birds[b][1])))-(Number(star(a))*2+Number(!!birdPhoto(birds[a][1]))));
   return rows.slice(0,15).map(i=>birdRow(i,'addBird')).join('')||'<p class="top">换个鸟名试试。</p>';
  }
+ function sourceFrame(d){
+  if(!d||!d.photo)return '';
+  const i=d.target||0,t=(d.targets||[])[i];
+  const rect=t&&[t.x,t.y,t.w,t.h].every(Number.isFinite)&&!t.center?
+   '<i style="left:'+100*t.x+'%;top:'+100*t.y+'%;width:'+100*t.w+'%;height:'+100*t.h+'%"></i>':'';
+  const title=(d.videoFrame?'所选视频帧':'本次照片')+(rect?' · 目标 '+(i+1):'');
+  return '<button class="compare-photo" data-act="lib:full" aria-label="放大'+title+'" aria-expanded="false"><span><img alt="" src="'+esc(d.photo)+'">'+rect+'</span><b>'+title+'</b>'+icon('expand')+'</button>';
+ }
  function compare(){
-  const cards=pair.map(i=>{
-   const [name,latin,en,family]=birds[i],seen=records().filter(r=>r.name===name),image=birdPhoto(latin)||(seen.find(r=>r.photo)||{}).photo;
-   const fromDraft=data.draft&&historyStack.some(r=>r[0]==='identify');
-   const rank=fromDraft&&(data.draft.ranks||[]).find(r=>r[0]===i);
-   return '<div class="compare-card"><div class="between"><small>鸟种 '+(pair.indexOf(i)+1)+'</small>'+
-    circle('lib:drop,'+i,'cross','移出对比')+'</div>'+
-    '<button class="compare-detail" data-act="bird:'+i+'">'+(image?'<img src="'+esc(image)+'" alt="">':'<span class="no-photo">暂无离线照片</span>')+
+  const d=historyStack.some(r=>r[0]==='identify')&&data.draft;
+  const details=pair.map(i=>{
+   const [name,latin,en,family]=birds[i];
+   const seen=records().filter(r=>r.name===name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+   const own=seen.find(r=>r.photo&&(!d||r.photo!==d.photo));
+   const image=birdPhoto(latin)||(own||{}).photo;
+   const rank=d&&(d.ranks||[]).find(r=>r[0]===i);
+   return {i,name,latin,en,family,seen,image,rank,info:birds[i][4]};
+  });
+  const cards=details.map(({i,name,latin,en,image,rank})=>{
+   const score=rank?Math.min(100,Math.max(0,rank[1]/256*100)).toFixed(1):'';
+   const caption=d?(rank?'候选 '+(d.ranks.indexOf(rank)+1):'对照'):'鸟种 '+(pair.indexOf(i)+1);
+   return '<div class="compare-card"><div class="between"><small>'+caption+'</small>'+
+    circle('lib:drop,'+i,'cross','移出对比 · '+name)+'</div>'+
+    '<button class="compare-detail" data-act="bird:'+i+'">'+(image?'<img src="'+esc(image)+'" alt="'+(birdPhoto(latin)?'图鉴照片':'我的观察照片')+'">':'<span class="no-photo">'+icon('image',30)+'暂无照片</span>')+
     '<b>'+esc(name)+'</b><em>'+esc(latin)+'</em><small>'+esc(en===name?'':en)+'</small></button>'+
-    '<small>科名</small><div>'+esc(family||'未收录')+'</div><small>离线识别</small><div>'+(i<964?'已收录':'仅手动')+'</div>'+
-    (rank?'<small>候选分值</small><b>'+(rank[1]/256*100).toFixed(1)+'</b>':'')+
-    (seen.length?'<small>我的观察</small><div>'+seen.length+' 条</div>':'')+
-    (fromDraft?btn('pick:'+i,'选这只','secondary top'):'')+'</div>';
+    (d?'<div class="match-score">'+(rank?'<b>'+score+'</b> 分<i><u style="width:'+score+'%"></u></i>':'仅供对照')+'</div>':'')+
+    (rank?btn('pick:'+i,'选用','secondary','check'):'')+'</div>';
   }).join('');
-  return bar('鸟种对比')+'<div class="compare-grid'+(pair.length===3?' triple':'')+'">'+cards+'</div>'+
+  const rows=[['科名',x=>x.family||'—'],['离线识别',x=>x.i<964?'已收录':'仅手动'],['我的观察',x=>x.seen.length+' 条'],
+   ['首次记录',x=>x.seen.length?x.seen[0].date:'—']];
+  for(const [key,title,unit] of traitRows)if(details.some(x=>x.info&&x.info[key]!=null))
+   rows.push([title,x=>traitValue(x.info,key,unit)]);
+  const facts=rows.length>4?'<small class="guide-source">AVONET · 物种平均值'+(details.some(x=>x.info&&x.info.inference==='YES')?' · * 含推定数据':'')+'</small>':'';
+  const table='<table class="match-rows" aria-label="鸟种资料对照"><thead><tr><th scope="col">鸟种</th>'+
+   details.map(x=>'<th scope="col">'+esc(x.name)+(x.info&&x.info.inference==='YES'?' *':'')+'</th>').join('')+'</tr></thead><tbody>'+
+   rows.map(([label,value])=>'<tr><th scope="row">'+label+'</th>'+details.map(x=>'<td>'+esc(value(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+facts;
+  return bar('鸟种对比')+sourceFrame(d)+(pair.length?
+   '<div class="match-rail" role="region" aria-label="鸟种卡片"><div class="compare-grid match-'+pair.length+'">'+cards+'</div></div>'+
+   (d?'<small class="score-help">本机模型分值仅供对照，不能作为鉴定结论。</small>':'')+table:
+   '<p>添加鸟种后，可并排查看图鉴和本机记录。</p>')+
    (pair.length===3?'<p class="top">已选 3 种，移除一项后可继续添加。</p>':
     section('添加鸟种','<small>'+pair.length+' / 3</small>')+
     '<input type="search" id="compareFind" aria-label="添加鸟种" placeholder="输入鸟名或学名" value="'+esc(query)+'"><div id="compareResults">'+matches()+'</div>');
  }
+
  function sizes(){
   try{return native.storageSummary?JSON.parse(native.storageSummary()):null;}catch{return null;}
  }
@@ -120,19 +146,20 @@ const Library=(()=>{
      '<div class="usage-row">'+icon(ico,18)+'<span>'+name+'</span><b>'+bytes(n)+'</b></div>').join('')+'<small>共用素材只计算一次。</small></div>'+
      (s.exports?btn('lib:tidy','清理分享临时图片','secondary top'):'<p class="top">当前没有待清理的分享图片。</p>'):
      '<p class="top">暂时无法读取文件大小。</p>')+
-    section('管理内容')+'<div class="box">'+row('vault:open','私人同步','原稿版本与地点备份','lock')+row('shelf:panel','本机备份','补回缺少的内容 · 导出存档','storage')+row('shelf:scan','本机素材检查','补回观察照片 · 找回拍摄草稿','search')+row('enc:repair','相遇目录检查与修复','校验双槽目录 · 找回独立报告 · 清理未引用原件','storage')+row('shelf:forum','讨论附件检查','检查本次发帖、回复和消息草稿','chat')+row('journal','手帐和观察','查看、导出或删除','journal')+
+    section('管理内容')+'<div class="box">'+row('asset:open','我的素材','复用照片、视频和录音','image')+row('vault:open','私人同步','原稿版本与地点备份','lock')+row('orig:bin','原稿回收站',Originals.bin().length+' 册 · 恢复或永久删除','bin')+row('shelf:panel','本机备份','补回缺少的内容 · 导出存档','storage')+row('shelf:scan','本机素材检查','补回观察照片 · 找回拍摄草稿','search')+row('enc:repair','相遇目录检查与修复','校验双槽目录 · 找回独立报告 · 清理未引用原件','storage')+row('shelf:forum','讨论附件检查','检查本次发帖、回复和消息草稿','chat')+row('journal','手帐和观察','查看、导出或删除','journal')+
     row('privacy','数据与隐私','查看保存范围','lock')+'</div>'+
     '<p class="top">卸载应用或清除系统应用数据会删除本机记录。请先导出重要手帐。</p>';
  }
  function help(){
   return bar('操作指南',circle('lib:device','help','设备与版本'))+[
-    ['手帐','左右滑动封面切换手帐。长按后上滑打开分享，松手前下移可取消。下滑进入删除确认。也能直接点分享。','journal','我的手帐'],
+    ['手帐','左右滑动封面切换手帐。长按后上滑打开分享，松手前下移可取消。下滑确认移入原稿回收站，可在本机存储中恢复。也能直接点分享。','journal','我的手帐'],
     ['编辑画纸','点选照片或文字，在元素栏调整。双指改变大小和角度。点「排版 · AI」预览本机版式。千问只在连接后点生成时接收所选缩图、排版参数和要求。','journal','去手帐'],
     ['取景和留白','拖动和双指缩放照片，或用方向键和缩放滑块调整。保留全图可以看见整个画面，铺满画框会裁去边缘。手帐中可撤销修改。','journal','编辑手帐'],
     ['声音和视频','在手帐的页面栏选择音视频，导入后点设置片段。起止、循环和静音只控制播放。分享整本仍会带上完整原文件，包括声音。','journal','去手帐'],
     ['识别','实时取景会框出鸟儿。拍摄后轻点目标，核对离线候选。系统相机可使用手机本身支持的模式。','focus','去识别'],
-    ['讨论和消息','访客可以在本机收藏讨论。连接已有鸟友号后，长按消息可回复、回应或转发。文字帖和回复审核通过后公开。','chat','去鸟友'],
-    ['鸟讯地图','从首页打开地图。绿点是公开鸟讯，蓝点是本机观察。可拖动或捏合，点数字切换记录。街道、定位和公开数据均可分别开启。','map','打开地图'],
+    ['登录与微信绑定','可使用用户名或邮箱和密码登录。已有微信鸟友号时，在注册页打开「沿用微信小程序的鸟友号」再输入连接码。关闭该选项会创建独立账号。旧版小程序没有「连接羽迹安卓端」入口。若只想临时使用，请选「微信连接」。开启保持登录后，下次打开会自动联网验证，连续 90 天未续期需重新登录。','so:account','账号与登录'],
+    ['讨论和消息','访客可以在本机收藏讨论。点照片翻面查看已公开的参数，点右下角放大。手帐预览只提供放大。登录后，长按消息可回复、回应或转发。文字帖和回复审核通过后公开。','chat','去鸟友'],
+    ['鸟讯地图','从首页打开地图。绿点是公开鸟讯，蓝点是本机观察。载入腾讯地图后，移动地图可更新本区域鸟讯。可按日期和来源筛选，点数字放大聚集区域，展开列表继续读取。外部记录来自 iNaturalist、Birda 等，由 GBIF 汇入。','map','打开地图'],
     ['随手记','写笔记时自动保存。可在随手记页面启用悬浮小鸟，按住标题拖动到屏幕边缘即可收起，拖动左下角调整大小。','lib:notes','打开随手记'],
     ['分享笔记','在笔记列表点分享。图片仅包含标题和正文，长文可以分张保存。发帖和消息会先放进草稿，检查文字后再发送。','lib:notes','打开随手记'],
     ['出行清单','选目的地，查找目标鸟种。查看记录可以核对本机观察日期和次数。沿用出行历史时会重新开始准备。','plan','去计划'],
@@ -176,7 +203,14 @@ const Library=(()=>{
       '<button data-act="lib:jumpTo,'+t+'" aria-pressed="'+(t===month)+'">'+t+'<small>'+n+' 条</small></button>').join('')+'</div>');
    }
    case 'jumpTo':month=v;day='';closeSheet();break;
-   case 'shortlist':pair=data.draft.ranks.slice(0,3).map(([i])=>i);query='';return go('compare');
+   case 'full':{
+    const photo=$('.compare-photo'),large=photo.getAttribute('aria-expanded')!=='true';
+    photo.setAttribute('aria-expanded',large);
+    photo.setAttribute('aria-label',(large?'缩小':'放大')+photo.querySelector('b').textContent);
+    return;
+   }
+   case 'sparrows':pair=['Passer montanus','Passer domesticus'].map(name=>birds.findIndex(b=>b[1]===name)).filter(i=>i>=0);query='';return go('compare');
+   case 'shortlist':pair=Array.from(new Set(data.draft.ranks.slice(0,3).map(([i])=>i).filter(i=>birds[i])));query='';return go('compare');
    case 'compare':pair=[chosen];query='';return go('compare');
    case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;
    case 'drop':pair=pair.filter(i=>i!==+v);query='';break;
@@ -202,7 +236,7 @@ const Library=(()=>{
    case 'storage':return go('storage');
    case 'device':{
     const version=(navigator.userAgent.match(/Chrome\/([0-9.]+)/)||[])[1];
-    const info=['羽迹 Android 0.5.6','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
+    const info=['羽迹 Android 0.5.18','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
      'WebView '+(version||'未知'),data.dark?'深色模式':'浅色模式',Motion.less()?'减少动效':'标准动效'].join(' · ');
     sheet('设备与版本','可将下方信息复制给开发者。不会自动发送。','<p id="screen-info">'+esc(info)+'</p>'+btn('lib:copyDevice','复制设备信息','primary top'));return;
    }

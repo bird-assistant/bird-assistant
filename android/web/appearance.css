@@ -102,3 +102,8 @@ body.local-paper:before,#look.local-paper .paper-sample:before{opacity:.16;backg
 body.dark.local-paper:before,.dark #look.local-paper .paper-sample:before{opacity:.12}
 body.local-chat .stream,#look.local-chat .chat-sample{--wash:#f9fbf48f}
 body.dark.local-chat .stream,.dark #look.local-chat .chat-sample{--wash:#051e1db5}
+
+.room-scope{display:flex;align-items:center;min-height:48px;margin:5px 0;font-size:14px}
+.room-scope b{margin:0 auto 0 8px}
+.room-scope button{min-height:44px;font-size:14px;padding:8px 12px;border:1px solid var(--line);border-radius:14px}
+.room-scope [aria-pressed=true]{background:var(--action);color:#fff}

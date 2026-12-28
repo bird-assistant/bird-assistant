@@ -40,7 +40,13 @@ h1.received-title{font-size:21px;margin:4px 0 0}
 .read-tools button{color:var(--green);margin:0 5px}
 .book-blocked[data-page=receivedRead]{visibility:hidden}
 .book-options .cell{margin:0;border:0;border-radius:0;background:transparent;border-bottom:1px solid var(--line);padding:11px 4px;min-height:56px}
-.book-options{margin:6px 0}
+.book-options{display:block;margin:12px 0}
+.book-options>.cell{width:100%;justify-content:flex-start;align-items:center;min-width:0}
+.book-options>.cell>.body{margin-inline:12px;text-align:left}
+.book-options>.cell:last-child{border-bottom:none}
+.book-options>.cell>svg:first-child{color:var(--green)}
+.book-options>.cell small{margin-top:3px;line-height:1.45}
+.book-options .danger{margin-top:10px;min-height:44px;padding-block:8px}
 .folio-head .sublinks button{font-size:13px}
 @media(max-width:360px){.folio-head .sublinks button{font-size:12px;padding:4px}.folio-head .sublinks button svg{display:none}}
 @media(min-width:690px){[data-page=receivedRead] .read-frame>div{max-width:calc(var(--ratio)*68vh)}}
@@ -50,9 +56,27 @@ h1.received-title{font-size:21px;margin:4px 0 0}
  #read-error:empty{display:none}.received-scene{display:none}}
 
 #read-error:empty{display:none}
-.leaf-preview{overflow:auto;max-height:65vh;margin-top:14px;text-align:center}
-.leaf-preview img{display:block;width:100%;height:auto}
-.leaf-preview.big img{width:185%}
+/* A shared page starts at fit, even on a wide window. Only explicit zoom
+   switches to a pannable surface. Adjacent page controls never change places. */
+[data-page=sharedRead]{padding-bottom:20px}
+.leaf-preview{overflow:hidden;margin:12px auto 5px;width:100%;text-align:center;touch-action:pan-y}
+.leaf-preview img{display:block;margin:auto;width:auto;max-width:100%;height:auto;max-height:calc(100vh - 254px);border-radius:5px}
+.leaf-preview.big{overflow:auto;max-height:calc(100vh - 254px);touch-action:auto;overscroll-behavior:contain}
+.leaf-preview.big img{width:185%;max-width:none;max-height:none}
+#leaf-status:not(:empty){padding:12px}
+[data-page=sharedRead] .read-tools{flex-wrap:wrap}
+@media(max-height:500px) and (min-width:560px){
+ main[data-page=sharedRead]{display:grid;grid-template-columns:minmax(0,1fr) minmax(192px,34%);column-gap:14px;grid-template-rows:auto auto auto auto auto 1fr;align-items:start}
+ [data-page=sharedRead] .bar{grid-column:1/-1;min-height:48px}
+ [data-page=sharedRead] .leaf-preview{grid-column:1;grid-row:2/7;margin:4px auto}
+ [data-page=sharedRead] .leaf-preview:not(.big) img,[data-page=sharedRead] .leaf-preview.big{max-height:calc(100vh - 76px)}
+ [data-page=sharedRead] .leaf-preview.big img{width:185%}
+ [data-page=sharedRead] .read-tools{flex-direction:column}
+ [data-page=sharedRead] .received-title{font-size:18px}
+}
+@media(max-height:430px) and (max-width:559px){
+ .leaf-preview:not(.big) img,.leaf-preview.big{max-height:55vh}
+}
 .leaf-line{display:flex;align-items:center}
 .leaf-line .cell{flex:1;min-width:0}
 @media(max-height:620px){.book-options .cell{padding:8px 5px;min-height:52px}.book-options .cell small{margin-top:2px}}
@@ -71,3 +95,10 @@ h1.received-title{font-size:21px;margin:4px 0 0}
 .repair-preview{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px}
 [data-page=vault] .box+p{margin-top:14px}
 @media(max-width:350px){.received-scene{margin-left:-13px;margin-right:-13px}}
+/* Keep the page index centred, including the first and last page. */
+[data-page=sharedRead] .page-turn{display:grid;grid-template-columns:48px minmax(96px,auto) 48px;justify-content:center}
+[data-page=sharedRead] .page-turn [data-act="leaf:zoom"]{grid-column:2;grid-row:1;justify-self:center}
+[data-page=sharedRead] .page-turn [data-act="leaf:zoom"] svg{order:0;margin-right:7px}
+[data-page=sharedRead] .page-turn>.round{min-width:44px;width:44px;grid-row:1}
+[data-page=sharedRead] [data-act="leaf:next"]{grid-column:3}
+[data-page=sharedRead] .page-turn>.round svg{margin:0}

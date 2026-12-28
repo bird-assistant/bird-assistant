@@ -1,0 +1,47 @@
+.ft-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:12px}
+.ft-two label,.ft-form label{display:block;margin:10px 0 4px;font-size:13px;color:var(--sub);min-width:0}
+.ft-two input,.ft-two select,.ft-form select{min-width:0;width:100%;padding:7px;height:44px;margin:5px 0 0;border-radius:14px;background:var(--paper);color:var(--text);font-size:14px;border:1px solid var(--line)}
+.ft-pick{display:flex;flex-direction:column;max-height:58vh}
+.ft-pick input,.ft-pick .pairs{flex:none}
+.ft-picked{display:flex;overflow:auto;flex:none;padding:5px 0}
+.ft-picked button{flex:none;padding:6px 9px;background:var(--pale);color:var(--green);font-size:13px;min-height:36px;margin-right:6px}
+.ft-picked svg{margin-left:4px}
+.ft-options{overflow:auto;min-height:76px;overscroll-behavior:contain}
+.ft-options button{width:100%;justify-content:space-between;text-align:left;padding:7px 10px}
+.ft-options small{font-weight:400;font-size:12px}
+.ft-options [aria-pressed=true]{color:var(--green);background:var(--pale)}
+.seeking .atlas-query,.seeking .atlas-filters,.seeking .atlas-watch,.seeking .atlas-tools .find-clue,.seeking .atlas-tools [data-act="geo:places"]{display:none}
+.bf-head>div,.bf-bar,.bf-row,.bf-detail,.bf-switches{display:flex;align-items:center}
+.bf-head>div{justify-content:space-between}
+.bf-head>div+div{border-top:1px solid var(--line)}
+.bf-head button{min-width:0;padding:4px 8px;font-size:13px;color:var(--green);flex:none}
+.bf-head button[data-act="bf:select"],.bf-head button[data-act="bf:origin"]{flex:1;justify-content:flex-start;font-weight:500}
+.bf-head button span,.bf-grip b{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.bf-head button b{flex:none;margin-right:10px;font-size:16px;color:var(--text)}
+.bf-head [data-act="bf:select"] svg{margin-left:7px}
+.bf-head [data-act="bf:heat"]{background:var(--pale);min-height:34px;padding:5px 12px}
+.bf-head [aria-pressed=true]{background:var(--action);color:white}
+.bf-here:not([hidden]){position:absolute;z-index:3;left:calc((100% - var(--geo-side))/2);transform:translateX(-50%);top:var(--geo-top);min-height:39px;box-shadow:0 3px 10px #082d2730;background:var(--paper);color:var(--green);font-size:13px}
+.bf-bar{justify-content:space-between;flex:none}
+.bf-bar .bf-grip{padding:14px 0 7px;flex:1;min-width:0;text-align:left;align-items:flex-start;flex-direction:column;touch-action:none}
+.bf-bar .bf-grip b{max-width:100%}
+.bf-bar .bf-grip:before{content:"";height:4px;border-radius:8px;background:var(--line);width:34px;position:absolute;top:7px;left:calc(50% - 17px)}
+.bf-grip small,.bf-row small{font-weight:400;font-size:12px;color:var(--sub);display:block}
+.bf-bar>button+button{color:var(--green);padding:5px 10px;font-size:13px;background:var(--pale);flex:none}
+.bf-content{overflow:auto;min-height:0;overscroll-behavior:contain}
+.bf-row{width:100%;justify-content:space-between;text-align:left;padding:11px 4px;font-size:14px;border-top:1px solid var(--line);border-radius:0}
+.bf-row strong{margin-left:10px;flex:none;text-align:right;color:var(--green)}
+.bf-row[aria-pressed=true]{background:var(--pale)}
+.bf-switches{border-radius:14px;background:var(--pale);margin:4px 0 10px}
+.bf-switches button{flex:1;padding:6px 3px;font-size:13px;color:var(--green)}
+.bf-detail{justify-content:space-between;font-size:13px}
+.bf-detail button{padding:4px;color:var(--green)}
+.bf-note{font-size:12px;color:var(--sub)}
+.bf-origin{position:absolute;pointer-events:none;height:14px;width:14px;background:var(--action);border:3px solid white;border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 5px #1c8c6544}
+.bf-dot.heat:after{content:"";position:absolute;inset:0;border-radius:50%;z-index:-1;background:#5bc68899;box-shadow:0 0 17px 7px #41a56777}
+.bf-dot.heat-1:after{background:#e1be4c88;box-shadow:0 0 18px 9px #e1be4c88}
+.bf-dot.heat-2:after{background:#ec893988;box-shadow:0 0 19px 11px #ec893977}
+.bf-dot.heat-3:after{background:#d9523188;box-shadow:0 0 20px 13px #d9523188}
+@media (orientation:portrait){.seeking .atlas-dock.bf-dock[data-open="2"]{height:43%;max-height:43%}.seeking .bf-dock[data-open="0"]{height:auto}}
+@media (max-height:470px){.ft-pick{max-height:none}.ft-options{max-height:34vh}.ft-pick .pairs{position:sticky;bottom:0;background:var(--paper);padding:4px 0}}
+.bf-row small span{display:inline-block;max-width:100%;margin:3px 9px 0 0;white-space:normal}

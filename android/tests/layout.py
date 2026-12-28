@@ -124,7 +124,7 @@ with sync_playwright() as engine:
     sd('plan.v2')
     p.wait_for_selector('[data-act="sd:plan.apply"]:enabled')
     sd('plan.ask')
-    p.fill('#pairCode','ABCD EFGH JKLM')
+    p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','ABCD EFGH JKLM')
     click('so:pair')
     p.wait_for_selector('#planWords')
     prompt=p.locator('#planWords')

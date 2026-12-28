@@ -1,0 +1,96 @@
+package cn.yuji.field;
+
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+import java.util.zip.*;
+
+/** A local export is an input file, never a trusted path or a replacement database. */
+final class ShelfImport implements Closeable {
+    static final String MEDIA="local/[a-f0-9-]{36}\\.(jpg|png|webp|mp4|mov|mp3|m4a|aac|wav|ogg)";
+    static final int LIMIT=256*1024*1024, SINGLE=64*1024*1024;
+    final String token=UUID.randomUUID().toString();
+    final Map<String,String> names=new LinkedHashMap<>();
+    final Map<String,File> files=new LinkedHashMap<>();
+    final File cache;
+    String json;
+    interface Writer { boolean store(); }
+
+    private ShelfImport(File dir){cache=dir;}
+    private static void check(boolean ok)throws IOException{
+        if(!ok)throw new IOException("Incomplete or unsupported Yuji archive");
+    }
+    private static int read(InputStream src,OutputStream out,int limit,ZipEntry entry)throws IOException{
+        try(InputStream in=src; OutputStream dst=out){
+            byte[] buffer=new byte[65536];
+            CRC32 crc=new CRC32();int total=0;
+            for(int n;(n=in.read(buffer))!=-1;){
+                total+=n;check(total<=limit && !Thread.currentThread().isInterrupted());
+                crc.update(buffer,0,n);dst.write(buffer,0,n);
+            }
+            check(total>0&&(entry==null||entry.getSize()==total&&entry.getCrc()==crc.getValue()));
+            return total;
+        }
+    }
+    static ShelfImport open(InputStream in,File dir)throws IOException{
+        check(in!=null);
+        ShelfImport pending=new ShelfImport(dir);
+        boolean ready=false;
+        File zip=null;
+        try(InputStream source=in){
+            zip=File.createTempFile("yuji-archive-",".zip",dir);
+            read(source,new FileOutputStream(zip),LIMIT,null);
+            try(ZipFile z=new ZipFile(zip)){
+                check(z.size()>=1&&z.size()<=513);
+                int remaining=LIMIT;
+                Enumeration<? extends ZipEntry> entries=z.entries();
+                while(entries.hasMoreElements()){
+                    ZipEntry e=entries.nextElement();String path=e.getName();
+                    check(!e.isDirectory()&&e.getSize()>0&&e.getSize()<=remaining);
+                    if("shelf.json".equals(path)){
+                        check(pending.json==null);
+                        ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+                        remaining-=read(z.getInputStream(e),bytes,12000000,e);
+                        pending.json=new String(bytes.toByteArray(),StandardCharsets.UTF_8);
+                        check(pending.json.length()<=4000000);
+                    }else{
+                        check(path.matches(MEDIA)&&!pending.names.containsKey(path));
+                        String fresh="local/"+UUID.randomUUID()+path.substring(path.lastIndexOf('.'));
+                        File tmp=File.createTempFile("yuji-archive-",".part",dir);
+                        pending.names.put(path,fresh);
+                        pending.files.put(fresh,tmp);
+                        remaining-=read(z.getInputStream(e),new FileOutputStream(tmp),SINGLE,e);
+                    }
+                }
+                check(pending.json!=null);
+            }
+            ready=true;return pending;
+        }finally{
+            if(zip!=null)zip.delete();
+            if(!ready)pending.close();
+        }
+    }
+
+    /** Adopt only the references actually added by the reviewed merge. A failed
+     * snapshot must leave neither a changed index nor imported orphan media. */
+    boolean commit(File folder,Set<String> used,Writer writer)throws IOException{
+        List<File> created=new ArrayList<>();boolean ok=false;
+        try{
+            for(String key:files.keySet()){
+                if(!used.contains(key))continue;
+                File dest=new File(folder,key.substring(6));
+                check(!dest.exists()&&files.get(key).renameTo(dest));
+                created.add(dest);
+            }
+            ok=writer.store();
+            return ok;
+        }finally{
+            if(!ok)for(File f:created)f.delete();
+            close();
+        }
+    }
+    @Override public void close(){
+        for(File f:files.values())f.delete();
+        files.clear();names.clear();json=null;
+    }
+}

@@ -59,13 +59,28 @@ const Look=(()=>{
   node.style.setProperty('--stationery',texture(p.paper));
   node.style.setProperty('--chat-paper',texture(p.chat));
  }
- function apply(){paint(document.body,prefs());}
+ function conversation(p,id){
+  const row=id&&(data.walls||{})[id];
+  if(row&&(Framing.validLocal(row.chat)||Number.isInteger(row.chat)&&choices.chat[row.chat]!=null)){
+   p.chat=row.chat;
+   p.originals=Object.assign({},p.originals);
+   delete p.originals.chat;
+   if(Framing.validLocal(row.original))p.originals.chat=row.original;
+  }
+  return p;
+ }
+ function apply(){paint(document.body,conversation(prefs(),SocialUI.wallpaperKey()));}
+ function stored(){
+  const list=files(data.look);
+  for(const row of Object.values(data.walls||{}))for(const v of [row.chat,row.original])if(Framing.validLocal(v))list.push(v);
+  return list;
+ }
  function portrait(p,frame=p.frame){
   const custom=photo(p.face);
   return Portraits.face({avatar:'bird-'+faces[p.face],frame:frames[frame]},'',false,true,custom);
  }
  function header(p=prefs(),preview=false){
-  const name=data.nick||'观鸟人',src=photo(p.cover)||((coversList[p.cover]||covers[data.cover][0])+'.jpg');
+  const name=data.nick||'观鸟人',src=photo(p.cover)||((coversList[p.cover]?coversList[p.cover]+'.jpg':HomeCover.current().src));
   const n=p.badge===1?lifeList().length:records().length;
   const marks=[p.tag?choices.tag[p.tag]:'',p.badge&&n?n+(p.badge===1?' 种鸟':' 次观察'):''].filter(Boolean);
   return '<section class="look-card"><img class="scenery" src="'+src+'" alt="">'+
@@ -73,9 +88,10 @@ const Look=(()=>{
    '<div class="calling">'+portrait(p)+'<div><strong>'+esc(name)+'</strong><small>本机档案'+
    (marks.length?' · '+marks.join(' · '):'')+'</small></div>'+(preview?'':circle('nickname','edit','修改昵称'))+'</div></section>';
  }
+ let roomKey='',follow=false;
  let draft,tab,photos,fromChat,choosing='',temporary=new Set();
  function release(){
-  const keep=files(data.look);
+  const keep=stored();
   for(const src of temporary)if(!keep.includes(src))native.remove(src);
   temporary.clear();draft=photos=null;
  }
@@ -98,6 +114,7 @@ const Look=(()=>{
    abort:()=>{if(added&&temporary.delete(src))native.remove(src);},
    apply:result=>{
     if(result)temporary.add(result.path);
+    if(key==='chat')follow=false;
     draft[key]=result?result.path:src;
     if(!draft.originals)draft.originals={};
     if(result)draft.originals[key]=src;else delete draft.originals[key];
@@ -126,7 +143,7 @@ const Look=(()=>{
   return '<fieldset><legend>'+title+'</legend>'+(keys.includes(key)&&!extra?actions(key):'')+'<div class="look-options '+style+'">'+items.map(([v,name],i)=>{
    const action='look:'+key+','+(extra?'p':'')+i;
    let art='',label=name;
-   if(extra||key==='cover')art='<img alt="" loading="lazy" src="'+(extra?photos[i].photo:(coversList[i]||covers[data.cover][0])+'.jpg')+'">';
+   if(extra||key==='cover')art='<img alt="" loading="lazy" src="'+(extra?photos[i].photo:(coversList[i]?coversList[i]+'.jpg':HomeCover.current().src))+'">';
    if(key==='cover'&&!extra&&!i)art='<i class="match-home">'+icon('home',24)+'</i>';
    if(key==='paper'||key==='chat')art=i?'<img alt="" loading="lazy" src="art-'+paper[i]+'-portrait.jpg">':'<i class="plain-paper"></i>';
    if(key==='tone')art='<i class="tint" data-tone="'+palettes[i]+'"></i>';
@@ -145,7 +162,9 @@ const Look=(()=>{
    '<small>徽章按本机记录统计，有记录时显示。鸟友号的公开头像在账号页单独设置。</small>';
   if(tab===1)return group('tone','主题色','inks')+group('spacing','列表间距','gaps')+
    group('paper','背景纸纹','prints')+'<small>地图、相机和手帐画布保留原来的画面。</small>';
-  return group('chat','聊天壁纸','prints')+'<small>适用于本机全部私信和群聊，只有你能看到。</small>';
+  if(roomKey)return '<div class="room-scope">'+icon('chat')+'<b>仅此会话</b><button data-act="look:inherit" aria-pressed="'+follow+'">跟随默认</button></div>'+
+   group('chat','选择壁纸','prints')+'<small>仅保存在本机。全局默认值可在「我的 → 装扮」里修改。</small>';
+  return group('chat','聊天壁纸','prints')+'<small>本机私信和群聊的默认壁纸。会话内单独设置的壁纸会保留。</small>';
  }
  function refresh(rebuild,changed){
   const node=$('#look');
@@ -167,7 +186,7 @@ const Look=(()=>{
   }
   const controls=node.querySelector('.look-controls');
   if(rebuild){
-   controls.innerHTML=options()+btn('look:reset','恢复本页默认设置','restore');
+   controls.innerHTML=options()+(roomKey?'':btn('look:reset','恢复本页默认设置','restore'));
    controls.scrollTop=0;
   }
   controls.querySelectorAll('[data-act^="look:crop,"]').forEach(el=>{
@@ -176,11 +195,15 @@ const Look=(()=>{
   node.querySelectorAll('[data-act^="look:"]').forEach(el=>{
    if(!el.hasAttribute('aria-pressed'))return;
    const [key,i]=el.dataset.act.slice(5).split(',');
+   if(key==='inherit'){el.setAttribute('aria-pressed',follow);return;}
    el.setAttribute('aria-pressed',key==='tab'?tab===+i:draft[key]===(i[0]==='p'?ref(photos[+i.slice(1)]):+i));
   });
+  Motion.segment(node.querySelector('.look-tabs'));
  }
  function open(chat){
-  fromChat=chat;tab=chat?2:0;draft=prefs();
+  fromChat=chat;tab=chat?2:0;roomKey=chat?SocialUI.wallpaperKey():'';
+  if(chat&&!roomKey)return;
+  follow=!!roomKey&&!(data.walls||{})[roomKey];draft=conversation(prefs(),roomKey);
   photos=records().filter(local).slice(0,12);
   if(document.activeElement)document.activeElement.blur();
   document.body.classList.add('hasSheet');
@@ -196,11 +219,18 @@ const Look=(()=>{
   const [key,i]=arg.split(',');
   if(arg==='open'||arg==='chat')return open(key==='chat');
   if(!draft||!$('#look'))return;
+  if(key==='inherit'&&roomKey){follow=true;draft=prefs();return refresh(true);}
   if(key==='album')return choose(i);
   if(key==='crop')return frame(i,draft.originals&&draft.originals[i]||photo(draft[i]),false);
   if(key==='apply'){
-   const previous=files(data.look);
-   if(!patch({look:draft}))return;
+   const previous=stored();
+   if(roomKey){
+    if(roomKey!==SocialUI.wallpaperKey())return closeSheet();
+    const walls=Object.assign({},data.walls);
+    if(follow)delete walls[roomKey];
+    else walls[roomKey]={chat:draft.chat,original:draft.originals&&draft.originals.chat};
+    if(!patch({walls}))return;
+   }else if(!patch({look:draft}))return;
    previous.forEach(path=>temporary.add(path));
    const stream=fromChat&&$('.stream');
    const tail=stream&&stream.scrollHeight-stream.clientHeight-stream.scrollTop<16;
@@ -222,6 +252,7 @@ const Look=(()=>{
    return refresh(true);
   }
   if(!choices[key])return;
+  if(key==='chat')follow=false;
   if(draft.originals)delete draft.originals[key];
   draft[key]=i[0]==='p'?ref(photos[+i.slice(1)]):+i;
   refresh(false,key);

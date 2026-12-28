@@ -5,6 +5,78 @@ const SocialUI=(()=>{
      cache={},drafts={},jobs=new Map(),busyKeys=new Set(),waiting=false,problem='',searchText='',seq=0;
  let noteText='';
  let deadline=0,expiry,polling=false,returnScroll=null,postDraft={title:'',body:''};
+ const authenticating=op=>['pair','login','register','adopt'].includes(op);
+ let loginMethod='',authJob=null,remembered=false,renewable=false,restoring='',renewal=null;
+ function arm(result){
+  clearTimeout(expiry);
+  renewable=result.renewable===true;remembered=result.remembered===true;
+  const life=Math.max(1,Math.min(loginMethod==='pair'?3600:86400,Number(result.sessionSeconds)||3600));
+  deadline=Date.now()+Math.max(1,life-10)*1000;
+  expiry=setTimeout(checkSession,Math.max(1000,deadline-Date.now()-(renewable?90000:0)));
+ }
+ function checkSession(){
+  if(!me||document.hidden)return;
+  if(renewable&&deadline-Date.now()<=91000)return renew().catch(()=>{});
+  if(Date.now()>=deadline)expire();
+ }
+ function renew(){
+  if(renewal)return renewal;
+  const stamp=epoch;
+  renewal=call('renew').then(result=>{
+   if(stamp===epoch)arm(result);
+  }).catch(code=>{
+   if(stamp===epoch){
+    clearTimeout(expiry);
+    expiry=setTimeout(checkSession,30000);
+   }
+   throw code;
+  }).finally(()=>{if(stamp===epoch)renewal=null;});
+  return renewal;
+ }
+ function restorePanel(){
+  const busy=restoring==='loading';
+  sheet(busy?'正在恢复登录':'暂时无法恢复登录',busy?'正在核对上次登录的账号。可先浏览本机内容。':'请检查网络后重试。切换账号会清除此设备上的登录信息。',
+   '<div class="restore-state">'+(busy?'':btn('so:retryLogin','重试','primary'))+
+   btn('so:switchLogin','切换账号','secondary top')+'</div>');
+ }
+ async function restore(){
+  if(!native.savedLogin||me||authJob||restoring==='loading')return;
+  if(!native.savedLogin()){
+   if(restoring){restoring='';native.logout();if($('.restore-state')){closeSheet();connect();}}
+   return;
+  }
+  const stamp=epoch;
+  restoring='loading';
+  if(!online){online=true;native.permission(true);}
+  if($('.restore-state'))restorePanel();
+  try{
+   const result=await call('resume');
+   if(stamp!==epoch)return;
+   restoring='';me=result;loginMethod='login';arm(result);
+   Portraits.remember(me.profile,me.id);
+   if($('.restore-state')){closeSheet();connect();}
+   if(page==='user'||page==='privacy')render(window.scrollY);
+   if(['chat','post'].includes(page)&&!overlay.firstChild&&!document.querySelector('textarea:focus,input:focus')){
+    fetchPublic(page==='chat'?'posts':netPage);render(window.scrollY);
+   }
+  }catch(code){
+   if(stamp!==epoch)return;
+   if(code===401||!native.savedLogin()){
+    native.logout();restoring='';
+    if($('.restore-state')){closeSheet();connect();}
+    toast('登录已失效，请重新登录');
+   }else{
+    restoring='retry';
+    if($('.restore-state'))restorePanel();
+   }
+  }
+ }
+ function reconnect(){
+  if(document.hidden)return;
+  if(restoring==='retry')restore();
+  else if(me)checkSession();
+ }
+ window.addEventListener('online',reconnect);
  const expire=()=>signOut('会话已过期，已清除本次消息');
  function leave(){
   noteText='';
@@ -12,8 +84,9 @@ const SocialUI=(()=>{
   if(page==='thread'){returnScroll=null;lines=[];more=false;active=null;}
  }
  document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&restoring==='retry')restore();
   if(!document.hidden&&me){
-   if(Date.now()>=deadline)expire();
+   if(deadline-Date.now()<=(renewable?91000:0))checkSession();
    else if(!selection&&!busyKeys.has('saveFace'))syncProfile(false).catch(()=>{});
   }
  });
@@ -32,8 +105,8 @@ const SocialUI=(()=>{
  }
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
-  Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
-  clearTimeout(expiry);deadline=0;noteText='';postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
+  if(FieldPages.active())FieldPages.pop(true,true);Atlas.clearPrivate();FieldDesk.clear();Flock.clear();Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
+  clearTimeout(expiry);renewal=null;restoring='';remembered=renewable=false;deadline=0;loginMethod='';authJob=null;noteText='';parked=[];deleting=null;postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
  }
  function signOut(msg){
@@ -42,11 +115,17 @@ const SocialUI=(()=>{
   if(online)fetchPublic('posts');
   go('chat',true);toast(msg);
  }
+ function beforeRequest(){
+  if(me&&renewable&&(renewal||Date.now()>=deadline))return renew();
+  return null;
+ }
  function call(op,args={}){
+  const ready=op==='renew'?null:beforeRequest();
+  if(ready)return ready.then(()=>call(op,args));
   return new Promise((resolve,reject)=>{
-   if(me&&Date.now()>=deadline){expire();reject(401);return;}
+   if(me&&!renewable&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(op==='pair')native.logout();reject(0);},op==='journalAI'?80000:op==='upload'?75000:26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
    jobs.set(id,{timer,resolve,reject,op});
    try{native.social(op,JSON.stringify(args),id);}catch{clearTimeout(timer);jobs.delete(id);reject(0);}
   });
@@ -58,7 +137,9 @@ const SocialUI=(()=>{
   let result;
   try{result=JSON.parse(value);}catch{}
   if(result&&result.result)return task.resolve(result.result);
-  if(result&&result.error===401&&task.op!=='pair'){signOut('会话已过期，已清除本次消息');return;}
+  if(result&&result.error===401&&!authenticating(task.op)&&task.op!=='resume'){
+   task.reject(401);signOut('会话已过期，已清除本次消息');return;
+  }
   task.reject(result&&result.error||0);
  }
  async function once(key,fn){
@@ -68,27 +149,93 @@ const SocialUI=(()=>{
   try{await fn();}catch(code){if(stamp===epoch)toast(errorText(code));}
   finally{if(stamp===epoch)busyKeys.delete(key);}
  }
- function connect(){
+ const keepLabel=keep=>keep?'下次打开自动联网登录，不保存密码。':'仅本次登录，退出应用后需重新登录。';
+ function connect(mode='login',keep=true){
+  if(!me&&restoring)return restorePanel();
   if(me){
-   sheet(me.profile&&me.profile.nickname||'已连接鸟友号','本次连接最长一小时。退出会清除本次私信、草稿和账号缓存。',(me.profile?profileRow().replace('so:account','so:appearance'):'')+
-    btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout','断开连接','danger top'));
+   sheet(me.profile&&me.profile.nickname||'已连接鸟友号',(loginMethod==='pair'?'微信连接最长一小时。':remembered?'已开启保持登录，长期未使用时需重新登录。':'仅本次登录。')+'退出后清除本次私信、草稿和账号缓存。',(me.profile?row('fl:me','我的鸟友主页','公开作品与标签','user'):'')+(me.profile?profileRow().replace('so:account','so:appearance'):'')+
+    btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout',loginMethod==='pair'?'断开连接':'退出登录','danger top'));
    return;
   }
-  sheet('连接鸟友号','在小程序「我的 → 设置与缓存 → 连接羽迹安卓端」生成连接码。仅在自己的手机上输入，有效期两分钟。连接后可收发消息、发帖及管理获授权的在线手帐。本机原稿不会自动上传。',
-   '<label for="pairCode">一次性连接码</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false">'+
-   '<small class="pair-note" role="status">需要支持安卓连接的服务和小程序版本。</small>'+btn('so:pair','连接一小时','primary top'));
+  const create=mode==='register'||mode==='adopt',link=mode==='adopt',wechat=mode==='pair';
+  const code='<label for="pairCode">一次性连接码</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false" enterkeyhint="done">';
+  const fields='<label for="loginID">'+(create?'用户名':'用户名或邮箱')+'</label><input id="loginID" type="text" maxlength="'+(create?32:254)+'" placeholder="'+(create?'3–32 位字母、数字或 . _ -':'输入用户名或邮箱')+'" autocomplete="username" enterkeyhint="next" autocapitalize="none" spellcheck="false">'+
+   (create?'<label for="loginEmail">邮箱（选填）</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" placeholder="可用于登录" enterkeyhint="next">':'')+
+   '<label for="loginPass">密码</label><div class="secret-field"><input id="loginPass" type="password" placeholder="'+(create?'8–128 位':'输入密码')+'" autocomplete="'+(create?'new-password':'current-password')+'" enterkeyhint="'+(link?'next':'done')+'"><button aria-label="显示密码" aria-pressed="false" data-act="so:reveal"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4 L20 20"/></svg></button></div>';
+  const help='<div class="code-help"><b>微信小程序 · 我的 → 设置与缓存</b><span>点「连接羽迹安卓端」→「生成连接码」，两分钟内输入。旧版小程序没有此入口。</span></div>';
+  sheet(wechat?'微信小程序连接':create?(link?'绑定鸟友号':'注册羽迹'):'登录羽迹','', '<div class="sign-in" data-mode="'+mode+'">'+
+   '<div class="auth-modes">'+[['login','登录'],['register','注册'],['pair','微信连接']].map(([key,label])=>'<button data-act="so:auth,'+key+'" aria-pressed="'+(key===(link?'register':mode))+'">'+label+'</button>').join('')+'</div>'+
+   (wechat?help+code:(create?'<button class="bind-id" data-act="so:auth,'+(link?'register':'adopt')+'" role="switch" aria-checked="'+link+'"><span>沿用微信小程序的鸟友号</span><span class="toggle"><i></i></span></button>':'')+fields+(link?help+code:''))+
+   (wechat?'':'<button class="bind-id keep-login" data-act="so:keepLogin" role="switch" aria-checked="'+keep+'"><span>保持登录</span><span class="toggle"><i></i></span></button>')+
+   '<small class="pair-note" role="status"></small>'+btn('so:pair',wechat?'连接一小时':link?'绑定并登录':create?'创建新账号':'登录','primary')+
+   '<small class="signin-policy">'+(wechat?'仅临时连接。想沿用原鸟友号但找不到入口时，请等小程序更新。':
+    (link?'为原鸟友号添加密码。':create?'新账号不含微信资料。':'')+
+    '<span id="keepHint">'+keepLabel(keep)+'</span>')+'</small></div>');
+  const panel=$('.sign-in'),box=panel.closest('.sheet');
+  panel.dataset.keep=String(keep);
+  box.classList.add('account-panel');
+  box.querySelector('p').remove();
+  panel.addEventListener('keydown',e=>{
+   if(e.key!=='Enter'||e.isComposing||e.target.tagName!=='INPUT')return;
+   e.preventDefault();
+   const inputs=Array.from(panel.querySelectorAll('input')),next=inputs[inputs.indexOf(e.target)+1];
+   if(next)next.focus();else if(!e.repeat)panel.querySelector('[data-act="so:pair"]').click();
+  });
+ }
+ function cancelAuth(){
+  if(!authJob)return;
+  authJob=null;native.logout();
+  for(const [id,task] of jobs)if(authenticating(task.op)){
+   clearTimeout(task.timer);jobs.delete(id);task.reject(0);
+  }
  }
  async function pair(){
-  const input=$('#pairCode'),code=input.value.replace(/[ -]/g,'').toUpperCase();
-  if(!/^[2-9A-HJ-NP-Z]{12}$/.test(code))return toast('请输入 12 位连接码');
-  input.disabled=true;$('.pair-note').textContent='正在验证…';
+  const panel=$('.sign-in');
+  if(!panel||authJob)return;
+  const op=panel.dataset.mode,args={},status=panel.querySelector('.pair-note');
+  function invalid(text,input){status.textContent=text;input.focus();Typing.schedule();}
+  if(op!=='pair'){
+   const id=$('#loginID'),pw=$('#loginPass'),name=id.value.trim(),mail=$('#loginEmail');
+   if(name.length<3)return invalid('请输入用户名或邮箱',id);
+   if(op==='login')args.account=name;
+   else{
+    if(!/^[A-Za-z0-9_.-]{3,32}$/.test(name))return invalid('用户名限 3–32 位字母、数字或 . _ -',id);
+    if(!mail.validity.valid)return invalid('请检查邮箱地址',mail);
+    args.username=name;if(mail.value.trim())args.email=mail.value.trim();
+   }
+   if(!pw.value||pw.value.trim()!==pw.value||Array.from(pw.value).length>128||(op!=='login'&&Array.from(pw.value).length<8))
+    return invalid(op==='login'?'请输入密码，首尾不能有空格':'密码需 8–128 位，首尾不能有空格',pw);
+   args.password=pw.value;args.remember=panel.querySelector('.keep-login').getAttribute('aria-checked')==='true';
+  }
+  if(op==='pair'||op==='adopt'){
+   const input=$('#pairCode');args.code=input.value.replace(/[ -]/g,'').toUpperCase();
+   if(!/^[2-9A-HJ-NP-Z]{12}$/.test(args.code))return invalid('请输入 12 位连接码',input);
+  }
+  const controls=panel.querySelectorAll('input,button');
+  controls.forEach(b=>b.disabled=true);status.textContent='正在验证…';
+  authJob=panel;
   try{
-   const result=await call('pair',{code});
-   if(!input.isConnected){native.logout();return;}
-   closeSheet();reset();me=result;Portraits.remember(me.profile,me.id);deadline=Date.now()+3590*1000;expiry=setTimeout(expire,3590*1000);requestID++;network={};feedMode='list';if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');else{fetchPublic('posts');go('chat',true);}
-   toast('已连接 · 私信仅保留在本次会话');
+   if(!online){native.permission(true);online=true;}
+   const result=await call(op,args);
+   if(authJob!==panel)return;
+   authJob=null;
+   if(!panel.isConnected){native.logout();return;}
+
+   closeSheet();reset();me=result;loginMethod=op;Portraits.remember(me.profile,me.id);
+   arm(result);requestID++;network={};pending=failed=false;feedMode='list';
+   if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');
+   else if(page==='user')render(window.scrollY);
+   else if(page==='post'&&publicID(netPage)){jumpReplies=true;fetchPublic(netPage);render();}
+   else{fetchPublic('posts');go('chat',true);}
+   toast(op==='pair'?'已连接 · 私信仅保留在本次会话':args.remember&&!remembered?'已登录，本机暂时无法保持登录':'已登录羽迹');
   }catch(n){
-   if(input.isConnected){input.disabled=false;$('.pair-note').textContent=n===401?'连接码已失效，请生成新码。':errorText(n);}
+   if(authJob!==panel)return;
+   authJob=null;controls.forEach(b=>b.disabled=false);
+   if($('#loginPass'))$('#loginPass').value='';
+   status.textContent=n===401?(op==='login'?'账号或密码错误。':'连接码已失效，请生成新码。'):
+    n===409?'用户名、邮箱或鸟友号已绑定，请直接登录。':n===503?'服务暂未开启此登录方式。':
+    !n&&(op==='register'||op==='adopt')?'未收到确认，请先尝试用新账号登录。':errorText(n);
+   status.scrollIntoView({block:'nearest'});
   }
  }
  function tabs(id,options,index){
@@ -96,25 +243,31 @@ const SocialUI=(()=>{
     '<button data-act="so:'+key+'" aria-pressed="'+(key===index)+'">'+label+'</button>').join('')+'</div>';
  }
  function heading(){
-  if(!online)return head()+'<h1>鸟友讨论</h1>';
-  return '<header class="social-head"><div class="brand"><img src="yuji.png" alt="">鸟友讨论</div><div>'+
-   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号'))+'</div></header><div class="forum-shore"></div>'+
+  if(!online)return head('鸟友讨论');
+  return head('鸟友讨论',
+   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号')))+'<div class="forum-shore"></div>'+
    tabs('forum',[['latest','最新讨论'],['mine','我的发布'],['bookmarks','我的收藏']],view==='local'?'bookmarks':view);
  }
  function tools(){
   const photos=feedMode==='photos';
   const description=view==='local'?'本机收藏':view==='mine'?'我的发布':view==='bookmarks'?'账号收藏':me?'已连接':'访客浏览';
-  return '<div class="feedTools">'+(view==='latest'||view==='mine'?btn('so:compose',postDraft.body||postDraft.title?'继续写':'发帖','new-post','edit'):'<small>'+description+'</small>')+
+  return '<div class="feedTools">'+(view==='latest'||view==='mine'?btn('so:compose',draftCount()?'继续写':'发帖','new-post','edit'):'<small>'+description+'</small>')+
    (view==='bookmarks'&&me?btn('so:local','本机收藏','','mark'):view==='local'&&me?btn('so:bookmarks','账号收藏','','mark'):'')+
    (view==='local'?'':btn(photos?'feed:list':'feed:photos',photos?'讨论列表':'本页图集','',photos?'list':'image'))+
    (view==='local'?'':circle(view==='latest'?'reload':'so:retry','refresh','刷新讨论'))+'</div>';
  }
  function alternate(){
   if(view==='latest')return '';
-  if(!me&&view==='mine')return empty('user','查看我的发布','连接已有的鸟友号后，可以查看自己的帖子与审核状态。',btn('so:account','连接鸟友号'));
+  if(!me&&view==='mine')return empty('user','登录后查看我的发布','查看讨论、鸟讯与审核进度。',btn('so:account','登录羽迹','primary','user'));
   if(waiting||problem)return status();
   const list=activeList();
-  return list&&list.items.length?feed(list):tools()+empty('mark',view==='mine'?'还没有发布帖子':'还没有收藏帖子',view==='mine'?'发一条讨论，和鸟友聊聊今天的发现。':'轻点帖子下方的书签，之后可以在这里找到它。',btn('so:latest','看看最新讨论'));
+  if(list&&list.items.length)return feed(list);
+  if(view==='mine')return empty('edit','还没有发布帖子','写下观察，或向鸟友请教。',btn('so:compose',draftCount()?'继续写':'发讨论','primary','edit'));
+  const local=view==='local';
+  const target=local?btn('so:bookmarks','查看账号收藏','secondary'):btn('so:local','查看本机收藏','secondary');
+  return empty('mark',local?'本机还没有收藏':'账号还没有收藏',
+   local?'轻点帖子下方的书签，收藏到本机。':'登录同一账号，就能查看收藏。',
+   '<div class="empty-actions">'+btn('so:latest','看看最新讨论')+(me?target:'')+'</div>');
  }
  function status(){
   return problem?empty('chat','暂时无法打开',problem,btn('so:retry','重新加载')):empty('chat','正在读取…','');
@@ -123,12 +276,12 @@ const SocialUI=(()=>{
   if(key==='bookmarks'&&!me)key='local';
   view=key;if(!refresh)feedMode='list';problem='';waiting=false;
   const token=++seq;
-  if(key==='latest'||key==='local'||!me){render();return;}
+  if(key==='latest'||key==='local'||!me){if(key==='latest'&&!network.posts&&!pending&&online)fetchPublic('posts');render();return;}
   waiting=true;if(!refresh)render();
   try{
    const rows=await call(key,{offset});
    if(token!==seq)return;
-   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
+   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)||key==='mine'&&p.channel==='map'&&/^map_[0-9a-f]{32}$/.test(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
   }catch(n){if(token===seq)problem=errorText(n);}
   if(token===seq){waiting=false;if(refresh&&Swans.finish(key,!!problem)){problem='';return;}if(page==='chat')render();}
  }
@@ -137,20 +290,23 @@ const SocialUI=(()=>{
   return !!me&&((r.reactions||[]).includes(key)||(key==='bookmark'&&!!r.bookmarked));
  }
  function actions(r,index){
-  if(r.status&&r.status!=='approved')return '<small class="pending-label">'+(r.status==='pending'?'审核中':'未公开')+'</small>';
+  const edit=me&&view==='mine'&&page==='chat'&&index!=='detail'&&['approved','pending'].includes(r.status)?
+   circle('so:revise,'+index,'edit','编辑讨论'):'';
+  if(r.status&&r.status!=='approved')return '<div class="post-actions pending-row"><small class="pending-label">'+
+   (r.status==='pending'?'审核中':esc(r.reason||'未公开'))+'</small>'+edit+'</div>';
   const liked=toggled(r,'like'),saved=toggled(r,'bookmark'),local=!me||view==='local';
   const button=(name,asset,pressed,label,count,hint)=>'<button data-act="so:'+name+','+index+'" data-hint="'+hint+'"'+(name!=='respond'?' aria-pressed="'+pressed+'"':'')+
     '><img alt="" src="mini-'+asset+(pressed?'-filled':'')+'.png"><span>'+label+(count>0?' '+count:'')+'</span></button>';
   return '<div class="post-actions">'+button('like','heart',liked,liked?'已赞':'赞',r.likes,'给这条讨论点赞')+
     button('respond','chat',false,'回复',r.replyCount,'查看回复或写回复')+
-    button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+'</div>';
+    button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+edit+'</div>';
  }
  function locate(index){return index==='detail'?network[netPage]:activeList().items[Number(index)];}
- function open(index,reply=false){
+ function open(index,reply=false,pic=0){
   const p=locate(index);
   if(!p||!publicID(p.id))return toast('这条记录已不可用');
   if(p.status&&p.status!=='approved'){sheet(p.title||'未公开的帖子',p.body||'暂无正文','');return;}
-  parent=null;jumpReplies=reply;fetchPublic(p.id);go('post');
+  PhotoLayout.start(p.id,pic);parent=null;jumpReplies=reply;fetchPublic(p.id);go('post');
  }
  let jumpReplies=false;
  function after(){
@@ -206,12 +362,123 @@ const SocialUI=(()=>{
    button.replaceWith(div.firstChild);$('[data-act="so:replyLike,'+i+'"] img').classList.add('wiggle');
   }
  }
+ async function revise(i){
+  if(!me||view!=='mine'||page!=='chat'||waiting)return;
+  const r=locate(i),token=seq,source=$('[data-act="so:revise,'+i+'"]');
+  if(!source||!r||!publicID(r.id))return;
+  source.disabled=true;
+  try{
+   const p=await call('editPost',{id:r.id});
+   if(token===seq&&source.isConnected&&page==='chat'&&!overlay.firstChild)Revision.start(r,p);
+  }finally{source.disabled=false;}
+ }
+ function revised(id,status,name,title){
+  requestID++;pending=failed=false;
+  delete network[id];delete network.posts;delete cache.mine;delete cache.bookmarks;
+  const saved=bookmarks();
+  const ok=!saved.some(r=>r.id===id)||patch({savedPosts:saved.map(r=>r.id===id?
+   {...r,title:status==='approved'?title:'审核中的讨论',publicName:status==='approved'?name:''}:r)});
+  back();switchList('mine');
+  if(ok)toast(status==='pending'?'修改已提交审核':'讨论已更新');
+ }
+ // The native staging directory is cleared on sign-out. Keep references
+ // session-scoped with their title, byline and media edits, in MRU order.
+ let parked=[],deleting=null;
+ const hasPost=d=>!!(d.title||d.body||d.images&&d.images.length);
+ const draftCount=()=>parked.length+Number(hasPost(postDraft));
+ const draftTitle=d=>d.title.trim()||(d.body.trim()?'未命名讨论':'附件草稿');
+ function updateCount(){
+  const node=$('#postDraftCount');
+  if(node)node.textContent=draftCount()||'';
+ }
+ function pickerAction(cmd,i){
+  if(!me||page!=='composePost'||Revision.active())return;
+  if(postDraft.sending||busyKeys.has('publish')||selection)return toast('请等当前操作结束再切换草稿');
+  if(cmd==='drafts')return draftPicker();
+  const drawing=$('.draft-picker');
+  if(cmd==='discardDraft'){
+   const d=deleting;
+   if(!d||!$('.draft-confirm')||d.sending||d!==postDraft&&!parked.includes(d))return;
+   const top=d===postDraft?0:window.scrollY;
+   deleting=null;
+   clearImages(d);
+   if(d===postDraft)postDraft={title:'',body:''};
+   else parked.splice(parked.indexOf(d),1);
+   closeSheet();render(top);
+   if(draftCount())draftPicker();
+   else toast('已删除草稿');
+   return;
+  }
+  if(!drawing)return;
+  const d=drawing.entries[Number(i)];
+  if(cmd==='dropDraft'&&d){
+   deleting=d;
+   sheet('删除这份草稿？','「'+words(draftTitle(d),45)+'」和其中的临时附件将被移除，原始素材不受影响。',
+    btn('so:discardDraft','删除草稿','danger top draft-confirm'));
+   return;
+  }
+  if((cmd==='newDraft'&&!hasPost(postDraft))||d===postDraft)return closeSheet(true);
+  if(cmd==='resumeDraft'){
+   if(!d||!parked.includes(d))return;
+   parked.splice(parked.indexOf(d),1);
+  }else if(cmd!=='newDraft')return;
+  if(hasPost(postDraft))parked.unshift(postDraft);
+  postDraft=d||{title:'',body:''};
+  postDraft.preview=null;
+  closeSheet(true);render();
+ }
+ function draftPicker(){
+  deleting=null;
+  const entries=hasPost(postDraft)?[postDraft,...parked]:parked.slice();
+  const items=entries.map((d,i)=>{
+   const list=d.images||[],first=list[0],current=d===postDraft;
+   const src=first&&(first.kind==='photo'?'staged/'+first.key+'.jpg':first.poster);
+   const media=src?'<img src="'+esc(src)+'" loading="lazy" alt="">':icon(first?(first.kind==='audio'?'mic':'video'):'edit',21);
+   const label=draftTitle(d);
+   return '<div class="post-draft-row"><button data-act="so:resumeDraft,'+i+'" aria-current="'+current+'">'+
+    '<span class="draft-cover">'+media+'</span><span class="draft-copy"><strong><b>'+esc(label)+'</b>'+(current?'<em>当前</em>':'')+'</strong>'+
+    '<span>'+esc(d.body.trim()||'还没有正文')+'</span><small>'+(d.signed?'署名':'匿名')+(list.length?' · '+list.length+' 份附件':' · 纯文字')+'</small></span></button>'+
+    circle('so:dropDraft,'+i,'discard','删除草稿 '+esc(words(label,20)))+'</div>';
+  }).join('');
+  Motion.clearExit();
+  document.body.classList.add('hasSheet');
+  overlay.innerHTML='<div class="shade"><div role="dialog" aria-modal="true" aria-labelledby="draftHeading" class="sheet draft-picker">'+
+   '<div class="draft-heading"><div class="draft-grab" aria-hidden="true"></div><div class="between"><h2 id="draftHeading">讨论草稿</h2>'+
+   (hasPost(postDraft)?btn('so:newDraft','新建','','plus'):circle('close','cross','关闭草稿列表'))+
+   '</div><small>暂存于本次使用，关闭应用或退出账号后清空。</small></div>'+
+   '<div class="draft-roll">'+(items||'<p>还没有草稿，写下内容或添加附件后会在这里显示。</p>')+'</div>'+
+   (hasPost(postDraft)?btn('close','返回编辑','resume-edit'):'')+'</div></div>';
+  const box=overlay.querySelector('.draft-picker'),head=box.querySelector('.draft-heading');
+  box.entries=entries;
+  const drag=new FieldKit.SheetSnap();
+  head.ontouchstart=e=>{if(!e.target.closest('button'))drag.begin(e);};
+  head.ontouchmove=e=>{
+   const y=drag.move(e);
+   box.style.transform=y>0&&!Motion.less()?'translateY('+y+'px)':'';
+   if(y>0&&e.cancelable)e.preventDefault();
+  };
+  head.ontouchcancel=()=>{drag.cancel();box.style.transform='';};
+  head.ontouchend=e=>{
+   const dy=box.getBoundingClientRect().top;
+   if(drag.end(e)==='down'){
+    if(e.cancelable)e.preventDefault();
+    closeSheet(true);
+   }else{
+    box.style.transform='';
+    const shift=dy-box.getBoundingClientRect().top;
+    if(shift&&box.animate&&!Motion.less())Motion.playEffect(box,[{transform:'translateY('+shift+'px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
+   }
+  };
+  Typing.schedule();
+ }
  function composer(){
-  return bar('发讨论')+'<div class="post-form"><label for="discussionTitle">标题 <small>选填</small></label>'+
+  if(Revision.active())return Revision.screen();
+  const list='<button class="open-drafts" data-act="so:drafts">'+icon('draftPages',18)+'草稿<span id="postDraftCount">'+(draftCount()||'')+'</span></button>';
+  return bar('发讨论',list)+'<div class="post-form"><label for="discussionTitle">标题 <small>选填</small></label>'+
    '<input id="discussionTitle" maxlength="100" placeholder="在哪里遇见了它？" value="'+esc(postDraft.title)+'">'+
    '<label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
    '<textarea id="discussionText" rows="7" maxlength="2000" placeholder="分享你的观察，或向鸟友提问…">'+esc(postDraft.body)+'</textarea>'+
-   strip(postDraft)+btn('so:attach','添加附件','attach-post','image')+
+   strip(postDraft)+
    (me.profile?'<button role="switch" class="post-mode" data-act="so:byline" aria-checked="'+!!postDraft.signed+'">'+icon(postDraft.signed?'user':'lock',17)+
      '<span>'+esc(postDraft.signed?'署名 · '+me.profile.nickname:'匿名发布')+'</span><span class="toggle"><i></i></span></button>':'<p>匿名发布</p>')+
    '<p>请隐去联系方式和敏感鸟点。'+((postDraft.images||[]).length?'预览时上传照片副本及所选音视频源文件。':'')+'提交后需审核。</p>'+
@@ -234,18 +501,29 @@ const SocialUI=(()=>{
    const sample=res.display.post;
    sheet('确认发布？',(sample.anonymous===false?'署名 · '+sample.publicName:'匿名鸟友')+' · 审核通过后公开',
     '<div class="preview-post"><h3>'+esc(sample.title)+'</h3><div class="wrap">'+esc(sample.body)+'</div>'+strip(d,false)+specSummary(d)+'</div>'+btn('so:publish','提交审核','primary top'));
-  }finally{d.sending=false;controls.forEach(b=>b.disabled=false);}
+  }finally{
+   d.sending=false;controls.forEach(b=>b.disabled=false);
+   if(d===postDraft&&page==='composePost'&&!el.isConnected&&!Revision.active())render(window.scrollY);
+  }
  }
  async function publishPost(){
   const draft=postDraft;
   if(!draft.preview)return;
-  const el=overlay.querySelector('.primary');el.disabled=true;
+  const el=overlay.querySelector('.primary'),stamp=epoch;
+  el.disabled=draft.sending=true;
+  const lock=value=>root.querySelectorAll('.post-form button,.post-form input,.post-form textarea').forEach(n=>n.disabled=value);
+  lock(true);
   try{
    await call('publish',{preview:draft.preview});
-   if(postDraft===draft){clearImages(draft);postDraft={title:'',body:''};}
+   if(epoch!==stamp||postDraft!==draft)return;
+   clearImages(draft);postDraft={title:'',body:''};
    if(el.isConnected){closeSheet();back();switchList('mine');}
+   else if(page==='composePost'&&!Revision.active())render();
    toast('已提交审核，可在「我的发布」查看');
-  }finally{el.disabled=false;}
+  }finally{
+   el.disabled=draft.sending=false;
+   if(postDraft===draft&&page==='composePost'&&!Revision.active())lock(false);
+  }
  }
  function report(i){
   if(!me)return connect();
@@ -272,7 +550,7 @@ const SocialUI=(()=>{
   if(!files)return null;
   const rows=[];
   let bytes=0,missing=0,removed=0;
-  for(const d of [postDraft,...Object.values(drafts)]){
+  for(const d of [postDraft,...parked,...Object.values(drafts)]){
    const media=d.images||[];
    if(!media.length)continue;
    const ok=m=>Object.prototype.hasOwnProperty.call(files,m.key)&&files[m.key]>0;
@@ -282,7 +560,7 @@ const SocialUI=(()=>{
     for(const m of media)if(!ok(m))discardPhoto(m);
     d.images=kept;d.ref=d.preview=null;removed+=lost;
    }else missing+=lost;
-   if(d.images.length)rows.push({label:d===postDraft?'发帖':d.key?'回复':'消息',count:d.images.length,lost:removeMissing&&!d.sending?0:lost});
+   if(d.images.length)rows.push({label:d===postDraft||parked.includes(d)?'发帖':d.key?'回复':'消息',count:d.images.length,lost:removeMissing&&!d.sending?0:lost});
   }
   return {rows,bytes,missing,removed};
  }
@@ -322,14 +600,16 @@ const SocialUI=(()=>{
   }).join('');
  }
  function strip(d,editable=true){
-  return '<div class="film">'+(d.images||[]).map((m,i)=>
+  const items=d.images||[],writing=editable&&d===postDraft;
+  const add=writing&&items.length<(mixed(d)?3:9)?btn('so:attach','添加附件','attach-post',items.length?'plus':'image'):'';
+  return '<div class="film'+(writing&&items.length?' compose-film':'')+'">'+items.map((m,i)=>
    '<div>'+(m.kind==='photo'?(editable?'<button class="staged-photo" data-act="so:inspect,'+i+'">':'')+'<img alt="已选图片 '+(i+1)+'" src="staged/'+m.key+'.jpg">'+(editable?'</button>':''):clipTile(m))+
    (editable&&d===postDraft&&m.kind==='photo'?btn('so:specs,'+i,Object.keys(m.specs||{}).length?'已填参数':'填参数','edit-specs'):'')+
    (editable?circle('so:remove,'+i,'cross','移除第 '+(i+1)+' 份附件'):'')+'</div>').join('')+
-   (editable&&d.images&&d.images.length>1&&mixed(d)?btn('so:inspect,0','排序','film-order'):'')+'</div>';
+   add+(editable&&items.length>1&&mixed(d)?btn('so:inspect,0','排序','film-order'):'')+'</div>';
  }
  function dock(){
-  if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 连接鸟友号后写回复</button></div>';
+  if(!me)return '<div class="reply-dock guest"><button data-act="so:account">'+icon('edit',19)+' 登录后写回复</button></div>';
   const p=replyPost(),r=parentFor(p),d=replyDraft(),i=r?Threads.approved(p).indexOf(r):'';
   return '<div class="reply-dock">'+(r?'<div class="responding"><b>回复 '+esc(r.publicName||'鸟友')+'</b>'+circle('so:reply','cross','取消指定回复')+'</div>':'')+
    strip(d)+'<div class="write-line"><textarea id="replyText" rows="1" maxlength="2000" aria-label="回复内容" placeholder="写下回复…">'+esc(d.body)+'</textarea>'+
@@ -385,6 +665,7 @@ const SocialUI=(()=>{
   if(many&&(d!==postDraft||mixed(d)))return toast('最多添加三份附件');
   if(many)return attach('photo');
   sheet('添加附件',d===postDraft?'最多九张照片。含音视频时合计最多三份。':'照片、视频和音频合计最多三份。可以只发附件。',
+   (native.stageLocal?row('asset:send','我的素材','从观察、手帐和笔记添加','storage'):'')+
    '<div class="media-menu">'+btn('so:pick,photo','照片','secondary','image')+
    '<small role="status">正在检查服务端音视频支持…</small></div>');
   const area=$('.media-menu');
@@ -404,6 +685,15 @@ const SocialUI=(()=>{
   if(native.pickMedia)native.pickMedia(kind);
   else if(kind==='photo'&&native.pickDiscussionPhoto)native.pickDiscussionPhoto();
   else{selection=null;toast('请更新安卓版本');}
+ }
+ function reuse(item){
+  const d=currentDraft(),kind=item.type;
+  if(!me||!d||selection||d.sending||!native.stageLocal)return;
+  const max=d===postDraft&&!mixed(d)&&kind==='photo'?9:3;
+  if((d.images||[]).length>=max)return toast('最多添加 '+max+' 份附件');
+  selection=d;pickType=kind;
+  try{native.stageLocal(kind,item.src);}
+  catch{selection=null;toast('无法读取这份素材');}
  }
  function attached(key){
   const d=selection;selection=null;
@@ -573,8 +863,11 @@ const SocialUI=(()=>{
  function fromNote(target,title,body){
   if(!me)return connect();
   if(target==='post'){
-   if(postDraft.title||postDraft.body||(postDraft.images||[]).length||postDraft.sending||postDraft.book)
-    return toast('已有发帖草稿，请先处理原草稿，或复制笔记文字');
+   if(hasPost(postDraft)||postDraft.sending||postDraft.book){
+    if(!parked.some(d=>d.title===title&&d.body===body&&!(d.images||[]).length))
+     parked.unshift({title,body});
+    closeSheet();return toast('已存入「讨论草稿」，正在写的内容保留不变');
+   }
    postDraft={title,body};closeSheet();go('composePost');return;
   }
   noteText=[title,body].filter(Boolean).join('\n');
@@ -584,13 +877,14 @@ const SocialUI=(()=>{
   return bar(noteText?'选择会话':'消息',circle('so:retry','refresh','刷新会话'))+
    (noteText?'<div class="note-forward"><small>只放入草稿，确认后再发送</small><b>'+esc(words(noteText,48))+'</b></div>':'')+
    (waiting||problem?status():'<div class="room-search">'+icon('search',19)+'<input type="search" id="roomFind" aria-label="搜索会话" placeholder="搜索鸟友或群聊" maxlength="60" value="'+esc(searchText)+'"></div>'+
-    tabs('rooms',[['all','全部'],['direct','私信'],['groups','群聊']],scope)+'<div id="roomRows">'+roomRows()+'</div>');
+    tabs('rooms',[['all','全部'],['direct','私信'],['groups','群聊']],scope)+(me.profile&&!noteText?Flock.links():'')+'<div id="roomRows">'+roomRows()+'</div>');
  }
  async function loadRooms(){
   const job=++seq;waiting=true;problem='';render();
   try{
    const [dm,group,friends]=await Promise.all([call('inbox'),call('groups'),me.profile?call('friends'):{items:[]}]);
    if(seq!==job)return;
+   Flock.count(friends.items,group.items);
    for(const m of dm.items)Portraits.remember(m.profile,m.peer);
    for(const p of friends.items)Portraits.remember(p,p.id);
    rooms=dm.items.map(m=>({id:m.peer,name:m.profile.nickname,last:m,unread:m.unread,stamp:m.created,group:false}));
@@ -627,7 +921,7 @@ const SocialUI=(()=>{
   const title=bar(active.name,'<span class="thread-tools">'+circle('look:chat','palette','聊天背景')+circle('so:retry','refresh','刷新消息')+'</span>');
   if(waiting||problem)return title+status();
   const d=draftFor();
-  return title+'<div class="stream"><div class="stamp">'+(active.group?'群聊':'好友私信')+' · 长按消息可回复、回应或转发</div>'+
+  return title+'<div class="stream"><div class="stamp">'+(me.profile?btn('fl:info,'+active.id,active.group?'群资料':'鸟友主页','fl-room-detail',active.group?'group':'user'):(active.group?'群聊':'好友私信'))+' · 长按消息可回复、回应或转发</div>'+
    (more?btn('so:older','查看更早的消息','previous'):'')+(lines.map(bubble).join('')||'<p class="stamp">和鸟友打个招呼吧</p>')+
    '</div><div class="send-box">'+(d.quote?'<div class="reply-context">'+quote(d.quote,'so:find')+circle('so:clear','cross','取消引用')+'</div>':'')+
    strip(d)+'<div class="send-row">'+circle('so:attach','image','添加消息附件')+circle('so:emoji','smile','插入表情')+'<textarea rows="1" id="compose" aria-label="消息" maxlength="2000" placeholder="写消息…">'+esc(d.body)+'</textarea>'+
@@ -800,9 +1094,11 @@ const SocialUI=(()=>{
  function bind(){
   bindDock();
   if(page==='composePost'){
+   if(Revision.active())return Revision.bind();
+   if(postDraft.sending)root.querySelectorAll('.post-form button,.post-form input,.post-form textarea').forEach(n=>n.disabled=true);
    const update=()=>{
     postDraft.title=$('#discussionTitle').value;postDraft.body=$('#discussionText').value;postDraft.preview=null;
-    $('#limit').textContent=postDraft.body.length+' / 2000';
+    $('#limit').textContent=postDraft.body.length+' / 2000';updateCount();
    };
    $('#discussionTitle').oninput=update;$('#discussionText').oninput=update;
   }
@@ -865,8 +1161,16 @@ const SocialUI=(()=>{
  }
  function actLocal(action){
   const [cmd,i,k]=action.split(',');
+  if(page==='composePost'&&Revision.active())return Revision.act(cmd,revised);
   switch(cmd){
-   case 'compose':if(!me)return connect();return go('composePost');
+   case 'myMap':if(view==='mine'&&me)return CloudRecords.submission(locate(i));return;
+   case 'revise':return once('revise',()=>revise(i));
+   case 'compose':
+    if(!me)return connect();
+    go('composePost');
+    if(!hasPost(postDraft)&&parked.length)draftPicker();
+    return;
+   case 'drafts':case 'newDraft':case 'resumeDraft':case 'dropDraft':case 'discardDraft':return pickerAction(cmd,i);
    case 'preview':return once('preview',previewPost);
    case 'publish':return once('publish',publishPost);
    case 'replyLike':return once('replyLike'+i,()=>likeReply(i));
@@ -875,7 +1179,28 @@ const SocialUI=(()=>{
    case 'account':return connect();
    case 'quiz':return daily();
    case 'practice':return daily(true);
-   case 'pair':return once('pair',pair);
+   case 'retryLogin':return restore();
+   case 'switchLogin':{
+    if(!restoring)return;
+    native.logout();reset();closeSheet();connect();return;
+   }
+   case 'keepLogin':{
+    const el=$('.keep-login'),on=el.getAttribute('aria-checked')!=='true';
+    el.setAttribute('aria-checked',String(on));$('.sign-in').dataset.keep=String(on);$('#keepHint').textContent=keepLabel(on);return;
+   }
+   case 'auth':{
+    if(!$('.sign-in')||authJob||$('.sign-in').dataset.mode===i)return;
+    const prior=$('.sign-in').dataset.mode;
+    const same=['register','adopt'].includes(i)&&['register','adopt'].includes(prior);
+    const fields=same?['loginID','loginEmail','loginPass'].map(id=>[id,document.getElementById(id).value]):[];
+    connect(i,$('.sign-in').dataset.keep!=='false');fields.forEach(([id,v])=>document.getElementById(id).value=v);return;
+   }
+   case 'reveal':{
+    const input=$('#loginPass'),button=$('.secret-field button'),show=input.type==='password';
+    input.type=show?'text':'password';button.setAttribute('aria-pressed',String(show));
+    button.setAttribute('aria-label',show?'隐藏密码':'显示密码');return;
+   }
+   case 'pair':return pair();
    case 'logout':return signOut('已在本机退出');
    case 'latest':case 'mine':case 'bookmarks':case 'local':return switchList(cmd);
    case 'next':return switchList(view,cache[view].offset+100);
@@ -950,5 +1275,15 @@ const SocialUI=(()=>{
    case 'transmit':return once('forward',()=>transmit(i,k));
   }
  }
- return {fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ function visit(r){
+  if(!me||page!=='flock'||historyStack.some(([p])=>p==='thread'))return;
+  active=r;lines=[];more=false;go('thread');return loadThread();
+ }
+ function revoke(id){
+  leave();delete drafts[id];rooms=rooms.filter(r=>r.id!==id);active=null;lines=[];
+  requestID++;network={};netPage='posts';pending=failed=false;fetchPublic('posts');
+ }
+ function rename(id,name){if(active&&active.id===id)active.name=name;}
+ function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
+ return {nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

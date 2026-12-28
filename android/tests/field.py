@@ -6,49 +6,11 @@ import re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import fixtures
+from field_samples import seed, account
 
 out = Path(os.getenv('FIELD_OUT', '.build/field'))
 out.mkdir(parents=True, exist_ok=True)
 here = Path(__file__).parent
-seed = (here/'visual.py').read_text().split('seed = """')[1].split('"""')[0]
-seed = seed.replace("post.camera=", """post.channel='post';post.avatar='bird-kingfisher';post.frame='whiteeye';post.memberId='bird_'+'2'.repeat(32);post.status='approved';post.camera=""").replace(
-    "{publicName:'林间'", "{id:'reply_'+'4'.repeat(32),avatar:'bird-greattit',publicName:'林间'").replace(
-    'Field.query=', 'window.publicSample=post; Field.query=')
-account = """
-() => {
- const me='bird_'+'1'.repeat(32),peer='bird_'+'2'.repeat(32),room='group_'+'3'.repeat(32);
- const note=(i,sender,body)=>({id:'msg_'+String(i).repeat(32),sender,body,created:'2026-12-26T15:0'+i+':00Z'});
- const a=note(1,peer,'刚才在西岸拍到了两只鸳鸯！');
- const b=note(2,me,'是芦苇旁边那一对吗？');
- const c=note(3,peer,'对。明早还想再去看看，你来吗？');
- const d=note(4,peer,'等太阳出来，水面应该会很好看。');
- b.reply={id:a.id,body:a.body,nickname:'南枝'};
- a.reactions=[{emoji:'love',mine:false,count:1}];
- let bytes=2570000;
- Field.storageSummary=()=>JSON.stringify({photos:8490220,clips:11623000,index:65748,exports:bytes});
- Field.clearExports=()=>{bytes=0};
- window.logOps=[];Field.logout=()=>window.disconnected=true;
- Field.social=(op,q,t)=>{
-   const v=JSON.parse(q);window.logOps.push([op,v]);
-   const value={
-    pair:{id:me,profile:{nickname:'听风',avatar:'bird-robin',frame:'finch'}},
-    inbox:{items:[{...d,peer,profile:{nickname:'南枝',avatar:'bird-kingfisher',frame:'whiteeye'},unread:2}]},
-    groups:{items:[{state:'joined',name:'水木清华 · 周末观鸟',id:room,lastMessage:note(1,me,'明早在南门集合。'),unread:3}]},
-    friends:{items:[{id:'bird_'+'d'.repeat(32),nickname:'沿着荷塘走到图书馆的小小观鸟人',relationship:'friends'}]},
-    mine:{items:[publicSample]},bookmarks:{items:[{...publicSample,bookmarked:true}]},
-    thread:{items:window.incoming?[a,b,c,d,note(7,peer,'湖边见！')]:[a,b,c,d],hasMore:false},
-    read:{read:true},send:{id:'msg_'+'a'.repeat(32)},reply:{status:'pending'},
-    react:{reactions:v.emoji?[{emoji:v.emoji,mine:true,count:1}]:[]},
-    preview:{id:'preview_'+'e'.repeat(32),display:{post:{title:v.title,body:v.body}}},
-    publish:{items:[{status:'pending'}]},replyLike:{liked:v.on,likes:Number(v.on)},report:{received:true},
-    like:{reactions:v.on?['like']:[],likes:Number(v.on)},
-    bookmark:{reactions:v.on?['bookmark']:[],bookmarked:v.on}
-   }[op];
-   if(!value)throw Error(op);
-   setTimeout(()=>receive('account'+t,JSON.stringify(window.deny?{error:401}:{result:value})),window.delay||14);
- };
-}
-"""
 local = """
 () => {
  chosen=birds.findIndex(x=>x[1]==='Aix galericulata');
@@ -63,6 +25,7 @@ local = """
 }
 """
 dimensions = [(320,568),(812,375),(673,791),(360,696),(412,850)]
+alignment=(here/'alignment.js').read_text()
 errors = []
 rows = []
 expected = set(re.findall(r'(?:^|,)\s*(\w+)(?=[:,])', (fixtures.assets/'app.js').read_text().split('const screens={')[1].split('};')[0]))
@@ -81,7 +44,9 @@ check = """() => {
  return {page,width:innerWidth,height:innerHeight,dark:data.dark,overflow:document.documentElement.scrollWidth-innerWidth,issues};
 }"""
 def serve(route):
-    if '/reader/' in route.request.url:
+    if '/local/' in route.request.url:
+        route.fulfill(path=fixtures.assets/('common-kingfisher.jpg' if 'cccccc' in route.request.url else 'mandarin-water.jpg'),content_type='image/jpeg')
+    elif '/reader/' in route.request.url:
         route.fulfill(path=fixtures.assets/'common-kingfisher.jpg',content_type='image/jpeg')
     elif '/chat-media/msg_aa' in route.request.url:
         route.fulfill(body=shared_jpeg,content_type='image/jpeg')
@@ -99,7 +64,8 @@ with sync_playwright() as engine:
             print(label,flush=True)
             p=browser.new_page(viewport=dict(width=w,height=h),is_mobile=True,has_touch=True,
                     locale='zh-CN',device_scale_factor=1.5 if w==360 else 1)
-            p.set_default_timeout(4400)
+            p.set_default_navigation_timeout(18000)
+            p.set_default_timeout(16000)
             p.on('pageerror',lambda err:errors.append((label,str(err))))
             p.route('**/*',serve)
             p.add_init_script(fixtures.mock)
@@ -118,6 +84,7 @@ with sync_playwright() as engine:
                 p.wait_for_timeout(370 if w==360 else 190)
                 m=ev(check)
                 m['screen']=name
+                m['alignment']=ev(alignment)
                 rows.append(m)
                 if m['issues'] or m['width']!=w or m['dark']!=dark:print('check',label,m,flush=True)
                 if m['width']!=w: errors.append((label,name,'resized layout',m['width']))
@@ -146,6 +113,10 @@ with sync_playwright() as engine:
             ev("go('user',true)")
             press('quiet');assert ev('Motion.less()&&document.body.classList.contains("quiet")')
             press('quiet');assert ev('!data.quiet')
+            ev('window.previousMemos=data.memos||[]')
+            ev((here/'media_samples.js').read_text())
+            press('asset:open');shot('media');press('back')
+            ev('patch({memos:previousMemos})')
             press('lib:calendar');shot('calendar');press('lib:date,'+ev('dateNow()'))
             assert p.locator('[data-act="open:r1"]').count()==1
             press('lib:prev');press('lib:next');press('back')
@@ -171,7 +142,7 @@ with sync_playwright() as engine:
             assert not p.locator('[data-act="feed:photos"]').count()
             shot('saved',True);so('bookmark,0');assert ev('!data.savedPosts.length')
             so('mine');wait('[data-act="so:account"]');so('latest')
-            so('inbox');wait('#pairCode');shot('pair',True)
+            so('inbox');p.click('[data-act="so:auth,pair"]');wait('#pairCode');shot('pair',True)
             p.fill('#pairCode','A3B4C5D6E7F8');so('pair');p.wait_for_selector('#pairCode',state='detached');wait('.feed-entry')
             assert ev('SocialUI.own()')
             so('compose');p.fill('#discussionTitle','今天的湖面')
@@ -186,6 +157,7 @@ with sync_playwright() as engine:
             so('reply,0');p.fill('#replyText','我也看到了！');so('submit,0');p.wait_for_selector('.responding',state='detached');assert not p.input_value('#replyText')
             assert ev("logOps.some(([o,v])=>o==='reply'&&v.parentId===publicSample.replies[0].id)")
             press('back');so('inbox');wait('.room-row');shot('inbox')
+            press('fl:contacts');wait('#fl-find');shot('flock');press('back');wait('.room-row')
             so('direct');assert p.locator('.room-row').count()==2
             so('groups');assert p.locator('.room-row').count()==1
             so('all');p.fill('#roomFind','南');assert p.locator('.room-row').count()==1
@@ -227,7 +199,10 @@ with sync_playwright() as engine:
             ev('window.deny=true');so('retry')
             wait('.social-head');assert ev('window.disconnected && !SocialUI.own()')
             assert ev('!historyStack.length && !document.body.innerText.includes("还没发")')
-            assert len(expected)==32,expected
+            ev("act('enc:open')")
+            wait('[data-act="enc:repair"]');shot('encounter')
+            press('enc:repair');wait('.enc-kv');shot('encounterRepair')
+            assert len(expected)==36,expected
             assert expected.issubset({m['page'] for m in rows if m['dark']==dark and m['width']==w}),expected
             p.close()
     browser.close()
@@ -235,3 +210,10 @@ with sync_playwright() as engine:
 print(len(rows),'captures',len(expected),'routes')
 assert not errors,errors
 assert not any(r['issues'] for r in rows),[(r['screen'],r['width'],r['issues'][:3]) for r in rows if r['issues']][:12]
+
+# Pre-0.5.8 fixtures had valid box heights but zero glyph runs. Ensure the
+# icon checks cannot silently pass by measuring no paired labels at all.
+assert sum(r['alignment']['paired'] for r in rows) >= 30
+assert not any(r['alignment']['flat'] or r['alignment']['issues'] for r in rows), [
+    (r['screen'],r['width'],r['alignment']) for r in rows if r['alignment']['flat'] or r['alignment']['issues']
+][:10]

@@ -23,7 +23,7 @@ const Studio=(()=>{
  const photoAssets=()=>records().filter(r=>r.photo);
  const mediaFiles=d=>P.journalMedia(d).map(e=>e.src).filter(Boolean);
  function files(){
-  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));return a;},[]).concat(RecordPhoto.sources(data.draft),...Look.files(data.look),...books().map(mediaFiles)).filter(Boolean));
+  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));if(r.sound)a.push(r.sound.src);return a;},[]).concat(Notebook.files(),RecordPhoto.sources(data.draft),data.draft&&data.draft.sound&&data.draft.sound.src,...Look.files(data.look),...books().map(mediaFiles),...Originals.bin().map(e=>mediaFiles(e.book))).filter(Boolean));
  }
  function release(paths){
   const keep=files();
@@ -125,8 +125,8 @@ const Studio=(()=>{
  function discard(){
   const d=Deck.current();
   pendingRemoval=d.id;
-  sheet('删除这本手帐？','原始观察记录仍会保留。删除后无法恢复手帐和仅用于本册的素材。',
-   '<div class="send-leaf"><img id="send-preview" alt=""><div><b>'+esc(d.title)+'</b><small>'+P.journalPages(d).length+' 页 · '+esc(d.ratio)+' · 本机原稿</small></div></div>'+b('dropBook','删除这本手帐','danger remove-book','bin'));
+  sheet('移到原稿回收站？','保留原稿和素材，可在本机存储中恢复。',
+   '<div class="send-leaf"><img id="send-preview" alt=""><div><b>'+esc(d.title)+'</b><small>'+P.journalPages(d).length+' 页 · '+esc(d.ratio)+' · 本机原稿</small></div></div>'+b('dropBook','移入回收站','danger remove-book','bin'));
   const cover=$('.leaf-card.front > :first-child');
   if(cover)$('#send-preview').src=paperJpeg(cover);
  }
@@ -236,7 +236,7 @@ const Studio=(()=>{
   const first=text?b('type','编辑',''):photo?b('crop','裁剪',''):e.media?b('play.'+e.id,'播放',''):b('copy','复制','');
   let html='<div class="item-line"><b>'+name+'设置</b>'+first+b('adjust','调整','')+b('layers','图层','')+b('remove','移除','kit-red')+'</div>';
   if(photo){
-   html+='<div class="mode-row" role="group" aria-label="画框比例">'+P.ratioLocks.map(r=>toggle('lock.'+r.id,r.name,P.ratioLock(e)===r.id)).join('')+'</div>'+
+   html+='<div class="mode-row lock-row" role="group" aria-label="画框比例">'+P.ratioLocks.map(r=>EditorUI.lock(r,P.ratioLock(e)===r.id)).join('')+'</div>'+
     '<div class="dimensions">'+b('dimensions.w','宽度　'+Math.round(e.w)+' px','','edit')+b('dimensions.h','高度　'+Math.round(e.h)+' px','','edit')+'</div>'+
     '<div class="mode-row two">'+toggle('fit.cover','裁剪填充',e.photoFit!=='stretch')+toggle('fit.stretch','拉伸画面',e.photoFit==='stretch')+'</div>';
   }else if(text){
@@ -602,37 +602,119 @@ const Studio=(()=>{
    }
   });
  }
+ function brushPanel(){
+  const palette=['#214b40','#508e77','#42748f','#d39438','#b75043','#473c4b'];
+  const tools=[['pen','fountain','钢笔'],['marker','markerPen','荧光笔'],['rub','rubber','局部擦'],['erase','wholeInk','整笔擦']];
+  let choice=tool||'pen';
+  sheet('画笔','','');
+  const panel=$('.sheet');
+  panel.id='ink-panel';
+  panel.innerHTML=EditorUI.header('画笔','ink-save')+
+   '<div class="ink-grid"><div><div class="ink-proof"><canvas id="ink-sample" width="700" height="176" role="img" aria-label="试笔效果"></canvas></div>'+
+   '<div class="pigments" role="group" aria-label="墨色">'+palette.map((v,i)=>'<button data-color="'+v+'" '+EditorUI.hint(['松绿','青竹','湖蓝','秋黄','朱红','墨灰'][i])+'><i style="background:'+v+'"></i></button>').join('')+
+   '<label class="rainbow"><input id="pigment" aria-label="自定义墨色" type="color" value="'+color+'"></label></div></div>'+
+   '<div>'+range('weight','笔宽',1,48,1,weight)+range('soft','柔边',0,100,1,Math.round(softness*100))+
+   '<div class="brushes" role="group" aria-label="笔刷">'+tools.map(([key,g,label])=>EditorUI.command('data-act="sd:brush.'+key+'"',g,label,label)).join('')+'</div></div></div>';
+  const canvas=$('#ink-sample'),ctx=canvas.getContext('2d'),tone=$('#pigment');
+  const points=[[50,117],[202,19],[112,145],[338,32],[211,141],[392,79],[457,120],[534,56],[566,107],[649,80]];
+  function show(){
+   const rub=choice==='rub',erase=choice==='erase';
+   for(const el of panel.querySelectorAll('[data-color]'))el.setAttribute('aria-pressed',tone.value===el.dataset.color);
+   for(const el of panel.querySelectorAll('.brushes button'))el.setAttribute('aria-pressed',el.dataset.act==='sd:brush.'+choice);
+   $('#soft').disabled=rub||erase;$('#weight').disabled=erase;
+   $('.pigments').classList.toggle('muted',rub||erase);
+   for(const el of panel.querySelectorAll('.pigments button,#pigment'))el.disabled=rub||erase;
+   ctx.clearRect(0,0,700,176);
+   const stroke={tool:rub||erase?'pen':choice,color:tone.value,width:rub||erase?14:n('weight')*1.6,softness:rub||erase?.3:n('soft')/100,points};
+   P.drawJournalInk(ctx,[stroke]);
+   if(rub||erase){
+    ctx.save();ctx.lineWidth=3;ctx.strokeStyle='#6d735f';ctx.setLineDash([8,6]);
+    ctx.beginPath();
+    if(rub)ctx.arc(353,92,Math.max(5,n('weight'))*1.6,0,2*Math.PI);
+    else ctx.rect(24,22,652,132);
+    ctx.clip();ctx.clearRect(0,0,700,176);ctx.stroke();ctx.restore();
+    ctx.fillStyle='#315a48';ctx.font='30px sans-serif';ctx.textAlign='center';
+    if(erase)ctx.fillText('轻点笔迹，擦除整笔',350,99);
+   }
+  }
+  for(const el of panel.querySelectorAll('[data-color]'))el.onclick=()=>{tone.value=el.dataset.color;show();};
+  for(const el of panel.querySelectorAll('.brushes button'))el.onclick=ev=>{
+   ev.stopPropagation();choice=el.dataset.act.split('.')[1];show();
+  };
+  panel.oninput=show;
+  $('#ink-save').onclick=()=>{
+   pan=false;viewport();
+   color=tone.value;weight=n('weight');softness=n('soft')/100;
+   selected='';tool=choice;closeSheet();bounds();context();
+  };
+  show();
+ }
+
  function segment(e){
   if(!e||!e.media)return;
   const m=Object.assign({},e.media),video=e.type==='video',duration=Math.round(m.duration*1000);
-  const label=video?'视频片段':'音频片段';
-  const range=(key,title)=>'<label class="cue-label">'+title+'<input aria-label="'+title+'" type="range" id="cue-'+key+'" min="0" max="'+duration+'" step="10"><output></output></label>';
+  const label=video?'视频片段':'音频片段',cmd=EditorUI.command;
+  const control=(key,title)=>'<div class="cue-time">'+cmd('data-edge="'+key+'" data-ms="-100"','minusClip',title+'提前 0.1 秒')+
+   '<label>'+title+'<input aria-label="'+title+'" type="range" id="cue-'+key+'" min="0" max="'+duration+'" step="1"><output></output></label>'+
+   cmd('data-edge="'+key+'" data-ms="100"','plusClip',title+'推后 0.1 秒')+'</div>';
   sheet(label,'','');
   const panel=$('.sheet');panel.id='cue-panel';
-  panel.innerHTML='<div class="cue-top">'+btn('close','取消','')+'<h2 id="sheetTitle">'+label+'</h2><button id="cue-save">完成</button></div>'+
-   '<div class="cue-grid"><div><div class="cue-view">'+(m.poster?'<img src="'+esc(m.poster)+'" alt="视频封面">':'<span>'+(video?'视频':'现场录音')+' · '+P.clipLabel(e.type,m).split(' · ').pop()+'</span>')+
-   '<button id="cue-audition"></button></div><input id="cue-title" aria-label="片段名称" maxlength="120" placeholder="片段名称" value="'+esc(m.title)+'"></div>'+
-   '<div><div class="cue-line"><i></i></div>'+range('start','起点')+range('end','终点')+
-   '<div class="cue-modes"><button id="cue-loop">循环</button>'+(video?'<button id="cue-mute">静音</button>':'')+'<button id="cue-all">恢复全段</button></div>'+
-   '<div class="cue-warning">只调整播放范围。分享整本时，仍会附带完整原文件和声音。</div></div></div>';
-  const start=$('#cue-start'),end=$('#cue-end'),audition=$('#cue-audition'),bar=$('.cue-line i');
-  const clock=ms=>Math.floor(ms/60000)+':'+(ms%60000/1000).toFixed(2).padStart(5,'0');
+  panel.innerHTML=EditorUI.header(label,'cue-save')+
+   '<div class="cue-grid"><div><div class="cue-view">'+(m.poster?'<img src="'+esc(m.poster)+'" alt="视频封面">':icon(video?'video':'mic',42))+
+   cmd('id="cue-audition"','playClip','预览所选片段')+'<output id="cue-span"></output></div><input id="cue-title" aria-label="片段名称" maxlength="120" placeholder="片段名称" value="'+esc(m.title)+'"></div>'+
+   '<div><div class="cue-timeline" aria-hidden="true"><div class="cue-ruler"><i></i></div></div>'+
+   '<div class="cue-times">'+control('start','起点')+control('end','终点')+'</div>'+
+   '<div class="cue-modes">'+cmd('id="cue-loop"','repeatClip','循环播放','循环')+(video?cmd('id="cue-mute"','muteClip','静音播放','静音'):'')+cmd('id="cue-all"','rewind','恢复完整片段','全段')+'</div>'+
+   '<div class="cue-warning">仅调整播放范围。分享整本手帐时，会附带完整原文件和声音。</div></div></div>';
+  const start=$('#cue-start'),end=$('#cue-end'),audition=$('#cue-audition'),bar=$('.cue-ruler i');
+  const clock=ms=>Math.floor(ms/60000)+':'+(Math.floor(ms%60000/10)/100).toFixed(2).padStart(5,'0');
+  const ms=()=>[+start.value,+end.value];
   function refresh(a,b){
    m.start=a/1000;m.end=b/1000;
-   // Decimal subtraction can round a 250ms interval below the model minimum.
    if(m.end-m.start<.25)m.start=Math.max(0,m.end-.251);
-   for(const [input,ms] of [[start,a],[end,b]]){
-    input.value=ms;input.nextElementSibling.textContent=clock(ms);
-    input.setAttribute('aria-valuetext',ms/1000+' 秒');
+   for(const [input,t] of [[start,a],[end,b]]){
+    input.value=t;input.nextElementSibling.textContent=clock(t);
+    input.setAttribute('aria-valuetext',t/1000+' 秒');
+   }
+   for(const btn of panel.querySelectorAll('[data-edge]')){
+    const first=btn.dataset.edge==='start';
+    btn.disabled=+btn.dataset.ms<0?(first?a===0:b-a<=250):(first?b-a<=250:b===duration);
    }
    bar.style.left=a/duration*100+'%';bar.style.width=(b-a)/duration*100+'%';
    $('#cue-loop').setAttribute('aria-pressed',m.loop);
    if(video)$('#cue-mute').setAttribute('aria-pressed',m.muted);
-   audition.innerHTML=icon(video?'video':'mic')+' 预览 '+(b-a)/1000+' 秒';
+   $('#cue-span').textContent='选段  '+clock(b-a);
   }
-  const ms=()=>[Math.round(m.start*1000),Math.round(m.end*1000)];
-  start.oninput=()=>refresh(Math.min(+start.value,ms()[1]-250),ms()[1]);
-  end.oninput=()=>refresh(ms()[0],Math.max(+end.value,ms()[0]+250));
+  function adjust(first,time){
+   const [a,b]=ms();
+   if(first)refresh(clamp(time,0,b-250),b);
+   else refresh(a,clamp(time,a+250,duration));
+  }
+  start.oninput=()=>adjust(true,+start.value);
+  end.oninput=()=>adjust(false,+end.value);
+  for(const btn of panel.querySelectorAll('[data-edge]'))btn.onclick=()=>{
+   const first=btn.dataset.edge==='start';
+   adjust(first,ms()[first?0:1]+Number(btn.dataset.ms));
+  };
+  // When the two positions nearly coincide each grip extends OUTSIDE its
+  // endpoint. A stationary touch anywhere else takes the nearer endpoint.
+  const track=$('.cue-timeline'),ruler=$('.cue-ruler');
+  let drag;
+  track.onpointerdown=ev=>{
+   if(drag||ev.button!==0)return;
+   const box=ruler.getBoundingClientRect(),x=ev.clientX-box.left,[a,b]=ms(),u=box.width/duration;
+   const first=x<=(a+b)*u/2,delta=x-(first?a:b)*u;
+   drag={id:ev.pointerId,first,u,left:box.left,offset:Math.abs(delta)<=18?delta:0};
+   track.setPointerCapture(ev.pointerId);
+   track.onpointermove(ev);
+  };
+  track.onpointermove=ev=>{
+   if(!drag||drag.id!==ev.pointerId)return;
+   adjust(drag.first,Math.round((ev.clientX-drag.left-drag.offset)/drag.u));
+  };
+  track.onpointercancel=track.onlostpointercapture=track.onpointerup=ev=>{
+   if(drag&&drag.id===ev.pointerId)drag=null;
+  };
   $('#cue-all').onclick=()=>refresh(0,duration);
   $('#cue-loop').onclick=()=>{m.loop=!m.loop;refresh(...ms());};
   if(video)$('#cue-mute').onclick=()=>{m.muted=!m.muted;refresh(...ms());};
@@ -642,9 +724,10 @@ const Studio=(()=>{
    m.title=$('#cue-title').value.trim();
    closeSheet();change(()=>{e.media=m;});
   };
-  refresh(Math.min(ms()[0],duration-250),Math.min(duration,ms()[1]));
+  refresh(Math.min(Math.round(m.start*1000),duration-250),Math.min(duration,Math.round(m.end*1000)));
   Typing.schedule();
  }
+
  function editorActions(key,i,arg,e){
   switch(key){
    case 'segment':return segment(e);
@@ -677,14 +760,14 @@ const Studio=(()=>{
    case 'redo':return replay(future,past);
    case 'stop':selected='';tool='';inspector='page';context();bounds();return;
    case 'rename':return sheet('手帐名','封面下的名字与画布内的文字分别保存。','<input id="bookName" maxlength="45" value="'+esc(doc.title)+'">'+b('named','保存名称','primary top'));
-   case 'photo':return sheet('添加照片','从本机照片或观察记录添加一张。',b('import.photo','从相册选图','primary','image')+
+   case 'photo':return sheet('添加照片','从本机照片或观察记录添加一张。',b('import.photo','从相册选图','primary','image')+row('asset:photo','我的素材','从手帐和笔记复用照片','image')+
     '<div class="box top">'+photoAssets().map((r,j)=>row('sd:observation.'+j,r.name,r.date,'image',r.photo)).join('')+'</div>');
    case 'observation':{
     const r=photoAssets()[i];
     return change(()=>addAsset({type:'photo',src:r.photo,width:r.width||600,height:r.height||450}));
    }
    case 'clips':return sheet('让这一页动起来','从系统文件中选择一段录音或视频。原文件的副本仅存本机，单个文件不超过 48 MB。音视频请在阅读页点按播放。',
-    row('sd:import.audio','导入录音','最长 5 分钟 · M4A、MP3、AAC、WAV、OGG','mic')+
+    row('asset:clips','我的素材','已有录音与视频','storage')+row('sd:import.audio','导入录音','最长 5 分钟 · M4A、MP3、AAC、WAV、OGG','mic')+
     row('sd:import.video','导入视频','最长 1 分钟 · MP4、MOV','film'));
    case 'import':
     if(!native.insert)return toast('请更新安卓客户端。');
@@ -722,9 +805,7 @@ const Studio=(()=>{
     const o=P.journalDecorations[i],r=o.width/o.height;
     insert(P.element(o.id,{w:160,h:160/r,ornamentOriginalRatio:r,ornamentRatioLocked:true}));
    });
-   case 'ink':return sheet('画笔','可调整笔锋软硬，局部擦除会保留两侧的笔迹。',
-    range('weight','笔宽',1,48,1,weight)+range('soft','柔边 %',0,100,1,softness*100)+colorField('pigment','颜色',color)+
-    pair(b('brush.pen','钢笔','primary','pen')+b('brush.marker','荧光笔'))+pair(b('brush.rub','局部擦')+b('brush.erase','整笔擦')));
+   case 'ink':return brushPanel();
    case 'paper':return pickPaper();
    case 'preset':return change(()=>{
     const name=P.journalPresets[i].variants[doc.ratio].file;
@@ -780,10 +861,6 @@ const Studio=(()=>{
    $('#kit-count').textContent=albumSelection.length+' / 6';return true;
   }
   if(key==='create'){create();return true;}
-  if(key==='brush'){
-   pan=false;viewport();
-   color=val('pigment');weight=n('weight');softness=n('soft')/100;selected='';tool=arg;closeSheet();bounds();context();return true;
-  }
   if(key==='resized'){
    const input=$('#edgeSize'),value=n('edgeSize');
    if(!Number.isInteger(value)||value<1||value>Number(input.max)){
@@ -826,6 +903,7 @@ const Studio=(()=>{
   const [key,arg]=action.split('.'),i=Number(arg),e=doc&&sel();
   if(key==='plan')return Layout.act(arg);
   if(apply(key,arg,e))return;
+  const caught=key==='dropBook'&&overlay.querySelector('.catcher.perched');
   closeSheet();
   switch(key){
    case 'at':return Deck.step(i);
@@ -844,9 +922,11 @@ const Studio=(()=>{
     const d=Deck.current(),j=books().indexOf(d);
     if(j<0||d.id!==pendingRemoval)return;
     pendingRemoval=null;
-    if(patch({books:books().filter(book=>book.id!==d.id)})){
+    const entry=Originals.move(d);
+    if(entry){
      const next=books()[Math.min(j,books().length-1)];
-     Deck.select(next?next.id:'');release(mediaFiles(d));P.clearImages();render();
+     const delay=Pelican.swallow(caught);
+     Deck.select(next?next.id:'');P.clearImages();render();Originals.undo(entry,delay);
     }
     return;
    }
@@ -856,8 +936,12 @@ const Studio=(()=>{
    case 'edit':inspector='page';page='studio';tool='';render();return;
    case 'done':resetView();page='readBook';tool='';selected='';render();return;
    case 'more':return sheet('管理手帐',doc.title,b('rename','修改手帐名')+b('offer.'+num(),'分享与导出','secondary top','share')+(page==='studio'?b('layers','图层','secondary top')+b('done','阅读手帐','primary top'):'')+b('delete','删除这本手帐','danger top'));
-   case 'delete':return sheet('删除这本手帐？','原始观察记录仍会保留。仅用于这本手帐的本机素材也会删除。',b('deleted','确认删除','danger'));
-   case 'deleted':if(patch({books:books().filter(d=>d.id!==doc.id)})){finish();go('journal',true);}return;
+   case 'delete':return sheet('移到原稿回收站？','保留手帐及其素材，不影响原始观察。',b('deleted','移入回收站','danger'));
+   case 'deleted':{
+    const entry=Originals.move(books().find(b=>b.id===doc.id));
+    if(entry){finish();go('journal',true);Originals.undo(entry);}
+    return;
+   }
    case 'whole':return Reading.send(doc);
    case 'send':return sheet('导出当前页','将导出画面上的全部文字和图片，请先确认没有隐私信息。音视频只显示静态封面。',b('export','保存为图片','primary')+b('share','分享给其他应用','secondary top','share'));
    case 'export':case 'share':{
@@ -882,5 +966,9 @@ const Studio=(()=>{
  document.addEventListener('input',ev=>{
   if(ev.target.matches('.kit-slider input'))ev.target.nextElementSibling.textContent=ev.target.value;
  });
- return {act,overview,editor,reader,portal,mount,finish,imported,files,release,cancelPicks};
+ function reuse(item){
+  if(!doc||page!=='studio')return;
+  assetJob='';change(()=>addAsset(item));
+ }
+ return {reuse,act,overview,editor,reader,portal,mount,finish,imported,files,release,cancelPicks};
 })();

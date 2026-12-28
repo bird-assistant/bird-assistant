@@ -177,7 +177,7 @@ with sync_playwright() as engine:
             press('post:1')
             p.wait_for_selector('.story')
             assert '枝头的一抹蓝' in p.locator('.story').inner_text()
-            assert not p.locator('.photo-info').count()
+            assert p.locator('.photo-info').count()==1 and '这张照片没有公开拍摄参数' in p.locator('.photo-info').text_content()
             press('back')
             p.wait_for_selector('.photos')
             press('feed:list')

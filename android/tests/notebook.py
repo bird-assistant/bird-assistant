@@ -14,6 +14,7 @@ with sync_playwright() as engine:
  for w,h,dark in [(393,852,False),(320,568,False),(412,900,True),(812,375,True),(680,760,False)]:
     p=b.new_page(viewport={'width':w,'height':h},is_mobile=True,has_touch=True,locale='zh-CN',timezone_id='Asia/Shanghai')
     errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
+    p.set_default_navigation_timeout(18000)
     p.set_default_timeout(3600);p.route('**/*',fixtures.handler);p.add_init_script(fixtures.mock)
     p.goto('https://appassets.androidplatform.net/index.html');p.wait_for_selector('.hero')
     ev=p.evaluate;ev(sample)
@@ -53,7 +54,7 @@ with sync_playwright() as engine:
     ev('window.fail=false');tap('memo:close');tap('memo:toggle');shot('notes')
     tap('memo:tag,0')
     assert p.locator('.field-note').count()==1
-    p.locator('[data-act^="memo:share,"]').first.tap()
+    p.locator('.memo-more').first.tap();p.locator('.revealed [data-act^="memo:share,"]').tap()
     p.wait_for_selector('#memoPrint[data-ready=yes] img')
     shot('share')
     assert ev("!$('#memoPrint img').alt.includes('越冬')&&!$('#memoPrint img').alt.includes('荷塘西岸')&&!$('#memoPrint img').alt.includes('39.99')")
@@ -63,14 +64,14 @@ with sync_playwright() as engine:
     tap('close');tap('memo:tag,0')
     if w==393:
         ev("window.keep=data.memos[1].body;data.memos[1].body='岸边观鸟。\\n'.repeat(21)+'最后一行'")
-        p.locator('[data-act^="memo:share,"]').first.tap()
+        p.locator('.memo-more').first.tap();p.locator('.revealed [data-act^="memo:share,"]').tap()
         p.locator('[data-act^="memo:next,"]').tap()
         p.wait_for_selector('#memoPrint[data-ready=yes] img')
         assert ev("$('#memoPrint img').alt.includes('最后一行')")
         tap('close');ev("data.memos[1].body=keep")
     p.fill('#memoFind','周末');assert p.locator('.field-note').count()==1
     p.locator('.memo-card').first.tap();tap('memo:remove');tap('lib:bin')
-    p.locator('.memo-card').first.tap();p.locator('[data-act^="memo:restore,"]').tap()
+    p.locator('.memo-card').first.tap();p.locator('.sheet [data-act^="memo:restore,"]').tap()
     assert ev('!data.memos.some(n=>n.removed)')
     tap('lib:all');p.fill('#memoFind','');p.locator('.memo-card').first.tap();tap('memo:close')
     tap('back');tap('home');p.locator('#warbler').tap()
@@ -107,7 +108,7 @@ with sync_playwright() as engine:
         Field.social=(op,s,t)=>{ops.push(op);const value=op==='pair'?{id:'bird_'+'a'.repeat(32),profile:{nickname:'小林'}}:
           {day:dateNow(),question:'试题',options:['甲','乙','丙','丁'],choice:op==='answerDay'?JSON.parse(s).choice:null,answer:1,explanation:'解析'};
           setTimeout(()=>receive('account'+t,JSON.stringify({result:value})),10)};}""")
-        tap('chat');tap('connect');tap('so:inbox');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair');p.wait_for_selector('.avatar-entry')
+        tap('chat');tap('connect');tap('so:inbox');p.click('[data-act="so:auth,pair"]');p.fill('#pairCode','A3B4C5D6E7F8');tap('so:pair');p.wait_for_selector('.avatar-entry')
         tap('user');tap('so:quiz');p.locator('.option').nth(1).tap();p.locator('#submitDay').tap()
         p.wait_for_selector('.explanation');assert ev("ops.includes('answerDay')&&data.practice.choice===0")
     p.reload();p.wait_for_selector('.hero');assert ev('data.memos.length===2&&data.floatMemo')

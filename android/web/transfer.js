@@ -1,0 +1,149 @@
+'use strict';
+// Parse a shelf as content. Account state, preferences, history, permissions
+// and file paths outside this specific archive cannot be supplied by a ZIP.
+const Transfer=(()=>{
+ const check=ok=>{if(!ok)throw Error('archive');};
+ const P=PaperKit;
+ const safeId=x=>typeof x==='string'&&/^[a-zA-Z0-9_-]{1,160}$/.test(x)&&!(x in Object.prototype);
+ const text=v=>{check(v==null||typeof v==='string'&&v.length<=60000);return v||'';};
+ const point=p=>{
+  if(!p)return null;
+  check(Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180);
+  return p;
+ };
+ function read(token){
+  const incoming=JSON.parse(native.archiveRead(token,false)),names=JSON.parse(native.archiveRead(token,true));
+  const media=/^local\/[a-f0-9-]{36}\.(jpg|png|webp|mp4|mov|mp3|m4a|aac|wav|ogg)$/;
+  function path(v,kind='photo'){
+   if(!v)return '';
+   if(kind==='photo'&&/^(?:\/journal\/assets\/papers\/[a-z0-9-]+|mandarin-water|common-kingfisher|honghu-lotus|summer-palace)\.jpg$/.test(v))return v;
+   check(typeof v==='string'&&media.test(v)&&Object.prototype.hasOwnProperty.call(names,v));
+   const fresh=names[v];check(typeof fresh==='string'&&media.test(fresh)&&v.slice(v.lastIndexOf('.'))===fresh.slice(fresh.lastIndexOf('.')));
+   check((kind==='photo'?/\.(jpg|png|webp)$/:kind==='video'?/\.(mp4|mov)$/:/\.(mp4|mp3|m4a|aac|wav|ogg)$/).test(fresh));
+   return fresh;
+  }
+  function record(r){
+   const n={id:r.id,name:text(r.name)||'待辨认',latin:text(r.latin),date:text(r.date),place:text(r.place),
+    note:text(r.note),fav:!!r.fav,photo:path(r.photo),point:point(r.point),theme:[0,1,2].includes(r.theme)?r.theme:0};
+   if(r.sourcePhoto)n.sourcePhoto=path(r.sourcePhoto);
+   for(const key of ['width','height','sourceWidth','sourceHeight'])if(Number.isInteger(r[key])&&r[key]>0&&r[key]<=50000)n[key]=r[key];
+   if(r.sound){
+    const {src,startMs,endMs,durationMs,bird}=r.sound;
+    check(src&&[startMs,endMs,durationMs].every(Number.isSafeInteger)&&startMs>=0&&endMs>startMs&&endMs<=durationMs);
+    n.sound={src:path(src,'audio'),startMs,endMs,durationMs};
+    if(bird)n.sound.bird={name:text(bird.name),latin:text(bird.latin),source:bird.source==='birdnet'?'birdnet':''};
+    n.adoptedSound=!!r.adoptedSound;
+   }
+   return n;
+  }
+  function book(value){
+   const d=P.portableJournal(value);
+   check([d.width,d.height].every(Number.isSafeInteger)&&d.width*d.height<=12000000);
+   check(['1:1','4:3','3:4'].includes(d.ratio));
+   for(const page of [d,...(d.pages||[])]){
+    check(safeId(page.id));
+    for(const e of page.elements)check(safeId(e.id));
+   }
+   for(const a of P.journalMedia(d)){
+    check(a.src);
+    a.src=path(a.src,a.media?a.type:'photo');
+    if(a.media)check(a.src.endsWith('.'+a.media.format));
+   }
+   check(P.validJournal(d));return d;
+  }
+  function attachment(a){
+   check(a&&['photo','audio','video'].includes(a.type)&&a.src);
+   const item={type:a.type,src:path(a.src,a.type)};
+   // Preserve the baked image AND its editable original. Import only
+   // the numeric crop settings consumed by Framing, never arbitrary fields.
+   if(a.type==='photo'){
+    if(a.original)item.original=path(a.original);
+    if(Number.isInteger(a.shape)&&a.shape>=0&&a.shape<=4)item.shape=a.shape;
+    for(const key of ['width','height'])if(Number.isInteger(a[key])&&a[key]>0&&a[key]<=50000)item[key]=a[key];
+    if(a.crop){
+     const {angle,zoom,cropX,cropY,mode,rim,paint}=a.crop;
+     check([0,90,180,270].includes(angle)&&['cover','contain'].includes(mode)&&
+      Number.isFinite(zoom)&&zoom>=.5&&zoom<=3&&[cropX,cropY].every(n=>Number.isFinite(n)&&n>=0&&n<=100)&&
+      [0,1,2,3].includes(rim)&&[0,1,2].includes(paint));
+     item.crop={angle,zoom,cropX,cropY,mode,rim,paint};
+    }
+   }else{
+    const m=a.media;
+    check(P.validJournalClip(a.type,m)&&item.src.endsWith('.'+m.format));
+    const {version,duration,start,end,loop,muted,title,format}=m;
+    item.media={version,duration,start,end,loop,muted,title,format};
+    if(m.poster){item.media.poster=path(m.poster);item.media.posterPersisted=true;}
+   }
+   return item;
+  }
+  function memo(n){
+   const row={id:n.id,body:text(n.body),title:text(n.title),date:text(n.date),tags:text(n.tags),folder:text(n.folder),
+    pin:!!n.pin,link:safeId(n.link)?n.link:'',time:Number.isSafeInteger(n.time)?n.time:0,rev:1};
+   if(n.attachments!=null){
+    check(Array.isArray(n.attachments)&&n.attachments.length<=6);
+    row.attachments=n.attachments.map(attachment);
+   }
+   if(n.location&&n.location.point)row.location={name:text(n.location.name),point:point(n.location.point)};
+   return row;
+  }
+  function trip(t){
+   check(t&&Array.isArray(t.done)&&t.done.length<100&&t.done.every(x=>typeof x==='boolean'));
+   return {where:text(t.where),date:text(t.date),point:point(t.point),goal:text(t.goal),done:t.done};
+  }
+  check(incoming.format===1&&Array.isArray(incoming.stars));
+  const out={format:1,stars:incoming.stars.filter(i=>Number.isInteger(i)&&i>=0&&i<birds.length),
+   trips:(incoming.trips||[]).map(trip),plan:incoming.plan?trip(incoming.plan):null,
+   places:PrivateBooks.merge([],(incoming.places||[]).slice(0,150))};
+  for(const [key,project] of [['records',record],['books',book],['memos',memo]]){
+   const ids=new Set(),list=incoming[key];
+   check(Array.isArray(list)&&list.length<=10000);
+   out[key]=list.map(n=>{check(safeId(n.id)&&!ids.has(n.id));ids.add(n.id);return project(n);});
+  }
+  return out;
+ }
+
+ let current=null;
+ function cancel(){
+  if(current)native.archiveCancel(current.token);
+  current=null;
+ }
+ function ready(token,compare){
+  const waiting=$('#await-zip');
+  if(!waiting||page!=='storage'){if(token)native.archiveCancel(token);return;}
+  closeSheet();
+  if(token==='cancel')return;
+  try{
+   current={token,snapshot:data};
+   const book=read(token),{change,count}=compare(book);
+   const report=[['records','观察','focus'],['books','手帐','journal'],['memos','笔记','edit'],['stars','收藏鸟种','mark'],['places','收藏地点','pin'],['trips','出行清单','calendar']];
+   current.next=Object.assign({},data,change);
+   let rows='';
+   for(const [k,label,ico] of report){
+    if(!book[k].length)continue;
+    const n=(change[k]||[]).length-(k==='trips'&&change[k]?pastTrips().length:(data[k]||[]).length);
+    const added=Math.max(0,n);
+    rows+='<div>'+icon(ico)+'<b>'+label+'</b><small>跳过 '+(book[k].length-added)+'</small><strong>新增 '+added+'</strong></div>';
+   }
+   if(change.plan)rows+='<div>'+icon('calendar')+'<b>当前出行计划</b><strong>新增 1</strong></div>';
+   sheet(count?'确认导入':'无需导入',count?'只补回本机缺少的内容。同编号的修改和回收站中的笔记都会保留。':'这份存档里没有可补回的项目。',
+    '<div class="import-list">'+rows+'</div>'+(count?'<p class="zip-note">存档可能包含照片、声音和精确地点。仅导入自己保存的可信文件。</p>'+
+     '<div class="zip-actions">'+btn('close','取消','secondary')+btn('shelf:adopt','导入 '+count+' 项')+'</div>':''));
+   if(count)overlay.querySelector('.sheet>button:last-child').remove();
+   else cancel();
+  }catch(err){
+   cancel();
+   sheet('未导入','文件不完整、内容不受支持或超过容量限制。本机资料保持不变。','');
+  }
+ }
+ function accept(){
+  if(!current||data!==current.snapshot||page!=='storage'){
+   closeSheet();toast('本机内容已变化，请重新选择文件。');return;
+  }
+  const {token,next}=current;
+  if(!native.archiveCommit(token,JSON.stringify(next))){
+   closeSheet();toast('导入失败，本机资料未变。请检查剩余空间。');return;
+  }
+  current=null;data=next;closeSheet();render();toast('已补回缺少的内容');
+ }
+ return {ready,cancel,accept};
+})();

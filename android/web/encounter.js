@@ -419,10 +419,10 @@ const Encounter=(()=>{
     btn('enc:repair','前往目录检查与修复','primary top','storage');
   }
 
-  const strip=sources.length?`<div class="enc-strip">${sources.map(s=>{
+  const strip=sources.length?`<div class="enc-strip ${sources.length>3?'many':''}" role="region" aria-label="相遇素材">${sources.map(s=>{
    const stText=s.error?'需核对':s.binding?'在线已绑定':s.localResult?'本机已识别':s.manualBird?'已标注':'已保留';
    return `<div class="enc-card${active&&active.id===s.id?' active':''}">
-    <button class="enc-card-pick" data-act="enc:select,${s.id}">
+    <button class="enc-card-pick" aria-pressed="${active&&active.id===s.id}" data-act="enc:select,${s.id}">
      ${s.kind==='photo'?`<img class="enc-thumb" src="${esc(s.path)}" alt="">`:`<div class="enc-thumb">${icon('mic',26)}</div>`}
      <span class="enc-card-name">${esc(s.name)}</span>
      <span class="enc-card-sub">${esc(stText)}</span>
@@ -436,7 +436,7 @@ const Encounter=(()=>{
     row('enc:importObs,'+r.id,r.name||'待辨认',[r.date,r.photo?'照片':'',r.sound?'录音':''].filter(Boolean).join(' · '),'journal',r.photo)
    ).join('')||'<p class="top">暂无可导入的照片或录音观察。</p>')+'</div>':'';
 
-  const ledger=`<div class="enc-ledger">
+  const ledger=!sources.length?'':`<div class="enc-ledger">
    <div class="between"><h3>跨素材对照结论</h3>${statusPill(report)}</div>
    <p class="top">${esc(report.summary)}</p>
    ${report.warning?'<div class="enc-banner warn">'+esc(report.warning)+'</div>':''}
@@ -476,19 +476,18 @@ const Encounter=(()=>{
    `<div class="enc-head-meta">
     <span class="enc-pill">照片 ${photoCnt} / 4</span>
     <span class="enc-pill">录音 ${audioCnt} / 1</span>
-    <span class="enc-pill">原件 ${fmtBytes(usage.bytes||0)}</span>
     ${savedId?'<span class="enc-pill ok">已保存独立报告</span>':''}
-    ${btn('enc:reports',(historyOpen?'收起报告 ':'独立报告 ')+reportsList.length,'enc-rep-btn')}
+    ${btn('enc:reports',(historyOpen?'收起报告 ':'报告 ')+reportsList.length,'enc-rep-btn')}
    </div>`+
    (busyMsg?'<div class="enc-banner ok">'+esc(busyMsg)+'</div>':'')+
    (errMsg?'<div class="enc-banner err">'+esc(errMsg)+'</div>':'')+
    (noticeMsg?'<div class="enc-banner ok">'+esc(noticeMsg)+'</div>':'')+
    reportsDrawer+
    `<div class="enc-add-grid">
-    ${btn('enc:pickPhoto','+ 照片','','image')}
-    ${btn('enc:recordAudio','+ 现场录音','','mic')}
-    ${btn('enc:pickAudio','+ 导入录音','','storage')}
-    ${btn('enc:obsOpen','+ 本机观察','','journal')}
+    ${btn('enc:pickPhoto','照片','','image')}
+    ${btn('enc:recordAudio','现场录音','','mic')}
+    ${btn('enc:pickAudio','导入录音','','storage')}
+    ${btn('enc:obsOpen','本机观察','','journal')}
    </div>`+
    obsList+strip+renderSourceDetail(active,selected)+ledger+
    `<div class="enc-stage-box">

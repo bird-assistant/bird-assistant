@@ -157,6 +157,42 @@ const PhotoCards=(()=>{
    area.onscroll();
   }
  }
+ // Keep the original image in its slide. Deleting a failed element changes
+ // both fullscreen numbering and the association between photo and credit.
+ const retryable='.feed-list .post-photo>img,.feed-list .preview-grid img,.feed-entry .front-photo>img,.album-strip .front-photo>img,.reply-gallery img,.guide-film .guide-frame img';
+ document.addEventListener('error',e=>{
+  const img=e.target;
+  if(!img.matches||!img.isConnected||!img.matches(retryable))return;
+  const b=img.closest('button');
+  if(!b)return;
+  if(!b.failedFrame){
+   const hint=document.createElement('i');
+   hint.className='retry-frame';hint.setAttribute('aria-hidden','true');
+   hint.innerHTML=icon('refresh',19)+'重试';
+   b.appendChild(hint);
+   b.failedFrame={hint,img,name:b.getAttribute('aria-label')};
+   b.classList.add('image-failed');
+  }
+  b.removeAttribute('aria-busy');
+  b.setAttribute('aria-label','图像未加载，轻点重试');
+ },true);
+ document.addEventListener('load',e=>{
+  const img=e.target;
+  if(!img.matches||!img.matches(retryable))return;
+  const b=img.closest('button');
+  if(!b||!b.failedFrame)return;
+  const {hint,name}=b.failedFrame;
+  hint.remove();b.failedFrame=null;b.removeAttribute('aria-busy');
+  b.classList.remove('image-failed');
+  if(name)b.setAttribute('aria-label',name);else b.removeAttribute('aria-label');
+  if(!Motion.less()&&img.animate)img.animate([{opacity:.3},{opacity:1}],{duration:200});
+ },true);
+ function retry(b){
+  if(!b.failedFrame||b.hasAttribute('aria-busy'))return;
+  const img=b.failedFrame.img;
+  b.setAttribute('aria-busy','true');b.setAttribute('aria-label','正在重试');
+  img.src=img.src;
+ }
  function zoom(img){
   if(!img)return;
   const strip=img.closest('.guide-film,.album-strip'),context=strip||img.closest('.reply-gallery');
@@ -213,6 +249,11 @@ const PhotoCards=(()=>{
   view.advance=advance;
   describe();
   photo.onerror=()=>{retry.hidden=false;};
+  photo.onload=()=>{
+   retry.hidden=true;
+   const original=photos[at],button=original.closest('button');
+   if(button&&button.failedFrame&&original.src===photo.src)original.src=photo.src;
+  };
   retry.onclick=()=>{retry.hidden=true;photo.src=photos[at].src;};
   photo.style.touchAction='none';
   view.onkeydown=e=>{
@@ -262,7 +303,7 @@ const PhotoCards=(()=>{
  document.addEventListener('scroll',e=>{
   if(e.target.classList&&e.target.classList.contains('spec-scroll'))e.target.closest('button').ignoreUntil=Date.now()+180;
  },true);
- return {caption,card,turn};
+ return {caption,card,turn,retry};
 })();
 
 // Actions always carry the index in the approved server list, never a visual sort position.

@@ -320,21 +320,28 @@ const FieldPages=(()=>{
    f.links=[];
    const b=f.b;
    heading.innerHTML=images(f)+'<div class="field-owner"><div><h2>'+esc(b.name)+'</h2><i>'+esc(b.scientific)+'</i><small>'+esc([b.english,FieldKit.familyName(b.family)].filter(Boolean).join(' · '))+'</small></div>'+circle('fp:star','mark',BirdIndex.saved(b)?'取消收藏':'收藏鸟种',BirdIndex.saved(b))+'</div>';
-   const preview=heading.querySelector('.guide-film img');
-   if(preview){
-    if(!f.tab)PhotoLayout.film(heading.querySelector('.guide-film'),photoIndex);
-    const thumb=document.createElement('button');
+   if(!f.tab){
+    const film=heading.querySelector('.guide-film');
+    if(film)PhotoLayout.film(film,photoIndex);
+   }else thumbnail();
+  }
+  function thumbnail(){
+   const imgs=heading.querySelectorAll('.guide-film img');
+   if(!imgs.length)return;
+   const current=imgs[photoIndex]||imgs[0];
+   let thumb=heading.querySelector('.tiny-bird');
+   if(!thumb){
+    thumb=document.createElement('button');
     thumb.className='tiny-bird';thumb.dataset.act='fp:tab,0';
     thumb.setAttribute('aria-label','回到参考照片');
-    const img=preview.cloneNode();img.onerror=()=>thumb.remove();
-    thumb.appendChild(img);heading.querySelector('.field-owner').prepend(thumb);
+    heading.querySelector('.field-owner').prepend(thumb);
    }
-   heading.querySelectorAll('.guide-film img').forEach(img=>img.onerror=()=>{
-    const host=img.closest('.reply-pic');
-    host.dataset.act='fp:retryPic';host.setAttribute('aria-label','重新加载参考照片');
-    host.innerHTML=icon('refresh',21)+' 照片未加载，点此重试';
-    PhotoLayout.film(host.closest('.guide-film'));
-   });
+   const prior=thumb.firstChild;
+   if(prior&&prior.src===current.src)return;
+   const img=current.cloneNode();
+   img.onerror=()=>{if(img===thumb.firstChild)thumb.remove();};
+   if(prior)thumb.removeChild(prior);
+   thumb.appendChild(img);
   }
   const scrolls=[0,0,0],originNames={all:'全部来源',local:'羽迹社区',external:'外部鸟讯'};
   const center=page==='map'&&document.querySelector('.atlas')?Atlas.gcj(Atlas.origin().p):null;
@@ -342,6 +349,7 @@ const FieldPages=(()=>{
   let shown=false,photoIndex=0;
   function present(){
    heading.classList.toggle('compact-bird',f.tab!==0);
+   if(f.tab)thumbnail();
    if(f.tab===0){
     const film=heading.querySelector('.guide-film');
     if(film)PhotoLayout.film(film,photoIndex);

@@ -750,6 +750,7 @@ document.addEventListener('click',e=>{
  if(e.target.classList.contains('shade'))return Reading.cancel()||closeSheet(true);
  const b=e.target.closest('[data-act]');
  if(!b||overlay.firstChild&&!overlay.contains(b))return;
+ if(b.failedFrame)return PhotoCards.retry(b);
  if(b.dataset.act.startsWith('pc:')){if(b.dataset.act!=='pc:scale')PhotoCards.turn(b);return;}
  act(b.dataset.act);
 });

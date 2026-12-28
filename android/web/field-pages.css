@@ -50,7 +50,6 @@ body.reading-field{overflow:hidden}
  .field-title{padding-top:1px;padding-bottom:1px}
 }
 @media(max-width:354px){.field-scroll{padding:0 12px 20px}.field-pair>button{font-size:13px}.field-pair svg{width:17px}}
-.guide-film .reply-pic[data-act="fp:retryPic"]{color:var(--green);font-size:14px}
 /* Leave the gallery and its horizontal position mounted while reading lists. */
 .species-heading .tiny-bird,.compact-bird .photo-run{display:none}
 .compact-bird .tiny-bird{display:block;flex:none;width:64px;height:64px;padding:0;border-radius:14px;margin-right:12px;overflow:hidden}

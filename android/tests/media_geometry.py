@@ -165,6 +165,7 @@ def inspect(b,w,h,dark):
         assert '羽迹' in p.locator('.photo-by:visible').inner_text()
         tap('fp:tab,1')
         assert not p.locator('.guide-film:visible,.species-heading .picture-step:visible').count()
+        assert ev("document.querySelector('.tiny-bird img').src.endsWith('/photos/4')")
         tap('fp:tab,0')
         check(1)
         tap('pc:prev');check(0)
@@ -173,8 +174,9 @@ def inspect(b,w,h,dark):
     print(w,'baseline' if baseline else 'feed, grid, index, native ratio, flip, wrap, resize, compact tab and active source passed',flush=True)
     p.close()
 
-with sync_playwright() as pw:
-    browser=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox','--disable-gpu'])
-    for spec in [(360,644,False),(393,852,False),(320,568,True),(812,375,True),(720,980,False)]:
-        inspect(browser,*spec)
-    browser.close()
+if __name__=='__main__':
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox','--disable-gpu'])
+        for spec in [(360,644,False),(393,852,False),(320,568,True),(812,375,True),(720,980,False)]:
+            inspect(browser,*spec)
+        browser.close()

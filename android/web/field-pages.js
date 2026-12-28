@@ -290,7 +290,7 @@ const FieldPages=(()=>{
  }
  function images(f){
   const b=f.b,g=b.guide||{},src=birdPhoto(b.scientific);
-  const pics=(g.photos||[]).filter(p=>p&&(!p.id||BirdIndex.remote(p.id))).map(p=>({
+  const pics=(Array.isArray(g.photos)&&g.photos.length?g.photos:g.photo?[g.photo]:[]).filter(p=>p&&(!p.id||BirdIndex.remote(p.id))).map(p=>({
    ...p,url:'api/api/v1/species/'+b.id+(p.id?'/photos/'+p.id:'/photo')
   }));
   if(!pics.length&&src)pics.push({...(birds[b.i]&&birds[b.i][4].image),url:src});

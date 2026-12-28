@@ -288,8 +288,7 @@ public final class Main extends Activity {
     }
     private void openDraftPicker(){
         try{
-            startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE)
-                .setType(("photo".equals(pickKind)?"image":pickKind)+"/*"),DISCUSSION_PHOTO);
+            MediaPicker.open(this,("photo".equals(pickKind)?"image":pickKind)+"/*",DISCUSSION_PHOTO,false);
         }catch(Exception e){cancelDraftCapture("error");}
     }
     private void startDraftCapture(boolean system){
@@ -423,7 +422,7 @@ public final class Main extends Activity {
     private void pick(boolean camera){
         try{
             if(!camera){
-                startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*"),SELECT);
+                MediaPicker.open(this,"image/*",SELECT,false);
                 return;
             }
             capture="capture-"+UUID.randomUUID()+".jpg";
@@ -620,7 +619,7 @@ public final class Main extends Activity {
         switch(code){
         case MATERIAL_EXPORT:writeMaterial(status,data);return;
         case ENCOUNTER_PHOTO:case ENCOUNTER_AUDIO:{
-            Uri uri=data==null?null:data.getData();
+            Uri uri=MediaPicker.result(data);
             if(status!=RESULT_OK||uri==null||!"content".equals(uri.getScheme())||Transfers.AUTH.equals(uri.getAuthority())){
                 event("encMedia","{\"cancel\":true}");return;
             }
@@ -677,7 +676,7 @@ public final class Main extends Activity {
             return;
         }
         case MediaReview.VIDEO_FRAME:case MediaReview.SOUND:{
-            Uri uri=data==null?null:data.getData();
+            Uri uri=MediaPicker.result(data);
             if(status!=RESULT_OK){event("cancel","");return;}
             if(!MediaReview.valid(uri)){error("请选择本机文件");return;}
             try{
@@ -719,7 +718,7 @@ public final class Main extends Activity {
                 return;
             }
             if(status!=RESULT_OK){cancelDraftCapture("");return;}
-            Uri selected=data==null?null:data.getData();
+            Uri selected=MediaPicker.result(data);
             if(file!=null&&file.length()==0){file.delete();file=null;}
             if(file==null&&(selected==null||!"content".equals(selected.getScheme())||
                     Transfers.AUTH.equals(selected.getAuthority()))){cancelDraftCapture("error");return;}
@@ -741,7 +740,7 @@ public final class Main extends Activity {
             if(status==Viewfinder.PICKER){pick(false);return;}
             event("cancel","");return;
         }
-        Uri src=data==null?null:data.getData();
+        Uri src=code==EXPORT?(data==null?null:data.getData()):MediaPicker.result(data);
         if(code==CAMERA && capture!=null) revokeUriPermission(Transfers.uri(capture),3);
         if(status!=RESULT_OK){
             if(code==CAMERA&&capture!=null)new File(getCacheDir(),capture).delete();
@@ -1033,7 +1032,7 @@ public final class Main extends Activity {
             runOnUiThread(()->{
                 try{
                     String mime=code==PICTURE?"image/*":code==AUDIO?"audio/*":"video/*";
-                    startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime),code);
+                    MediaPicker.open(Main.this,mime,code,false);
                 }catch(Exception e){error("无法打开系统文件选择器");}
             });
         }
@@ -1150,10 +1149,8 @@ public final class Main extends Activity {
             if("pickPhoto".equals(op)||"pickAudio".equals(op)){
                 runOnUiThread(()->{
                     try{
-                        startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                            .addCategory(Intent.CATEGORY_OPENABLE)
-                            .setType("pickPhoto".equals(op)?"image/*":"audio/*"),
-                            "pickPhoto".equals(op)?ENCOUNTER_PHOTO:ENCOUNTER_AUDIO);
+                        MediaPicker.open(Main.this,"pickPhoto".equals(op)?"image/*":"audio/*",
+                            "pickPhoto".equals(op)?ENCOUNTER_PHOTO:ENCOUNTER_AUDIO,false);
                     }catch(Exception e){event("encMedia","{\"error\":\"无法打开系统文件选择器\"}");}
                 });
                 return;

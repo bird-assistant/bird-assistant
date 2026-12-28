@@ -22,9 +22,7 @@ abstract class MediaReview extends Dialog {
 
     static void pick(Main host,boolean video){
         try{
-            host.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT)
-                .addCategory(Intent.CATEGORY_OPENABLE).setType(video?"video/*":"audio/*")
-                .putExtra(Intent.EXTRA_LOCAL_ONLY,true),video?VIDEO_FRAME:SOUND);
+            MediaPicker.open(host,video?"video/*":"audio/*",video?VIDEO_FRAME:SOUND,true);
         }catch(Exception e){host.event("error","无法打开本机文件选择器");}
     }
     static boolean valid(Uri uri){

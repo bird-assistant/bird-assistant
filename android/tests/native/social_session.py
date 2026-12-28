@@ -18,11 +18,28 @@ from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
 from bird_business.app import create_app
+from bird_business.import_community import DATASET, snapshot
 from bird_business.config import BusinessSettings
 from fastapi.testclient import TestClient
 
 ANDROID = Path(__file__).resolve().parents[2]
 ROOT = "/api/v1/community/"
+
+
+def seed_public_map(store):
+    """Two distinct public cells, crossing the 80-row Android page boundary."""
+    base = {
+        "datasetKey": DATASET, "occurrenceStatus": "DETECTED",
+        "species": "Passer montanus", "eventDate": "2026-11-01",
+        "decimalLatitude": 39.91471, "decimalLongitude": 116.39937,
+        "coordinateUncertaintyInMeters": 30,
+        "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+    }
+    first = [dict(base, key=k) for k in range(101, 194)]
+    second = [dict(base, key=k, decimalLongitude=116.66,
+                   datasetKey="6ff8b3b0-ef0f-4f79-a310-5a5615c6aa0b") for k in range(194, 198)]
+    withheld = dict(base, key=198, informationWithheld="sensitive")
+    assert snapshot(store, first + second + [withheld]) == 97
 
 
 def compile_client(folder):
@@ -254,6 +271,7 @@ if __name__ == "__main__":
         ), patch(
             "bird_business.trip_evidence.weather_at", return_value={"available": False, "hours": []}
         ), patch("bird_business.trip.run_harness", side_effect=AssertionError("no provider in tests")):
+            seed_public_map(app.state.community)
             app.state.journal_assist_upstream = lambda settings, brief: {
                 "summary": "提取观察事实",
                 "changes": [{"id": "passage", "kind": "text", "body": "两只白鹭觅食。"}],

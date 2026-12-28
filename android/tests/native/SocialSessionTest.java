@@ -49,8 +49,40 @@ final class SocialSessionTest {
         if (!condition) throw new AssertionError(message);
     }
 
+    private static void importedMap() throws Exception {
+        JSONObject area = new JSONObject().put("south", 39.7).put("north", 40.2)
+            .put("west", 116.1).put("east", 116.8).put("zoom", 17).put("origin", "external");
+        JSONObject cells = Community.observations(area, true);
+        check(cells.getInt("total")==97 && cells.getJSONArray("clusters").length()==2, "wrong external clusters");
+        JSONObject first = Community.observations(area, false);
+        check(first.getJSONArray("items").length()==80, "wrong first page");
+        JSONObject second = Community.observations(area.put("cursor",first.getString("nextCursor")),false);
+        area.remove("cursor");
+        java.util.Set<String> ids = new java.util.HashSet<>();
+        java.util.Set<String> providers = new java.util.HashSet<>();
+        for(JSONObject page : new JSONObject[]{first,second}){
+            org.json.JSONArray rows = page.getJSONArray("items");
+            for(int i=0;i<rows.length();i++){
+                JSONObject row = rows.getJSONObject(i);
+                String id = row.getString("id");
+                check(id.startsWith("gbif_") && ids.add(id) && !id.equals("gbif_198"),"duplicate or withheld public sighting");
+                providers.add(row.getString("source"));
+            }
+        }
+        check(ids.size()==97 && providers.contains("iNaturalist · GBIF") && providers.contains("Birda · GBIF"),"lost external records");
+        JSONObject east = Community.observations(area.put("west",116.55), false);
+        check(east.getJSONArray("items").length()==4, "east viewport");
+        check(Community.observations(area.put("origin","local"),false).getJSONArray("items").length()==0, "source filter");
+        JSONObject query = new JSONObject().put("q", "Passer montanus");
+        String id = Community.guide("taxa",query).getJSONArray("items").getJSONObject(0).getString("id");
+        JSONObject place = new JSONObject().put("id",id).put("origin","external");
+        check(Community.guide("occurrences",place).getInt("recordCount")==97, "public species locations");
+        System.err.println("Public map passed both providers, 80+17 page, pan, origin, withholding and guide");
+    }
+
     // Use the real taxonomy, request validation and record-only planning path.
     private static void field(int generation) throws Exception {
+        importedMap();
         JSONObject request = new JSONObject().put("q", "鸳鸯");
         JSONObject bird = Community.guide("taxa", request).getJSONArray("items").getJSONObject(0);
         String id = bird.getString("id");

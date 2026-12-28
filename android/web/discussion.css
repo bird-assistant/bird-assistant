@@ -239,7 +239,7 @@ body.finger button:focus{outline:none}
 .still .family{transform:translateX(-24%) scaleX(-1)}
 @media(max-height:500px){.forum-shore{--bank:45px;margin-bottom:1px}.swim small{bottom:0}.swan-lane i{width:42px;height:28px}.swan-lane .bird-1{left:42px}.swan-lane .bird-2{left:65px}}
 .staged-photo{display:block;min-width:44px;min-height:44px;padding:0}
-.staged-original{display:block;width:100%;max-height:42vh;object-fit:contain;border-radius:10px;background:var(--pale)}
+.staged-original{display:block;width:auto;height:auto;max-width:100%;max-height:42vh;object-fit:contain;border-radius:0;background:none;margin:0 auto}
 .order-list,.move-options{display:flex;align-items:center}
 .order-list{overflow:auto;margin:9px 0}
 .order-list button{flex:none;padding:3px;margin-right:5px;border-radius:11px;min-width:50px;font-size:13px}

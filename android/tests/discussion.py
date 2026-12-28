@@ -99,6 +99,7 @@ with sync_playwright() as engine:
             p.locator('[data-frame=ok]').click()
             wait('[data-act="so:revert,0"]')
             assert ev("$('.staged-original').src.endsWith('f'.repeat(36)+'.jpg')")
+            fixtures.assert_uncropped(p, '.staged-original', .42)
             if revert:
                 tap('so:revert,0')
                 assert ev("!$('.staged-original').src.endsWith('f'.repeat(36)+'.jpg')&&dropped.includes('f'.repeat(36))")

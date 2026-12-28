@@ -1,6 +1,6 @@
 """Run the real view stack on an isolated transport. Never publish to the live feed."""
 from playwright.sync_api import sync_playwright
-from fixtures import mock,handler,assets
+from fixtures import mock,handler,assets,assert_uncropped
 from field_samples import account,seed
 import os
 
@@ -82,6 +82,7 @@ def run(p,w,h,dark):
     assert len(calls('observationPhoto'))==1 and len(calls('saveObservation'))==2
     assert 'note' in calls('saveObservation')[-1] and 'media' in calls('saveObservation')[-1]
     obs('library');p.wait_for_selector('.obs-list .cell');shot('library');obs('view,0');shot('record')
+    assert_uncropped(p, ".obs-image", .42)
     obs('publish');shot('options')
     check('map');check('exact')
     p.locator('[name=map]').uncheck()

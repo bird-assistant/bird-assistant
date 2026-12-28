@@ -26,6 +26,7 @@ local = """
 """
 dimensions = [(320,568),(812,375),(673,791),(360,696),(412,850)]
 alignment=(here/'alignment.js').read_text()
+reach=(here/'reach.js').read_text()
 errors = []
 rows = []
 expected = set(re.findall(r'(?:^|,)\s*(\w+)(?=[:,])', (fixtures.assets/'app.js').read_text().split('const screens={')[1].split('};')[0]))
@@ -85,6 +86,9 @@ with sync_playwright() as engine:
                 m=ev(check)
                 m['screen']=name
                 m['alignment']=ev(alignment)
+                m['reach']=ev(reach)
+                if m['reach']['blocked']:
+                    print('hit',label,name,m['reach']['blocked'][:4],flush=True)
                 rows.append(m)
                 if m['issues'] or m['width']!=w or m['dark']!=dark:print('check',label,m,flush=True)
                 if m['width']!=w: errors.append((label,name,'resized layout',m['width']))
@@ -216,4 +220,11 @@ assert not any(r['issues'] for r in rows),[(r['screen'],r['width'],r['issues'][:
 assert sum(r['alignment']['paired'] for r in rows) >= 30
 assert not any(r['alignment']['flat'] or r['alignment']['issues'] for r in rows), [
     (r['screen'],r['width'],r['alignment']) for r in rows if r['alignment']['flat'] or r['alignment']['issues']
+][:10]
+
+sampled=sum(r['reach']['sampled'] for r in rows)
+print(sampled,'control centers tested,',sum(len(r['reach']['occluded']) for r in rows),'reachable after scrolling')
+assert sampled>1000
+assert not any(r['reach']['blocked'] for r in rows),[
+    (r['screen'],r['width'],r['reach']['blocked']) for r in rows if r['reach']['blocked']
 ][:10]

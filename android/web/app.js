@@ -258,6 +258,11 @@ function toggleGoal(name){
  if(names.join('、').length>80)return toast('目标鸟种过多');
  $('#goal').value=names.join('、');targets();
 }
+function planLocation(){
+ $('#destination').textContent=$('#where').value.trim()||'计划一次观鸟';
+ $('.trip .start-note').textContent=planPoint?'已选地点':'下次去哪里？';
+ $('.map-pick span').textContent=planPoint?'调整位置':'地图选点';
+}
 const TripPicker=(()=>{
  let choices=[],all=[],limit=20;
  function show(){
@@ -285,8 +290,25 @@ const TripPicker=(()=>{
   $('#targetSearch').oninput=()=>{limit=20;show();};
   show();
  }
+ function origins(consult){
+  const saved=data.places||[];
+  const content=btn('geo:pickPlan'+(consult?',consult':''),'在地图选点','primary','pin')+
+   (saved.length?section('收藏地点')+'<div class="box trip-origins">'+saved.map((v,i)=>
+      row('trip:'+(consult?'consultAt':'startAt')+','+i,v.name,'','mark')).join('')+'</div>':'');
+  sheet(consult?'从哪里出发？':'选择目的地',consult?'选好地点即可打开出行顾问。发送问题前不会提交行程。':'选点后会保留日期、目标鸟种和准备进度。',content);
+ }
  function act(arg){
   const [key,i]=arg.split(',');
+  if(key==='consult')return planPoint?Advisor.open(planForm()):origins(true);
+  if(key==='origins')return origins(false);
+  if(key==='startAt'||key==='consultAt'){
+   const v=(data.places||[])[i];
+   if(!v||!v.p)return toast('这个收藏地点已移除');
+   closeSheet();planPoint=v.p.slice();$('#where').value=v.name;
+   planLocation();targets();
+   if(key==='consultAt')Advisor.open(planForm());
+   return;
+  }
   if(key==='choose'&&choices[i]){
    toggleGoal(choices[i].name);
    const target=$('[data-act="trip:choose,'+i+'"]'),on=planTargets().includes(choices[i].name);
@@ -310,7 +332,7 @@ const TripPicker=(()=>{
    closeSheet();planPoint=p.point||null;
    $('#where').value=$('#destination').textContent=p.where;$('#when').value=dateNow();$('#goal').value=p.goal||'';
    document.querySelectorAll('.task').forEach(el=>el.checked=false);
-   $('#progress').innerHTML=planProgress([]);targets();scrollTo(0,0);return;
+   $('#progress').innerHTML=planProgress([]);planLocation();targets();scrollTo(0,0);return;
   }
   open(key);
  }
@@ -321,9 +343,9 @@ function plan(preview=false){
  const p=(!preview&&(fromMap||data.plan))||{where:'',date:dateNow(),goal:'',done:[]};
  if(!preview)planPoint=p.point||null;
  return bar('出行清单',btn('savePlan','保存','save'))+`<div class="columns">
- <div><div class="trip"><img src="trip-${tripSky()}.jpg" alt=""><div><small>下次去哪里？</small><h2 id="destination">${esc(p.where||'计划一次观鸟')}</h2></div></div>
- <div class="trip-heading"><label for="where">目的地</label>${btn('geo:pickPlan',p.point?'调整目的地':'地图选点','map-pick','pin')}</div><input id="where" maxlength="60" value="${esc(p.where)}" placeholder="想去哪里看鸟？">
- <div class="trip-controls"><label for="when">出发日期</label><input id="when" type="date" value="${esc(p.date)}"></div>
+ <div><div class="trip"><img src="trip-${tripSky()}.jpg" alt=""><div><small class="start-note">${p.point?'已选地点':'下次去哪里？'}</small><h2 id="destination">${esc(p.where||'计划一次观鸟')}</h2>${btn('trip:consult','出行顾问','trip-link','right')}</div></div>
+ <div class="trip-heading"><label for="where">目的地</label><span class="trip-pickers">${((data.places||[]).length?btn('trip:origins','收藏地点','','mark'):'')+btn('geo:pickPlan',p.point?'调整位置':'地图选点','map-pick','pin')}</span></div><input id="where" maxlength="60" value="${esc(p.where)}" placeholder="想去哪里看鸟？">
+ <label class="trip-controls"><span>出发日期</span><input id="when" type="date" value="${esc(p.date)}"></label>
  <div class="trip-heading"><label for="goal">想找的鸟 · 选填</label>${btn('trip:find','查鸟种','','search')}</div><input id="goal" maxlength="80" value="${esc(p.goal)}" placeholder="例如，鸳鸯和苍鹭"><div id="tripGoals"></div></div>
  <div class="trip-list"><div class="box tasks"><div id="progress" aria-live="polite">${planProgress(p.done)}</div>
  ${tasks.map((s,i)=>`<label class="row"><input type="checkbox" class="task" ${p.done[i]?'checked':''}><span>${s}</span></label>`).join('')}</div>
@@ -463,7 +485,10 @@ function render(scroll=0,returning=false){
  if(page==='guide')GuideLibrary.bind();else GuideLibrary.leave();
  if(page==='home')HomeCover.bind();
  Studio.mount();Reading.paint();SharedPages.mount();
- if(page==='plan'){planBaseline=fromMap?'':JSON.stringify(planForm());targets();}
+ if(page==='plan'){
+  planBaseline=fromMap&&fromMap.baseline!=null?fromMap.baseline:fromMap?'':JSON.stringify(planForm());
+  targets();
+ }
  if(page==='bird')document.querySelectorAll('[data-act="star"]').forEach(button=>{
   button.setAttribute('aria-pressed',String(star(chosen)));
   if(star(chosen))button.setAttribute('aria-label','取消收藏');
@@ -476,6 +501,7 @@ function render(scroll=0,returning=false){
  LocalMedia.bind();Flock.bind();Atlas.mount();Notebook.bind();Library.bind();SocialUI.bind();Encounter.bind();PhotoLayout.mount();Typing.schedule();
  window.scrollTo(0,scroll);
  SocialUI.after();Motion.ready(oldPage,returning);
+ if(page==='plan'&&fromMap&&fromMap.consult&&planPoint)Advisor.open(planForm());
 }
 function fresh(){return {name:'',latin:'',date:dateNow(),place:'',note:'',photo:'',theme:0};}
 function start(action){
@@ -781,8 +807,7 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='goal'&&!e.isComposing)targets();
- if(e.target.id==='where'){planPoint=null;targets();}
- if(e.target.id==='where')$('#destination').textContent=e.target.value.trim()||'计划一次观鸟';
+ if(e.target.id==='where'){planPoint=null;planLocation();if(!e.isComposing)targets();}
  if(e.isComposing&&['search','filter'].includes(e.target.id))return;
  if(e.target.id==='search'){
   search=e.target.value;pageOffset=0;$('#results').innerHTML=results();window.scrollTo(0,Math.min(window.scrollY,$('.gl-cover').offsetHeight));
@@ -809,5 +834,6 @@ async function init(){
 }
 init();
 document.addEventListener('compositionend',e=>{
+ if(page==='plan'&&['where','goal'].includes(e.target.id))targets();
  if(['search','filter'].includes(e.target.id))e.target.dispatchEvent(new Event('input',{bubbles:true}));
 });

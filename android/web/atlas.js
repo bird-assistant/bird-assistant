@@ -1428,7 +1428,12 @@ const Atlas=(()=>{
   }
  }
  function mapPlan(a){
-  planDraft={...(data.plan||{done:[]}),date:a.date||(data.plan&&data.plan.date)||dateNow(),where:(a.place||coords(a.p)).slice(0,60),goal:a.name||'',point:a.p};
+  const current=page==='plan'?planForm():null;
+  const keep=current||data.plan;
+  const same=!!(keep&&keep.point&&a.p&&distance(keep.point,a.p)<.01);
+  planDraft={date:a.date||(same&&keep.date)||dateNow(),where:(a.place||coords(a.p)).slice(0,60),
+   goal:(a.name||'').slice(0,80),point:a.p,done:current?current.done:same?keep.done:[]};
+  if(current)planDraft.baseline=planBaseline;
   go('plan');
  }
  let bounds=null,cursor='',waitingArea=false,append=false,match=[],savedPoint=null,pendingKm=0,spot=null,placeOptions=[];
@@ -1606,7 +1611,7 @@ const Atlas=(()=>{
   switch(k){
    case 'open':return enter();
    case 'pickEdit':if(saveForm())enter('edit',data.draft.point);return;
-   case 'pickPlan':planDraft={...planForm(),point:planPoint};return enter('plan',planPoint);
+   case 'pickPlan':planDraft={...planForm(),baseline:planBaseline,afterChoice:v==='consult'};return enter('plan',planPoint);
    case 'show':{
     enter('',byId(current).point);const idx=shown.findIndex(v=>v.mine&&v.r.id===current);
     if(idx>=0)choose(idx);return;
@@ -1720,7 +1725,7 @@ const Atlas=(()=>{
     if(spot&&distance(p,spot.p)<.01&&spot.name)text=spot.name;
     if(mode==='memo'&&!Notebook.setPoint(p,text.slice(0,64)))return;
     if(mode==='edit'&&!draft({point:p,place:text.slice(0,64)}))return;
-    if(mode==='plan')Object.assign(planDraft,{point:p,where:text.slice(0,60)});
+    if(mode==='plan')Object.assign(planDraft,{point:p,where:text.slice(0,60),consult:planDraft.afterChoice});
     mode='';return back();
    }
    case 'locate':if(waiting){

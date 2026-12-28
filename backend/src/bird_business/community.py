@@ -1545,6 +1545,39 @@ def growth(database: DB, owner: Member):
         return progress(db, owner)
 
 
+@router.get(ROOT + "/android/unread")
+def unread_stamp(database: DB, owner: Member, response: Response):
+    """Only a cursor, never a sender, room name, message, location or media."""
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+    with database.transaction() as db:
+        row = db.execute(
+            """
+            WITH candidates AS (
+              SELECT m.id,m.created,m.sender FROM messages m
+              LEFT JOIN chat_reads r ON r.owner=:owner AND r.peer=m.sender
+              WHERE m.recipient=:owner AND m.created>COALESCE(r.stamp,'')
+                AND NOT EXISTS (SELECT 1 FROM chat_mutes
+                    WHERE owner=:owner AND kind='chat' AND target=m.sender)
+              UNION ALL
+              SELECT m.id,m.created,m.sender FROM group_members g
+              JOIN group_messages m ON m.room=g.room
+              WHERE g.member=:owner AND g.state='joined' AND m.created>=g.joined AND m.created>g.seen
+                AND NOT EXISTS (SELECT 1 FROM group_events WHERE message=m.id)
+                AND NOT EXISTS (SELECT 1 FROM chat_mutes
+                    WHERE owner=:owner AND kind='group' AND target=m.room)
+            )
+            SELECT COALESCE(MAX(c.created),'') FROM candidates c
+            WHERE c.sender!=:owner
+              AND NOT EXISTS (SELECT 1 FROM blocks WHERE
+                    (owner=:owner AND member=c.sender) OR (member=:owner AND owner=c.sender))
+              AND NOT EXISTS (SELECT 1 FROM decisions WHERE target=c.id AND status='report_removed')
+              AND NOT EXISTS (SELECT 1 FROM message_attachments WHERE message=c.id AND state!='active')
+            """,
+            {"owner": owner},
+        ).fetchone()
+        return {"latest": row[0]}
+
+
 @router.get(ROOT + "/inbox")
 def inbox(database: DB, owner: Member):
     with database.transaction() as db:

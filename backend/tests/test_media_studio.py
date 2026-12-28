@@ -457,3 +457,46 @@ def test_report_review_can_open_only_the_reported_message_attachments_while_repo
     assert client.post("/admin/actions/report/" + key, headers=cookie, json={"status": "approved"}).is_success
     assert client.get(route).status_code == 404
     assert client.get("/admin/photos/" + key).status_code == 404
+
+
+@pytest.mark.parametrize("kind", ["chat", "group"])
+def test_private_unread_cursor_respects_membership_mute_blocks_reads_and_withdrawal(enabled, kind):
+    client, (author, reader, other), ids, db = enabled
+    url = ROOT + "/android/unread"
+    assert client.get(url).status_code == 401
+    send, _ = conversation(enabled, kind)
+    key, _ = attachment(client, author, ids[0], send, [{"kind": "photo", "id": photo(client, author)}])
+    table = "messages" if kind == "chat" else "group_messages"
+    target = ids[0] if kind == "chat" else "room"
+
+    def cursor(headers):
+        result = client.get(url, headers=headers)
+        assert "no-store" in result.headers["cache-control"]
+        return result.json()
+
+    with db.transaction() as sql:
+        stamp = sql.execute(f"SELECT created FROM {table} WHERE id=?", (key,)).fetchone()[0]
+    assert cursor(reader) == {"latest": stamp}
+    assert cursor(author) == cursor(other) == {"latest": ""}
+    with db.transaction() as sql:
+        sql.execute("INSERT INTO chat_mutes VALUES(?,?,?)", (ids[1], kind, target))
+    assert cursor(reader) == {"latest": ""}
+    with db.transaction() as sql:
+        sql.execute("DELETE FROM chat_mutes")
+        sql.execute("INSERT INTO blocks VALUES(?,?)", (ids[0], ids[1]))
+    assert cursor(reader) == {"latest": ""}
+    with db.transaction() as sql:
+        sql.execute("DELETE FROM blocks")
+        if kind == "group":
+            sql.execute("UPDATE group_members SET state='left' WHERE member=?", (ids[1],))
+        else:
+            sql.execute("INSERT INTO chat_reads VALUES(?,?,?)", (ids[1], ids[0], stamp))
+    assert cursor(reader) == {"latest": ""}
+    with db.transaction() as sql:
+        sql.execute("UPDATE group_members SET state='joined' WHERE member=?", (ids[1],))
+        sql.execute("DELETE FROM chat_reads")
+    assert cursor(reader) == {"latest": stamp}
+    client.request(
+        "DELETE", MEDIA + "/messages/" + key, headers=author, json={"owner": ids[0]}
+    ).raise_for_status()
+    assert cursor(reader) == {"latest": ""}

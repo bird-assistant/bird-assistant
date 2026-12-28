@@ -28,6 +28,9 @@ public final class Main extends Activity {
     void closedPlayer(Clips.Player old){if(playback==old){playback=null;clearClip();}}
     static final int PICTURE=36,AUDIO=37,VIDEO=38,DISCUSSION_PHOTO=39,SHELF=40,SHARE_JOURNAL=41,MIC_PERMIT=42,CAPTURE_PERMIT=43,IMPORT_SHELF=45;
     static final int ENCOUNTER_EXPORT=46,ENCOUNTER_MIC=47,ENCOUNTER_PHOTO=48,ENCOUNTER_AUDIO=49;
+    private static final int SPEECH_PERMIT=53;
+    private int speechGeneration=-1;
+    private String speechId;
     private int pickSession=-1;
     private String pickKind, encounterExport;
     private File playingCopy;
@@ -262,6 +265,12 @@ public final class Main extends Activity {
     }
     @Override public void onRequestPermissionsResult(int code,String[] permissions,int[] results){
         super.onRequestPermissionsResult(code,permissions,results);
+        if(code==SPEECH_PERMIT){
+            if(speechId==null)return;
+            if(results.length>0&&results[0]==android.content.pm.PackageManager.PERMISSION_GRANTED)beginSpeech();
+            else finishSpeech(speechId,null,1);
+            return;
+        }
         if(code==MapAccess.PERMISSION){geo.listen();return;}
         if(code==CAPTURE_PERMIT){event("perms",capturePermissionsJson());return;}
         if(code==ENCOUNTER_MIC){
@@ -344,6 +353,41 @@ public final class Main extends Activity {
                 if(out!=null)out.delete();
                 error("照片读取或保存失败。请检查存储空间，或换一张照片。");
             } finally {if(bitmap!=null)bitmap.recycle();}
+        });
+    }
+    private void beginSpeech(){
+        if(speechId==null)return;
+        if(!online||speechGeneration!=social.epoch()||social.token()==null||review!=null||isFinishing()){
+            cancelSpeech(speechId);return;
+        }
+        try{
+            if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},SPEECH_PERMIT);
+            }else showReview(new SoundRecorder(this,"speech:"+speechId));
+        }catch(RuntimeException|OutOfMemoryError unavailable){finishSpeech(speechId,null,1);}
+    }
+    void cancelSpeech(String id){finishSpeech(id,null,0);}
+    private void finishSpeech(String id,JSONObject result,int code){
+        if(id==null||!id.equals(speechId))return;
+        speechId=null;
+        if(isDestroyed()||!online||speechGeneration!=social.epoch())return;
+        try{
+            if(result==null)result=new JSONObject().put("error",code);
+            event("speech",result.put("requestId",id));
+        }catch(JSONException ignored){}
+    }
+    void transcribe(String id,short[] pcm,int rate){
+        int generation=speechGeneration;
+        if(!id.equals(speechId)||!online||generation!=social.epoch())return;
+        try{event("speech",new JSONObject().put("requestId",id).put("pending",true));}catch(JSONException ignored){}
+        internet.execute(()->{
+            try{
+                JSONObject result=social.dictate(id,pcm,rate,generation);
+                runOnUiThread(()->finishSpeech(id,result,0));
+            }catch(Exception|OutOfMemoryError e){
+                int status=e instanceof Social.Failure?((Social.Failure)e).status:502;
+                runOnUiThread(()->finishSpeech(id,null,status));
+            }finally{java.util.Arrays.fill(pcm,(short)0);}
         });
     }
     private void showReview(MediaReview dialog){
@@ -1122,6 +1166,19 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public boolean savedLogin(){return social.saved();}
+        @JavascriptInterface public void speech(String id){
+            if(id==null||!id.matches("[0-9a-f]{32}"))return;
+            int generation=social.epoch();
+            runOnUiThread(()->{
+                if(generation!=social.epoch()||!online||isDestroyed())return;
+                if(speechId!=null){
+                    try{event("speech",new JSONObject().put("requestId",id).put("error",429));}catch(JSONException ignored){}
+                    return;
+                }
+                speechId=id;speechGeneration=generation;
+                beginSpeech();
+            });
+        }
         @JavascriptInterface public void publicPolicy(){
             runOnUiThread(()->{
                 try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(Community.ORIGIN+"/privacy")));}
@@ -1133,7 +1190,7 @@ public final class Main extends Activity {
         }
         @JavascriptInterface public void permission(boolean active){
             online=active;
-            if(!active){viewport.clear();stream.enable(false);social.forget();}
+            if(!active){viewport.clear();stream.enable(false);social.forget();runOnUiThread(()->speechId=null);}
         }
         @JavascriptInterface public void copyText(String text){
             if(text==null||text.length()>8192)return;
@@ -1144,7 +1201,7 @@ public final class Main extends Activity {
             });
         }
         @JavascriptInterface public void logout(){
-            String token=social.token();stream.enable(false);social.forget();
+            String token=social.token();stream.enable(false);social.forget();runOnUiThread(()->speechId=null);
             if(token!=null&&online)internet.execute(()->{
                 Social.revoke(token);
             });

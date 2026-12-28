@@ -236,7 +236,7 @@ final class Social {
     }
     private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner,Runnable beforeSend)throws Exception{
         HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+path).openConnection();
-        http.setConnectTimeout(8000);http.setReadTimeout((path.endsWith("/android/journal/suggestions")||path.equals("/api/v1/map/trip-plan")||path.startsWith("/api/v1/map/find-birds"))?65000:10000);
+        http.setConnectTimeout(8000);http.setReadTimeout((path.startsWith("/api/v1/journal/")||path.endsWith("/android/journal/suggestions")||path.equals("/api/v1/map/trip-plan")||path.startsWith("/api/v1/map/find-birds"))?65000:10000);
         http.setUseCaches(false);http.setInstanceFollowRedirects(false);
         try{
             http.setRequestMethod(method);
@@ -257,6 +257,19 @@ final class Social {
             int limit=path.endsWith("/android/map/viewport")?4000000:2000000;
             return new JSONObject(new String(Main.read(http.getInputStream(),limit),StandardCharsets.UTF_8));
         }finally{http.disconnect();}
+    }
+    // Only the native recorder can provide PCM. No local file name or audio bytes
+    // are accepted from web content. The WAV exists only for this request.
+    JSONObject dictate(String id,short[] pcm,int rate,int generation)throws Exception{
+        String secret=ticket;
+        if(generation!=epoch||secret==null)throw new Failure(401);
+        if((rate!=16000&&rate!=48000)||pcm==null||pcm.length<rate||pcm.length>rate*30)throw new Failure(422);
+        byte[] wav=WavSegment.encode(WavSegment.resample(pcm,rate,16000),16000);
+        JSONObject body=new JSONObject().put("version",1).put("requestId",segment(id,HEX))
+            .put("wav",Base64.getEncoder().encodeToString(wav));
+        JSONObject result=exchange("POST","/api/v1/journal/transcriptions",secret,body,null);
+        if(!id.equals(result.getString("requestId"))||generation!=epoch)throw new Failure(409);
+        return new JSONObject().put("text",result.getString("text"));
     }
     private static JSONObject manage(String op,String token,JSONObject p)throws Exception{
         switch(op){
@@ -362,6 +375,23 @@ final class Social {
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);
         switch(op){
+            case "noteAnswer":{
+                String id=segment(p.getString("requestId"),HEX);
+                String question=p.getString("question").trim();
+                JSONArray src=p.getJSONArray("sources"),sources=new JSONArray();
+                if(question.isEmpty()||question.codePointCount(0,question.length())>600||src.length()<1||src.length()>3)
+                    throw new Failure(422);
+                for(int i=0;i<src.length();i++){
+                    String text=src.getJSONObject(i).getString("text");
+                    if(text.trim().isEmpty()||text.codePointCount(0,text.length())>1600)throw new Failure(422);
+                    sources.put(new JSONObject().put("id","n"+(i+1)).put("title","").put("text",text));
+                }
+                JSONObject body=new JSONObject().put("version",1).put("requestId",id)
+                    .put("question",question).put("sources",sources);
+                JSONObject answer=exchange("POST","/api/v1/journal/note-answers",secret,body,null);
+                if(!id.equals(answer.optString("requestId")))throw new Failure(409);
+                return answer;
+            }
             case "coverPhoto":case "groupPhoto":{
                 if(!p.getString("owner").equals(member))throw new Failure(403);
                 if(op.equals("coverPhoto"))return media.cover(p.getString("key"),secret,p.getJSONObject("layout"));

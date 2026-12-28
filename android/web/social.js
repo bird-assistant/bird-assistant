@@ -145,6 +145,7 @@ const SocialUI=(()=>{
  }
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
+  Writing.close();
   if(native.liveChat)native.liveChat(false);
   clearTimeout(coalescing);coalescing=0;connected=dirty=quietRefresh=false;
   if(FieldPages.active())FieldPages.pop(true,true);Atlas.clearPrivate();FieldDesk.clear();Flock.clear();Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
@@ -167,7 +168,7 @@ const SocialUI=(()=>{
   return new Promise((resolve,reject)=>{
    if(me&&!renewable&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto','coverPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='noteAnswer'||op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto','coverPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
    jobs.set(id,{timer,resolve,reject,op});
    try{native.social(op,JSON.stringify(args),id);}catch{clearTimeout(timer);jobs.delete(id);reject(0);}
   });
@@ -734,6 +735,7 @@ const SocialUI=(()=>{
   if(many&&(d!==postDraft||mixed(d)))return toast('最多添加三份附件');
   if(many)return attach('photo');
   sheet('添加附件',d===postDraft?'最多九张照片。含音视频时合计最多三份。':'照片、视频和音频合计最多三份。可以只发附件。',
+   (native.speech?row('writeCloud:'+(page==='thread'?'compose':page==='post'?'replyText':'discussionText'),'语音听写','录音转成文字，可编辑后发送','mic'):'')+
    (native.stageLocal?row('asset:send','我的素材','从观察、手帐和笔记添加','storage'):'')+
    '<div class="media-menu">'+btn('so:pick,photo','照片','secondary','image')+
    '<small role="status">正在检查服务端音视频支持…</small></div>');

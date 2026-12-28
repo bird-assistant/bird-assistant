@@ -11,6 +11,7 @@ final class SoundRecorder extends MediaReview {
     private final Button toggle, retry;
     private final ProgressBar meter;
     private final String eventName;
+    private final boolean speech;
     private volatile boolean recording;
     private AudioRecord recorder;
     private int sampleRate=48000;
@@ -21,13 +22,15 @@ final class SoundRecorder extends MediaReview {
     SoundRecorder(Main owner){this(owner,"sound");}
 
     SoundRecorder(Main owner,String event){
-        super(owner,"现场录音 · 鸟鸣采集","保留录音");
+        super(owner,event.startsWith("speech:")?"听写 · 最长 30 秒":"现场录音 · 鸟鸣采集",
+                event.startsWith("speech:")?"上传并转写":"保留录音");
+        speech=event.startsWith("speech:");
         this.eventName=event;
         LinearLayout body=new LinearLayout(host);
         body.setOrientation(LinearLayout.VERTICAL);
         body.setGravity(android.view.Gravity.CENTER);
         body.setPadding(dp(8),dp(16),dp(8),dp(16));
-        status.setText("0:00.000 / 1:00.000 · 准备录音");
+        status.setText(speech?"准备听写…":"0:00.000 / 1:00.000 · 准备录音");
         body.addView(status);
         meter=new ProgressBar(host,null,android.R.attr.progressBarStyleHorizontal);
         meter.setMax(100);meter.setProgress(0);
@@ -39,7 +42,8 @@ final class SoundRecorder extends MediaReview {
         retry=button("重新录制",v->{if(!recording)startRecording();});
         retry.setVisibility(android.view.View.GONE);
         body.addView(retry);
-        TextView hint=label("录制 1 至 60 秒单声道无损音频，仅保存在本机，可试听选段或手动发往 BirdNET 识别。");
+        TextView hint=label(speech?"停止后点「上传并转写」才会将这段录音交给云端语音服务。文字可先修改，消息不会自动发送。":
+            "录制 1 至 60 秒单声道无损音频，仅保存在本机，可试听选段或手动发往 BirdNET 识别。");
         hint.setTextSize(14);hint.setPadding(dp(8),dp(16),dp(8),dp(8));
         body.addView(hint);
         layout.addView(body,new LinearLayout.LayoutParams(-1,0,1));
@@ -49,7 +53,7 @@ final class SoundRecorder extends MediaReview {
 
     @android.annotation.SuppressLint("MissingPermission")
     private void startRecording(){
-        if(closed||recording)return;
+        if(closed||recording||recorder!=null)return;
         captured=null;capturedLen=0;
         confirm.setEnabled(false);
         retry.setVisibility(android.view.View.GONE);
@@ -77,7 +81,7 @@ final class SoundRecorder extends MediaReview {
         recorder=ar;
         recording=true;
         final int rate=sampleRate;
-        final int maxSamples=rate*60;
+        final int maxSamples=rate*(speech?30:60);
         thread=new Thread(()->{
             short[] pcm=new short[Math.min(rate*10,maxSamples)];
             int len=0;
@@ -105,7 +109,7 @@ final class SoundRecorder extends MediaReview {
                         ui.post(()->{
                             if(closed||!recording)return;
                             meter.setProgress(level);
-                            status.setText(clock(ms)+" / 1:00.000 · 录音中");
+                            status.setText(clock(ms)+(speech?" / 0:30 · 听写中":" / 1:00.000 · 录音中"));
                         });
                     }
                 }
@@ -156,6 +160,11 @@ final class SoundRecorder extends MediaReview {
         confirm.setEnabled(false);
         final short[] samples=captured;
         final int rate=sampleRate;
+        if(speech){
+            accepted=true;dismiss();
+            host.transcribe(eventName.substring(7),samples,rate);
+            return;
+        }
         final int durationMs=Math.min(WavSegment.MAX_MS,(int)(samples.length*1000L/rate));
         host.worker.execute(()->{
             File out=new File(host.getFilesDir(),UUID.randomUUID()+".wav");
@@ -180,6 +189,7 @@ final class SoundRecorder extends MediaReview {
     }
 
     @Override void release(){
+        if(speech&&!accepted)host.cancelSpeech(eventName.substring(7));
         recording=false;
         AudioRecord ar=recorder;
         if(ar!=null){try{ar.stop();}catch(Exception ignored){}}

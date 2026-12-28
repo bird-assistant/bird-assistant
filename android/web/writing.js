@@ -1,0 +1,156 @@
+'use strict';
+// Keep the original input and its IME state in place while reviewing cloud output.
+// The target is a specific live element, never a selector resolved on completion.
+const Writing=(()=>{
+ let dialog=null;
+ const limit=(s,n)=>Array.from(s).slice(0,n).join('');
+ function close(){
+  if(!dialog)return false;
+  const {box,previous,timer}=dialog;
+  clearTimeout(timer);dialog=null;
+  box.remove();document.body.classList.remove('writing-open');
+  if(previous&&previous.isConnected&&previous.tagName==='BUTTON')previous.focus({preventScroll:true});
+  return true;
+ }
+ function valid(s){
+  return dialog===s&&s.field.isConnected&&s.owner===SocialUI.memberId()&&online;
+ }
+ function pane(field,title,html){
+  close();
+  const box=document.createElement('div');
+  box.className='writing-shade';
+  const s=dialog={field,box,owner:SocialUI.memberId(),previous:document.activeElement,
+    text:field.value,start:field.selectionStart,end:field.selectionEnd};
+  field.blur();
+  box.innerHTML='<section class="writing" role="dialog" aria-modal="true" aria-labelledby="writing-title"><div class="writing-top"><h2 id="writing-title">'+
+   title+'</h2><button aria-label="关闭" class="round">'+icon('cross')+'</button></div><div class="writing-content">'+html+
+   '</div><p class="writing-status" role="status"></p></section>';
+  s.status=box.querySelector('.writing-status');
+  s.content=box.querySelector('.writing-content');
+  box.onclick=e=>{e.stopPropagation();if(e.target===box||e.target.closest('.writing-top button'))close();};
+  box.onkeydown=e=>{
+   if(e.key==='Escape'){e.preventDefault();close();}
+   if(e.key!=='Tab')return;
+   const list=Array.from(box.querySelectorAll('button:not(:disabled),textarea:not(:disabled),select:not(:disabled)'));
+   if((e.shiftKey&&e.target===list[0])||(!e.shiftKey&&e.target===list[list.length-1])){
+    e.preventDefault();list[e.shiftKey?list.length-1:0].focus();
+   }
+  };
+  document.body.appendChild(box);document.body.classList.add('writing-open');
+  box.querySelector('button').focus({preventScroll:true});
+  return s;
+ }
+ function insert(s,value,append=false){
+  const f=s.field;
+  if(!valid(s)||f.disabled||f.readOnly||f.value!==s.text)return s.status.textContent='原文已变化，未写入。请复制需要的文字。';
+  const start=append?f.value.length:s.start,end=append?start:s.end;
+  const text=append&&s.text.trim()?'\n\n'+value:value;
+  const over=s.text.length-(end-start)+text.length-f.maxLength;
+  if(f.maxLength>0&&over>0)return s.status.textContent='超出原文长度限制 '+over+' 字，请先精简。';
+  close();f.focus({preventScroll:true});f.setRangeText(text,start,end,'end');
+  f.dispatchEvent(new Event('input',{bubbles:true}));
+  f.scrollTop=f.scrollHeight;Typing.schedule();
+ }
+ function result(s,text,label,append=false,details=''){
+  s.status.textContent='';
+  s.content.innerHTML='<label>确认文字，可修改<textarea rows="4" aria-label="待插入文字">'+esc(text)+'</textarea></label>'+
+    details+'<button class="primary top">'+label+'</button>';
+  s.content.scrollTop=0;
+  s.content.querySelector('button').onclick=()=>{
+   const value=s.content.querySelector('textarea').value.trim();
+   if(!value){s.status.textContent='请输入需要保留的文字';return;}
+   insert(s,value,append);
+  };
+ }
+ function record(s){
+  if(!valid(s))return close();
+  s.id=SocialUI.ref();
+  s.content.innerHTML='<p>请在录音窗口确认是否上传。</p>';
+  s.status.textContent='';
+  s.timer=setTimeout(()=>{if(valid(s)){s.status.textContent='录音或转写已超时，请重试。';s.id=null;}},120000);
+  try{native.speech(s.id);}catch{close();toast('设备暂不支持听写');}
+ }
+ function speech(raw){
+  const s=dialog;
+  if(!s||!s.id||!valid(s))return;
+  let r;
+  try{r=JSON.parse(raw);}catch{return;}
+  if(r.requestId!==s.id)return;
+  if(r.pending){s.content.innerHTML='<p>正在转写，关闭后将忽略结果。</p>';return;}
+  s.id=null;clearTimeout(s.timer);
+  if(r.text&&r.text.trim())return result(s,r.text,s.start===s.end?'插入光标处':'替换选中文字');
+  if(r.error===0)return close();
+  if(r.error===401){close();return SocialUI.expire();}
+  s.status.textContent=({1:'无法录音，请检查麦克风权限。',422:'未听清，请录制 1–30 秒语音。',503:'服务器尚未启用听写。'})[r.error]||SocialUI.errorText(r.error);
+  s.content.innerHTML='<button class="secondary">重新录制</button>';
+  s.content.firstChild.onclick=()=>record(s);
+ }
+ function notes(field){
+  const selected=field.value.slice(field.selectionStart,field.selectionEnd).trim();
+  const body=selected||field.value.trim();
+  if(!body)return toast('先写下观察，再向 AI 提问');
+  const s=pane(field,'问随手记','<p>仅发送下方摘录和问题至云端 AI。请先删去敏感地点与个人信息。</p>'+
+   '<label>'+(selected?'选中文字':'当前正文')+(Array.from(body).length>1600?' · 前 1600 字':'')+
+   '<textarea rows="3" maxlength="1600" aria-label="摘录 1">'+esc(limit(body,1600))+'</textarea></label><div class="extra-notes"></div>'+
+   '<label>想问什么？<textarea rows="2" id="askText" maxlength="600" placeholder="例如，哪些鸟是早晨出现的？"></textarea></label>'+
+   '<button class="primary top" id="askNow">根据摘录回答</button>');
+  const older=(data.memos||[]).filter(n=>!n.removed&&n.id!==data.activeNote&&n.body?.trim());
+  const extra=s.content.querySelector('.extra-notes');
+  if(older.length){
+   const picker=document.createElement('select');
+   picker.setAttribute('aria-label','加入其他随手记摘录');
+   picker.innerHTML='<option value="">＋ 加入其他笔记 · 最多两篇</option>'+older.map((n,i)=>
+    '<option value="'+i+'">'+esc(limit(n.title||n.body,38))+'</option>').join('');
+   picker.onchange=()=>{
+    const i=picker.value;
+    if(!i||!older[i])return;
+    const block=document.createElement('div');
+    block.innerHTML='<button class="remove-note">移除摘录</button><label>补充摘录<textarea rows="2" maxlength="1600">'+
+      esc(limit(older[i].body,1600))+'</textarea></label>';
+    const opt=picker.selectedOptions[0];opt.disabled=true;
+    block.querySelector('button').onclick=()=>{opt.disabled=false;block.remove();picker.hidden=false;};
+    extra.insertBefore(block,picker);picker.value='';
+    picker.hidden=extra.querySelectorAll('textarea').length>=2;
+   };
+   extra.appendChild(picker);
+  }
+  const submit=$('#askNow');
+  submit.onclick=async()=>{
+   const question=$('#askText').value.trim(),sources=Array.from(s.content.querySelectorAll('textarea:not(#askText)'),f=>({text:f.value.trim()}));
+   if(!question||sources.some(v=>!v.text))return s.status.textContent='请填写问题和每段摘录。';
+   const controls=s.content.querySelectorAll('textarea,button,select');
+   controls.forEach(f=>f.disabled=true);
+   submit.textContent='正在查阅摘录…';s.status.textContent='';
+   try{
+    const reply=await SocialUI.call('noteAnswer',{requestId:SocialUI.ref(),question,sources});
+    if(!valid(s))return;
+    if(!reply.answer||!Array.isArray(reply.citations))throw 422;
+    const quotes=reply.citations.map(c=>{
+     const n=Number(String(c.sourceId).slice(1));
+     if(!/^n[123]$/.test(c.sourceId)||!c.quote||!sources[n-1]?.text.includes(c.quote))throw 422;
+     return '<blockquote>摘录 '+n+' · '+esc(c.quote)+'</blockquote>';
+    }).join('');
+    if(!quotes&&!reply.insufficient)throw 422;
+    const detail=(reply.insufficient?'<p>现有摘录不足以确定答案。</p>':'')+
+     quotes+(reply.warnings||[]).map(w=>'<p>'+esc(w)+'</p>').join('')+'<small>AI 生成，请对照原文核实。</small>';
+    result(s,reply.answer,'追加到笔记末尾',true,detail);
+   }catch(n){
+    if(!valid(s))return;
+    controls.forEach(f=>f.disabled=false);submit.textContent='重试';
+    s.status.textContent=n===503?'服务器尚未开启笔记问答。':n===422?'无法核实摘录，请检查文字或重试。':SocialUI.errorText(n);
+   }
+  };
+ }
+ function act(key){
+  if(!online||!SocialUI.own())return toast('请先在「我的」登录羽迹');
+  const field=$('#'+(key==='ask'?'memoBody':key));
+  if(!field||field.disabled||field.readOnly)return;
+  if(key==='ask')return notes(field);
+  if(!native.speech)return toast('当前版本暂不支持录音');
+  if(['compose','discussionText','replyText'].includes(key))closeSheet();
+  const s=pane(field,'语音听写','<p>录制 1–30 秒。确认上传后，由云端语音服务转成文字。你可以先修改，再插入原文。</p>'+
+   '<button class="primary top">'+icon('mic',20)+'开始录音</button>');
+  s.content.querySelector('button').onclick=()=>record(s);
+ }
+ return {act,close,speech};
+})();

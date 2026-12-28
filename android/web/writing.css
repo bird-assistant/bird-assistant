@@ -1,0 +1,18 @@
+body.writing-open{overflow:hidden}
+.writing-shade{position:fixed;inset:0;z-index:2400;background:#031d19a1;display:flex;align-items:flex-end;justify-content:center}
+.writing{background:var(--bg);border-radius:23px 23px 0 0;max-height:94%;max-width:540px;width:100%;min-width:0;padding:12px 18px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;animation:up .24s ease-out}
+.writing-top,.writing-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}
+.writing-top h2{font-size:19px}
+.writing-tools{justify-content:flex-start;flex-wrap:wrap;margin:0 0 6px}
+.writing-tools button,.writing .remove-note{min-height:44px;color:var(--green);padding:6px 10px;gap:6px;font-size:14px;border-radius:14px}
+.writing .remove-note{float:right;font-size:13px}
+.writing-content{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:3px}
+.writing-content label{font-size:14px;line-height:2;display:block;color:var(--text)}
+.writing textarea{display:block;margin-bottom:10px;max-height:26vh;min-height:64px}
+.writing select{margin:2px 0 10px}
+.writing-status:empty{display:none}
+.writing p,.writing blockquote{font-size:14px;line-height:1.55;overflow-wrap:anywhere;margin:5px 0 10px}
+.writing .writing-status{color:var(--red);margin-bottom:0}
+.writing blockquote{border-left:3px solid var(--green);color:var(--sub);padding:4px 10px}
+.writing .primary{gap:7px}
+@media(prefers-reduced-motion:reduce){.writing{animation:none}}

@@ -157,6 +157,19 @@ final class SocialSessionTest {
         }finally{stream.destroy();}
     }
 
+    private static void writing(int gen)throws Exception{
+        String ref="11112222333344445555666677778888";
+        JSONObject ask=new JSONObject().put("requestId",ref).put("question","清晨看到了什么？")
+            .put("sources",new org.json.JSONArray().put(new JSONObject().put("text","清晨在湖边看到小䴙䴘。").put("location","private")));
+        JSONObject answer=client.call("noteAnswer",ask.toString(),gen);
+        check(answer.getString("answer").contains("小䴙䴘"),"grounded note answer");
+        check(client.dictate(ref,new short[48000],48000,gen).getString("text").equals("湖岸"),
+            "transcription");
+        try{
+            client.dictate(ref,new short[16000*31],16000,gen);
+            throw new AssertionError("oversized speech clip");
+        }catch(Social.Failure e){check(e.status==422,"duration");}
+    }
     private static void pictures(int gen,String id,boolean paired)throws Exception{
         java.awt.image.BufferedImage image=new java.awt.image.BufferedImage(256,256,java.awt.image.BufferedImage.TYPE_INT_RGB);
         java.io.ByteArrayOutputStream png=new java.io.ByteArrayOutputStream();
@@ -252,7 +265,7 @@ final class SocialSessionTest {
         check(expected == null || expected.equals(id), "different identity");
         check(id.equals(client.call("account", "{}", generation).getString("id")), "wrong active account");
         if (runs == 0 || op.equals("pair")){
-            live(id);accountTools(generation,id,op.equals("pair"));pictures(generation,id,op.equals("pair"));
+            live(id);writing(generation);accountTools(generation,id,op.equals("pair"));pictures(generation,id,op.equals("pair"));
         }
         if (runs == 0) {field(generation);ownObservations(generation,id);}
         if(op.equals("pair")){

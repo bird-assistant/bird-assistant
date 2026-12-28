@@ -500,6 +500,7 @@ const Studio=(()=>{
   sheet('编辑文字','标题和正文可以单独设置。',
    '<input id="kitTitle" aria-label="标题" placeholder="标题（可选）" maxlength="90" value="'+esc(e.title)+'">'+
    '<textarea class="top" id="kitBody" aria-label="正文" placeholder="记下此刻…" maxlength="800" rows="3">'+esc(e.text)+'</textarea>'+
+   (native.speech&&SocialUI.own()?'<div class="writing-tools">'+btn('writeCloud:kitBody','语音听写','','mic')+'</div>':'')+
    part('title','标题样式',!!e.title)+part('body','正文样式',!e.title)+b('write','应用文字','primary top'));
  }
  function styleFor(part){

@@ -196,10 +196,26 @@ if __name__ == "__main__":
                 mobile_signing_key=secrets.token_hex(32),
             )
         )
+        def confirm_question(settings, brief):
+            assert len(brief.sources) == 1 and brief.sources[0].title == ""
+            assert brief.sources[0].text == "清晨在湖边看到小䴙䴘。"
+            return {
+                "answer": "记录中提到小䴙䴘。",
+                "citations": [{"sourceId": "n1", "quote": "看到小䴙䴘"}],
+                "insufficient": False,
+                "warnings": [],
+            }
+
+        def confirm_speech(settings, wav):
+            assert wav[:4] == b"RIFF" and len(wav) == 32044
+            return "湖岸"
+
         with TestClient(app) as client, patch(
             "bird_business.trip_evidence.weather_at", return_value={"available": False, "hours": []}
         ), patch("bird_business.trip.run_harness", side_effect=AssertionError("no provider in tests")):
+            app.state.note_answers_upstream = confirm_question
+            app.state.transcription_upstream = confirm_speech
             exercise(client, app, cp)
         print(
-            "Passed species, public/own observations, trip, replay, follow-up, native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, identity and logout"
+            "Passed species, public/own observations, trip, replay, follow-up, native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, SSE, dictation, note Q&A, custom photos, badges, withdrawal and device revocation"
         )

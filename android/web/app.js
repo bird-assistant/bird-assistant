@@ -41,12 +41,13 @@ function patch(change){
 }
 function draft(change){return patch({draft:Object.assign({},data.draft,change)});}
 function go(to,clear=false){
+ Writing.close();
  if(clear)historyStack=[];
  else if(page!==to)historyStack.push([page,window.scrollY,chosen,page==='post'?netPage:'']);
  page=to;render();
 }
 function back(skipPlan=false){
- if(Framing.cancel()||LocalMedia.back())return true;
+ if(Writing.close()||Framing.cancel()||LocalMedia.back())return true;
  if(Notebook.active()){Notebook.dismiss();return true;}
  if(Reading.cancel())return true;
  if(overlay.firstChild){closeSheet(true);return true;}
@@ -570,6 +571,7 @@ function act(action){
  if(key==='desk')return FieldDesk.act(arg);
  if(key==='asset')return LocalMedia.act(arg);
  if(key==='fl')return Flock.act(arg);
+ if(key==='writeCloud')return Writing.act(arg);
  if(key==='ac')return SocialUI.manage(arg);
  if(key==='policy')return native.publicPolicy?native.publicPolicy():toast('请在浏览器中打开 api.auroraliu.cn:8080/privacy');
  if(key==='so')return SocialUI.act(arg);
@@ -696,6 +698,7 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,coverMode:'return',dark:false};}
 window.receive=(type,value)=>{
+ if(type==='speech')return Writing.speech(value);
  if(type.startsWith('mapReq'))return Atlas.mapResult(type,value);
  if(type==='perms'){if(page==='privacy')render();toast('权限状态已更新');return;}
  if(Encounter.handleNative(type,value))return;

@@ -153,6 +153,7 @@ const Atlas=(()=>{
   // Expanding the records must not replace the list the user is reading.
   const key=[...center.map(v=>v.toFixed(8)),z,scope,period,dates&&dates.startDate,dates&&dates.endDate,searchId,order,Math.round(width),Math.round(h)].join('/');
   if(regionKey===key)return;
+  const initial=!regionKey&&!regionSpec;
   clearTimeout(regionTimer);
   const gen=++regionEpoch;
   regionKey=key;regionLoading=true;regionError=false;cursor='';waitingArea=false;
@@ -182,7 +183,7 @@ const Atlas=(()=>{
     if(!tracking&&!finderOn())draw();
    }).catch(()=>{}); // A missing aggregate still leaves individual rows usable.
    readRegion(gen,spec,'');
-  },170);
+  },initial?0:120);
  }
  function currentRegion(gen){
   return gen===regionEpoch&&remoteScope()&&page==='map'&&stage&&stage.isConnected;
@@ -214,16 +215,50 @@ const Atlas=(()=>{
   if(!remoteScope())return;
   regionKey='';draw();
  }
+ // Keep the original first matching pin in display order. Checking the
+ // nearest nine buckets avoids a full scan for every row on large screens.
+ function pinIndex(radius){
+  const columns=Math.ceil(width/radius)+3,buckets=[],limit=radius*radius;
+  function key(x,y){return (1+Math.floor(y/radius))*columns+1+Math.floor(x/radius);}
+  function insert(item,index){
+   const i=key(item.x,item.y);
+   (buckets[i]||(buckets[i]=[])).push(item);
+   item.rank=index;
+  }
+  function move(item,x,y){
+   const i=key(item.x,item.y);
+   if(i!==key(x,y)){
+    buckets[i].splice(buckets[i].indexOf(item),1);
+    item.x=x;item.y=y;insert(item,item.rank);
+   }else{item.x=x;item.y=y;}
+  }
+  function find(x,y){
+   let best=null;
+   const k=key(x,y);
+   for(let row=k-columns;row<=k+columns;row+=columns){
+    for(let i=row-1;i<=row+1;i++){
+     const group=buckets[i];if(!group)continue;
+     for(let j=0;j<group.length;j++){
+      const a=group[j],dx=x-a.x,dy=y-a.y;
+      if((!best||a.rank<best.rank)&&dx*dx+dy*dy<limit)best=a;
+     }
+    }
+   }
+   return best;
+  }
+  return {find,insert,move};
+ }
  function clusterDots(blocked){
+  const grid=pinIndex(48);
   cellButtons=[];
   const focus=picked&&!picked.mine&&pulseUntil>Date.now()?xy(picked.p):null;
   for(const cell of groups){
    const [x,y]=xy(cell.p);
    if(x<24||x>width-24||y<top+23||y>bottom-23||blocked(x,y))continue;
    if(focus&&Math.hypot(focus[0]-x,focus[1]-y)<48)continue;
-   const near=cellButtons.find(g=>Math.hypot(g.x-x,g.y-y)<48);
+   const near=grid.find(x,y);
    if(near){near.count+=cell.count;near.bounds=union(near.bounds,cell.bounds);}
-   else cellButtons.push({...cell,x,y});
+   else{const dot={...cell,x,y};grid.insert(dot,cellButtons.length);cellButtons.push(dot);}
   }
   return cellButtons.map(({x,y,count,p},i)=>{
    const selected=cellSelection&&distance(p,cellSelection)<.03;
@@ -279,8 +314,18 @@ const Atlas=(()=>{
   slide(2);
  }
  const scale=()=>256*2**z;
+ // Cache by point object, never account, area or record id. Expired lists
+ // may be collected immediately. Check both coordinates for mutable points.
+ const projectionCache=new WeakMap();
  function xy(p){
-  const v=project(streets?gcj(p):p),a=displayCenter();return [ox+east(v[0]-a[0])*scale(),oy+(v[1]-a[1])*scale()];
+  let v=projectionCache.get(p);
+  if(!v||v.lat!==p[0]||v.lon!==p[1]||v.street!==streets){
+   const t=project(streets?gcj(p):p);
+   v={lat:p[0],lon:p[1],street:streets,x:t[0],y:t[1]};
+   projectionCache.set(p,v);
+  }
+  const a=displayCenter(),s=scale();
+  return [ox+east(v.x-a[0])*s,oy+(v.y-a[1])*s];
  }
  function point(x,y){const c=displayCenter(),p=unproject([c[0]+(x-ox)/scale(),clamp(c[1]+(y-oy)/scale(),0,1)]);return streets?inverse(p):p;}
  function asRow(r){
@@ -347,8 +392,13 @@ const Atlas=(()=>{
   else if(r-l>1e-7&&(r-l)*scale()>width-158)center[0]=wrap(center[0]+24/scale());
  }
  let desiredFrame='',frameId=0,pulseUntil=0,inFlight=null;
+ let centerX,centerY,displayPoint;
  function displayCenter(){
-  return streets?project(gcj(unproject(center))):center;
+  if(!streets)return center;
+  if(centerX!==center[0]||centerY!==center[1]){
+   centerX=center[0];centerY=center[1];displayPoint=project(gcj(unproject(center)));
+  }
+  return displayPoint;
  }
  // Use one attributed view, requested only after movement stops. Never join
  // or persist provider images. A stale response cannot replace a newer area.
@@ -456,7 +506,7 @@ const Atlas=(()=>{
  }
  function draw(live=false){
   if(!stage||!stage.isConnected||!center)return;
-  const pins=[],s=scale();
+  const pins=[],grid=pinIndex(49),s=scale();
   // Mask the actual control rectangles, including the attribution gutter.
   const rootRect=stage.getBoundingClientRect();
   const avoid=['.atlas-tools','.atlas-scale','.tile-toggle','.atlas-coord'].map(sel=>$(sel).getBoundingClientRect()).filter(r=>r.width>0);
@@ -472,11 +522,14 @@ const Atlas=(()=>{
    if(x<25||x>width-25||y<top+23||y>bottom-23)continue;
    if(blocked(x,y))continue;
    visible++;
-   const g=pins.find(a=>Math.hypot(x-a.x,y-a.y)<49);
+   const g=grid.find(x,y);
    if(g){
     g.ids.push(i);
-    if(i===chosenIndex){g.x=x;g.y=y;}
-   }else pins.push({x,y,ids:[i]});
+    if(i===chosenIndex)grid.move(g,x,y);
+   }else{
+    const dot={x,y,ids:[i]};
+    grid.insert(dot,pins.length);pins.push(dot);
+   }
   }
   let html=pins.map(({x,y,ids})=>{
    const active=ids.includes(chosenIndex),v=active?picked:shown[ids[0]],count=ids.length;
@@ -515,19 +568,31 @@ const Atlas=(()=>{
   hint.hidden=!fresh;
   $('.tile-toggle').hidden=fresh;
   if(fresh)hint.style.cssText='left:'+((width-44)/2)+'px;top:'+(oy-6)+'px';
-  $('.atlas-pins').innerHTML=html;
-  const selected=$('.map-dot.selected');
-  if(selected&&!Motion.less()&&Date.now()<pulseUntil){
-   selected.classList.add('echo');
-   const ring=document.createElement('i');ring.className='site-wave';
-   ring.style.left=selected.style.left;ring.style.top=selected.style.top;
-   ring.style.setProperty('--elapsed',(pulseUntil-Date.now()-1550)+'ms');
-   selected.before(ring);
+  const layer=$('.atlas-pins');
+  // A list or tile callback need not destroy focus or restart the ripple.
+  const pulse=!Motion.less()&&Date.now()<pulseUntil?pulseUntil:0;
+  if(layer.pinMarkup!==html){
+   layer.innerHTML=html;layer.pinMarkup=html;layer.pulse=0;
   }
-  $('.atlas-coord').textContent=a.map(n=>n.toFixed(4)+'°').join('　');
+  if(layer.pulse!==pulse){
+   const ring=layer.querySelector('.site-wave');
+   if(ring)ring.remove();
+   const selected=layer.querySelector('.map-dot.selected');
+   layer.pulse=pulse;
+   if(selected)selected.classList.toggle('echo',!!pulse);
+   if(selected&&pulse){
+    const ring=document.createElement('i');ring.className='site-wave';
+    ring.style.left=selected.style.left;ring.style.top=selected.style.top;
+    ring.style.setProperty('--elapsed',(pulseUntil-Date.now()-1550)+'ms');
+    selected.before(ring);
+   }
+  }
+  const coords=$('.atlas-coord'),readout=a.map(n=>n.toFixed(4)+'°').join('　');
+  if(coords.textContent!==readout)coords.textContent=readout;
   $('.atlas-grid').style.backgroundPosition=Math.round(ox-center[0]*s)+'px '+Math.round(oy-center[1]*s)+'px';
   const km=distance(point(ox,oy),point(ox+62,oy));
-  $('.atlas-scale').textContent=km>=1?km.toFixed(km>10?0:1)+' km':Math.round(km*1000)+' m';
+  const ruler=$('.atlas-scale'),metres=km>=1?km.toFixed(km>10?0:1)+' km':Math.round(km*1000)+' m';
+  if(ruler.textContent!==metres)ruler.textContent=metres;
   const label=$('.view-total');if(label&&!finderOn()){
    const count=(subset||locked||remoteScope())?regionalLabel():'图中 '+visible+' 条 · 共 '+shown.length+' 条';
    if(count!==label.textContent)label.textContent=count;

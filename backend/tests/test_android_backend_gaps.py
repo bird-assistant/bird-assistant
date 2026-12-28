@@ -425,3 +425,35 @@ async def test_frame_result_correlation_and_drop():
     queue.put_nowait({"session_id": "mine", "frame_id": "now", "type": "vision.frame.dropped"})
     with pytest.raises(ServiceError):
         await _matching_frame(queue, "mine", "now")
+
+
+def test_private_observation_conditional_edits(client_env):
+    client, wx, app = client_env
+    a, b = wx("obs-a"), wx("obs-b")
+    url = "/api/v2/observations"
+    source = {
+        "reference": "first",
+        "note": "before",
+        "point": {"latitude": 40, "longitude": 116, "system": "WGS84"},
+    }
+    row = client.post(url, json=source, headers=a)
+    assert row.status_code == 201, row.text
+    record = url + "/" + row.json()["id"]
+    assert "editVersion" not in client.get(url, headers=a).json()["items"][0]
+    version = client.get(url + "?versions=true", headers=a).json()["items"][0]["editVersion"]
+    change = {"revision": version, "place": "west", "note": "after"}
+    assert client.put(record + "/text", headers=b, json=change).status_code == 404
+    assert client.put(record + "/text", headers=a, json={**change, "point": None}).status_code == 422
+    saved = client.put(record + "/text", headers=a, json=change)
+    assert saved.status_code == 200
+    fresh = saved.json()["editVersion"]
+    assert fresh != version
+    assert client.put(record + "/text", headers=a, json=change).status_code == 409
+    assert client.delete(record + "?revision=" + version, headers=a).status_code == 409
+    assert client.delete(record + "?revision=" + fresh, headers=b).status_code == 404
+    current = client.get(url + "?versions=true", headers=a).json()["items"][0]
+    assert current["editVersion"] == fresh and current["note"] == "after"
+    assert current["point"] == source["point"]
+    assert client.delete(record + "?revision=" + fresh, headers=a).status_code == 204
+    assert client.put(record + "/text", headers=a, json={**change, "revision": fresh}).status_code == 404
+    assert client.get(url, headers=a).json()["items"] == []

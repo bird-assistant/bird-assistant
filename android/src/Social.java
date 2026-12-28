@@ -301,7 +301,8 @@ final class Social {
         @Override protected int sizeOf(String key,Photo value){return value.data.length;}
     };
     byte[] picture(String path,int generation)throws IOException{
-        if(!path.matches(Community.PIC))return Community.picture(path,token());
+        // Only public resources. Never coalesce account, direct message or private media here.
+        if(!path.matches(Community.PIC)&&!path.matches(Community.GUIDE_PIC))return Community.picture(path,token());
         Photo cached=photos.get(path);
         if(cached!=null&&android.os.SystemClock.elapsedRealtime()-cached.at<20000)return cached.data;
         byte[] bytes=Community.picture(path,null);

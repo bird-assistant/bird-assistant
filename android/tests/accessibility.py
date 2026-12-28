@@ -40,7 +40,7 @@ with sync_playwright() as engine:
         assert ev("document.activeElement.id!=='memoBody'&&document.activeElement.id!=='memoTitle'")
         ev("back();Atlas.enter()")
         p.get_by_role('button',name='找鸟',exact=True).first.wait_for()
-        for action in ['geo:locate','geo:finder','geo:places']:
+        for action in ['geo:locate','geo:finder','geo:bookmarks']:
             el=p.locator('.atlas-tools [data-act="'+action+'"]').first
             assert el.get_attribute('aria-label'),(w,action)
             box=el.bounding_box()

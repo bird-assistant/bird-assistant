@@ -122,7 +122,7 @@ const PhotoCards=(()=>{
    plate.classList.remove('turning');pivot.flight=null;return;
   }
   if(active&&active.playState!=='finished'){
-   active.reverse();return;
+   active.reverse();Motion.release(active,430);return;
   }
   // Retreat by at least the near edge's z displacement. The 1% overshoot
   // covers linear interpolation between samples. The album can still clip
@@ -133,7 +133,7 @@ const PhotoCards=(()=>{
    frames.push({transform:'translateZ('+(-depth*Math.sin(t*Math.PI)).toFixed(3)+'px) rotateY('+(t*180)+'deg)'});
   }
   plate.classList.add('turning');
-  const anim=pivot.flight=pivot.animate(frames,{duration:430,easing:'cubic-bezier(.32,.08,.22,1)'});
+  const anim=pivot.flight=Motion.playEffect(pivot,frames,{duration:430,easing:'cubic-bezier(.32,.08,.22,1)'});
   anim.onfinish=anim.oncancel=()=>{if(pivot.flight===anim){pivot.flight=null;plate.classList.remove('turning');}};
  }
  function turn(b){
@@ -185,7 +185,7 @@ const PhotoCards=(()=>{
   hint.remove();b.failedFrame=null;b.removeAttribute('aria-busy');
   b.classList.remove('image-failed');
   if(name)b.setAttribute('aria-label',name);else b.removeAttribute('aria-label');
-  if(!Motion.less()&&img.animate)img.animate([{opacity:.3},{opacity:1}],{duration:200});
+  if(!Motion.less()&&img.animate)Motion.playEffect(img,[{opacity:.3},{opacity:1}],{duration:200});
  },true);
  function retry(b){
   if(!b.failedFrame||b.hasAttribute('aria-busy'))return;
@@ -227,7 +227,7 @@ const PhotoCards=(()=>{
     const slide=photos[at].closest('.album-page,.guide-film>div');
     PhotoLayout.goTo(strip,Array.prototype.indexOf.call(strip.children,slide),true);
    }
-   if(!Motion.less()&&photo.animate)photo.animate([
+   if(!Motion.less()&&photo.animate)Motion.playEffect(photo,[
     {opacity:.4,transform:'translateX('+(by*26)+'px)'},{opacity:1,transform:'none'}
    ],{duration:228,easing:'cubic-bezier(.16,.73,.2,1)'});
   }

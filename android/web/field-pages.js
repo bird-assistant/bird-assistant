@@ -79,7 +79,7 @@ const FieldPages=(()=>{
   if(!node.animate||Motion.less())return;
   const pane=node.classList.contains('field-pane');
   const from=pane?'translateY('+(dir*42)+'px)':'translateX('+(dir*24)+'px)';
-  node.travel=node.animate([{opacity:pane ? .66 : .47,transform:from},{opacity:1,transform:'none'}],
+  node.travel=Motion.playEffect(node,[{opacity:pane ? .66 : .47,transform:from},{opacity:1,transform:'none'}],
    {duration:pane?285:238,easing:'cubic-bezier(.16,.78,.24,1)'});
  }
  let departing;

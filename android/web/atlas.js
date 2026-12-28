@@ -388,7 +388,7 @@ const Atlas=(()=>{
    const replacing=!!(base&&!layer.hidden&&layer.firstChild);
    layer.textContent='';layer.appendChild(img);layer.style.transform='';
    layer.dataset.key=key;layer.hidden=false;warning.hidden=true;
-   if(!replacing&&!Motion.less()&&img.animate)img.animate([{opacity:.58},{opacity:1}],{duration:160});
+   if(!replacing&&!Motion.less()&&img.animate)Motion.playEffect(img,[{opacity:.58},{opacity:1}],{duration:160});
    const projected=displayCenter();
    base={x:projected[0],y:projected[1],z,ox,oy};
    alignBase();
@@ -643,7 +643,7 @@ const Atlas=(()=>{
   if(list){
    for(const event of ['pointerdown','wheel','touchstart','keydown'])list.addEventListener(event,stopGlide,{passive:true});
    if(subset&&ordered.length&&!heldScroll&&!Motion.less()&&list.animate)
-    list.animate([{opacity:.25,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:235,easing:'cubic-bezier(.16,.76,.25,1)'});
+    Motion.playEffect(list,[{opacity:.25,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:235,easing:'cubic-bezier(.16,.76,.25,1)'});
    list._marks=data.siteMarks;
    let end=count,batch=ordered,selection=source;
    const append=()=>{
@@ -673,7 +673,7 @@ const Atlas=(()=>{
     const from=row.style.transform;
     start=null;row.style.transform='';
     if(from&&row.animate&&!Motion.less())
-     rebound=row.animate([{transform:from},{transform:'none'}],{duration:170,easing:'cubic-bezier(.18,.8,.18,1)'});
+     rebound=Motion.playEffect(row,[{transform:from},{transform:'none'}],{duration:170,easing:'cubic-bezier(.18,.8,.18,1)'});
    };
    row.addEventListener('touchstart',e=>{
     if(rebound)rebound.cancel();
@@ -752,7 +752,7 @@ const Atlas=(()=>{
   // by exactly the same amount (also during a simultaneous camera flight).
   const dy=origin-oy;
   if(Math.abs(dy)>1&&surface.animate&&!Motion.less()&&!tracking){
-   sheetMotion=surface.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],
+   sheetMotion=Motion.playEffect(surface,[{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],
     {duration:205,easing:'cubic-bezier(.22,.78,.21,1)'});
   }
   const list=node.querySelector('.atlas-list'),active=list&&list.querySelector('.picked');
@@ -760,7 +760,7 @@ const Atlas=(()=>{
  }
  function settle(node,prior){
   const dy=prior-node.getBoundingClientRect().top;
-  if(!Motion.less()&&node.animate&&dy)node.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:205,easing:'cubic-bezier(.22,.78,.21,1)'});
+  if(!Motion.less()&&node.animate&&dy)Motion.playEffect(node,[{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:205,easing:'cubic-bezier(.22,.78,.21,1)'});
  }
  function refresh(reframe=false){
   dock();layout();if(reframe||!center)fit();position();
@@ -910,7 +910,7 @@ const Atlas=(()=>{
    move(began);
   }else{
    draw();
-   if(far&&animate&&!Motion.less()&&canvas.animate)canvas.animate([{opacity:.4},{opacity:1}],{duration:200});
+   if(far&&animate&&!Motion.less()&&canvas.animate)Motion.playEffect(canvas,[{opacity:.4},{opacity:1}],{duration:200});
   }
  }
  function foldForMap(){
@@ -1153,14 +1153,14 @@ const Atlas=(()=>{
   const row=$('.atlas-list .picked');
   if(row)revealRow(row);
   const pin=$('.atlas-item.picked [data-act^="geo:focus"] svg');
-  if(pin&&pin.animate&&!Motion.less())pin.animate([{transform:'scale(.84)'},{transform:'scale(1.16)',offset:.36},{transform:'none'}],{duration:320,easing:'ease-out'});
+  if(pin&&pin.animate&&!Motion.less())Motion.playEffect(pin,[{transform:'scale(.84)'},{transform:'scale(1.16)',offset:.36},{transform:'none'}],{duration:320,easing:'ease-out'});
   fly(v.p);
  }
  function choose(i,by=0){
   const v=shown[i];if(!v)return;
   locateRow(v);
   const node=$('.atlas-item>button:first-child');
-  if(open===1&&node&&node.animate&&!Motion.less())node.animate([
+  if(open===1&&node&&node.animate&&!Motion.less())Motion.playEffect(node,[
    {opacity:.25,transform:by?'translateX('+(by*38)+'px)':'translateY(5px)'},{opacity:1,transform:'none'}
   ],{duration:228,easing:'cubic-bezier(.15,.76,.23,1)'});
  }

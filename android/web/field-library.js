@@ -107,7 +107,7 @@ const GuideLibrary=(()=>{
    const selected=el();$('.gl-layout aside').scrollTop=offset;
    if(selected){
     window.scrollBy(0,selected.getBoundingClientRect().top-Math.min(before,innerHeight*.56));
-    if(family&&selected.parentNode.animate&&!Motion.less())selected.parentNode.animate([{opacity:.5},{opacity:1}],{duration:180});
+    if(family&&selected.parentNode.animate&&!Motion.less())Motion.playEffect(selected.parentNode,[{opacity:.5},{opacity:1}],{duration:180});
    }
   }
  }

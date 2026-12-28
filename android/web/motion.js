@@ -4,6 +4,19 @@ const Motion=(()=>{
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
  let hold,hide,point,swallow,frame,previous=new Map();
  const less=()=>reduced.matches||!!(data&&data.quiet);
+ // Some old WebViews keep the first compositor frame alive after a page
+ // switch. These effects only decorate an already committed destination.
+ // Release the specific effect (never a replacement) if the clock stalls.
+ function release(animation,duration){
+  if(!legacyPaper)return;
+  clearTimeout(animation.releaseTimer);
+  animation.releaseTimer=setTimeout(()=>animation.cancel(),Math.ceil(duration)+96);
+ }
+ function playEffect(node,frames,timing){
+  const animation=node.animate(frames,timing);
+  release(animation,timing.duration);
+  return animation;
+ }
  function dismiss(){
   clearTimeout(hold);point=null;
   const label=document.getElementById('hint');
@@ -62,9 +75,9 @@ const Motion=(()=>{
   if(simple){
    if(b.spring)b.spring.cancel();
    const factor=b.offsetWidth<100 ? .91 : .965;
-   b.spring=b.animate([{transform:'scale('+factor+')'},{transform:'scale(1.023)',offset:.47},{transform:'scale(.995)',offset:.77},{transform:'none'}],
+   b.spring=playEffect(b,[{transform:'scale('+factor+')'},{transform:'scale(1.023)',offset:.47},{transform:'scale(.995)',offset:.77},{transform:'none'}],
     {duration:285,easing:'ease-out'});
-  }else b.animate([{opacity:.72},{opacity:1}],{duration:200,easing:'ease-out'});
+  }else playEffect(b,[{opacity:.72},{opacity:1}],{duration:200,easing:'ease-out'});
  },true);
  document.addEventListener('keydown',e=>{
   if(e.key==='F1'&&e.target.closest('button')){e.preventDefault();hint(e.target.closest('button'));}
@@ -111,7 +124,7 @@ const Motion=(()=>{
    const [l,r]=sample(trip,now+remaining*i/22);
    frames.push({transform:'translate'+axis+'('+(l-goal[0])+'px) scale'+axis+'('+((r-l)/(2*half))+')'});
   }
-  rail.flight=rail.animate(frames,{duration:remaining,easing:'linear'});
+  rail.flight=playEffect(rail,frames,{duration:remaining,easing:'linear'});
  }
  function sample(trip,now){
   const {from,to,ms,lag,at}=trip;
@@ -161,10 +174,10 @@ const Motion=(()=>{
   const switching=from>=0&&to>=0,sign=switching?Math.sign(to-from):returning?-1:1;
   // The root owns fixed controls, map tiles, camera surfaces and the IME dock.
   // Animate only the visible flow content, in the destination scroll position.
-  root.animate([{opacity:switching ? .87 : .72},{opacity:1}],{duration:180,easing:ease});
+  if(!legacyPaper)root.animate([{opacity:switching ? .87 : .72},{opacity:1}],{duration:180,easing:ease});
   if(switching&&nav.children[to]){
    const glyph=nav.children[to].querySelector('svg');
-   if(glyph)glyph.animate([{transform:'scale(.86)'},{transform:'scale(1.09)',offset:.57},{transform:'scale(1)'}],{duration:270,easing:ease});
+   if(glyph)playEffect(glyph,[{transform:'scale(.86)'},{transform:'scale(1.09)',offset:.57},{transform:'scale(1)'}],{duration:270,easing:ease});
   }
   if(['studio','map','encounter','thread','readBook','receivedRead'].includes(page))return;
   const controls='header,.bar,.app-header,.reply-dock,.studio-bar,.studio-dock,.kit-dock,.atlas,.avatar-toolbar,.gl-tools,.field-title,script,style';
@@ -179,7 +192,7 @@ const Motion=(()=>{
    const room=sign>0?innerWidth-box.right:box.left;
    const x=switching?sign*Math.max(0,Math.min(15,Math.floor(room)-1)):0;
    if(!x&&switching)continue;
-   el.animate([{transform:'translate3d('+x+'px,'+(switching?0:y)+'px,0)'},{transform:'translate3d(0,0,0)'}],
+   playEffect(el,[{transform:'translate3d('+x+'px,'+(switching?0:y)+'px,0)'},{transform:'translate3d(0,0,0)'}],
     {duration:switching?234:308,easing:'cubic-bezier(.16,.78,.24,1)'});
    count++;
   }
@@ -196,5 +209,5 @@ const Motion=(()=>{
   });
   reflow(old===page);
  }
- return {reflow,segment,ready,less,dismiss,exit,clearExit};
+ return {playEffect,release,reflow,segment,ready,less,dismiss,exit,clearExit};
 })();

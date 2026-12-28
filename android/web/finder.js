@@ -251,7 +251,7 @@ const BirdFinder=(()=>{
      ${s.comparison.total>s.compareLimit?btn('bf:more','继续查看','secondary'):''}`}
      <p class="bf-note">${offline?'仅按已读取的公开鸟讯比较，结果可能不完整。':limited?'每种鸟最多比较距离最近的 50 处。':''}${s.density?'聚合网格约 '+s.cells.cellKm+' 公里。':''}公开记录反映历史观察，不代表遇见概率。</p></div>`);
   bindGrip(box);
-  if(!Motion.less()&&box.animate&&Math.abs(before-box.getBoundingClientRect().top)>4)box.animate([{transform:'translateY('+(before-box.getBoundingClientRect().top)+'px)'},{transform:'none'}],{duration:210,easing:'ease-out'});
+  if(!Motion.less()&&box.animate&&Math.abs(before-box.getBoundingClientRect().top)>4)Motion.playEffect(box,[{transform:'translateY('+(before-box.getBoundingClientRect().top)+'px)'},{transform:'none'}],{duration:210,easing:'ease-out'});
   Atlas.finderRefresh();
  }
  function bindGrip(box){

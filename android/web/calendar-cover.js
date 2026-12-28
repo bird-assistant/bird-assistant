@@ -106,7 +106,7 @@ const HomeCover=(()=>{
    hero.querySelector('.change-bird i').textContent=number(id);
    details.dataset.act='bird:'+c.index;
    details.setAttribute('aria-label','查看'+c.name+'资料');
-   if(!Motion.less()&&image.animate)image.animate([{opacity:.76},{opacity:1}],{duration:200,easing:'ease-out'});
+   if(!Motion.less()&&image.animate)Motion.playEffect(image,[{opacity:.76},{opacity:1}],{duration:200,easing:'ease-out'});
   };
   image.src=c.src;
  }

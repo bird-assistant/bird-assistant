@@ -466,7 +466,7 @@ const SocialUI=(()=>{
    }else{
     box.style.transform='';
     const shift=dy-box.getBoundingClientRect().top;
-    if(shift&&box.animate&&!Motion.less())box.animate([{transform:'translateY('+shift+'px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
+    if(shift&&box.animate&&!Motion.less())Motion.playEffect(box,[{transform:'translateY('+shift+'px)'},{transform:'none'}],{duration:180,easing:'ease-out'});
    }
   };
   Typing.schedule();

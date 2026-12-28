@@ -2,7 +2,7 @@
 from pathlib import Path
 import os
 import sys
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 
 
 def check(page, width, height, out):
@@ -34,11 +34,11 @@ def check(page, width, height, out):
         page.click('#' + tab)
         if tab == 'demo':
             page.click('#next')
-            page.wait_for_function('document.querySelector("#action").naturalWidth > 0')
+            page.locator('#action').evaluate('img => img.decode()')
         if tab == 'versions':
             page.select_option('#page', 'journal/reader')
             page.click('#wipe')
-            page.wait_for_function('document.querySelector("#current").naturalWidth > 0')
+            page.locator('#current').evaluate('img => img.decode()')
             page.click('#wipe')
         if tab == 'motion':
             page.select_option('#speed', '1')
@@ -46,7 +46,9 @@ def check(page, width, height, out):
                 page.select_option('#scene', name)
                 assert page.locator('#seek').input_value() == '0'
                 page.click('#play')
-                page.wait_for_function('el("stepNext").disabled && !playing && el("still").naturalWidth > 0')
+                expect(page.locator('#stepNext')).to_be_disabled(timeout=15000)
+                expect(page.locator('#play')).to_have_text('播放')
+                page.locator('#still').evaluate('img => img.decode()')
                 assert page.locator('#still').get_attribute('alt') == label
                 assert int(page.locator('#seek').input_value()) == count - 1
                 page.keyboard.press('ArrowLeft')

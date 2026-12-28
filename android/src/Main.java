@@ -920,6 +920,14 @@ public final class Main extends Activity {
         @JavascriptInterface public void releaseTerrain(){viewport.clear();}
         @JavascriptInterface public void clearStreets(){worker.execute(geo::clear);}
         @JavascriptInterface public void locate(boolean exact){runOnUiThread(()->geo.start(exact));}
+        @JavascriptInterface public void locationSettings(boolean app){
+            runOnUiThread(()->{
+                Intent settings=app?new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.fromParts("package",getPackageName(),null)):new Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS);
+                try{startActivity(settings);}
+                catch(ActivityNotFoundException|SecurityException e){error("请在系统设置中检查位置权限");}
+            });
+        }
         @JavascriptInterface public void cancelFix(){runOnUiThread(()->geo.finish(null));}
         @JavascriptInterface public boolean save(String json){
             synchronized(Main.this){

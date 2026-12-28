@@ -282,3 +282,29 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-dates label{min-width:0;margin:0;line-height:1.6;color:var(--sub);font-size:14px}
 .atlas-dates input{font-size:14px;min-width:0;max-width:100%;padding:7px 5px;margin-top:4px}
 @media(max-width:355px){.atlas-dates{grid-template-columns:1fr}.atlas-dates input{min-height:44px}}
+/* Let the list shrink below its cap. Keep the side inspector and the
+   route planner's separate drag surface independent of the map drawer. */
+@media(max-width:759px) and (min-height:481px),(max-width:559px){
+ .atlas .atlas-dock.record-drawer[data-open="2"]{height:auto;max-height:53%}
+ .atlas .record-drawer[data-open="2"] .atlas-list{flex:0 1 auto;min-height:0}
+ .atlas .record-drawer .atlas-foot:empty{display:none}
+ .atlas .record-drawer .no-sites{margin:0;min-height:54px;display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:559px) and (max-height:665px){
+ .atlas .atlas-dock.record-drawer[data-open="2"]{max-height:50%}
+}
+@media(min-height:520px) and (max-width:559px){
+ .atlas .record-drawer .dock-links{display:flex}
+}
+.atlas .atlas-query .reset-taxon{width:40px;min-width:40px;min-height:44px;padding:0;flex:none;color:var(--sub)}
+.atlas .atlas-query .reset-taxon[hidden]{display:none}
+.atlas .atlas-query input::-webkit-search-cancel-button{display:none}
+.atlas .atlas-tools [aria-busy=true]{background:var(--pale);color:var(--green)}
+.atlas .atlas-tools [aria-busy=true] svg{animation:waitingGeo 1.15s ease-in-out infinite alternate}
+@keyframes waitingGeo{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.atlas .atlas-tools [aria-busy=true] svg{animation:none}}
+@media(max-width:559px) and (max-height:519px){
+ .atlas .atlas-dock.record-drawer[data-open="2"]{max-height:47%}
+}
+.atlas.short-map.shallow .atlas-tools{grid-template-columns:repeat(4,44px)}
+.atlas.short-map.shallow .atlas-no{top:var(--geo-top);max-width:calc(100% - var(--geo-side) - 198px);max-height:49px;overflow:auto}

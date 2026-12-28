@@ -30,6 +30,7 @@ public final class Viewfinder extends Activity {
     Surface surface;
     TextureView preview;
     LiveOverlay overlay;
+    private boolean attachment;
     LiveReview assist;
     boolean live, roi;
     TextView toggle, regionBtn;
@@ -97,6 +98,7 @@ public final class Viewfinder extends Activity {
         super.onCreate(state);
         manager=getSystemService(CameraManager.class);
         thread=new HandlerThread("yuji-jpeg");thread.start();io=new Handler(thread.getLooper());
+        attachment=getIntent().getBooleanExtra("attachment",false);
         photo=new File(getCacheDir(),getIntent().getStringExtra("dest"));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(INK);getWindow().setNavigationBarColor(INK);
@@ -172,7 +174,7 @@ public final class Viewfinder extends Activity {
             if(live)overlay.reset();
             else overlay.release();
             liveButton();
-            message(live?"实时识别中 · 靠近鸟儿，稍作停留":"轻点画面对焦，拍照后识别");
+            message(live?"实时识别中 · 靠近鸟儿，稍作停留":attachment?"轻点画面对焦，拍照后可预览":"轻点画面对焦，拍照后识别");
         });
         regionBtn=button("",v->{
             if(shooting||!live)return;
@@ -211,7 +213,7 @@ public final class Viewfinder extends Activity {
         }
         LinearLayout bottom=line();bottom.setPadding(0,dp(7),0,dp(4));
         spread(bottom,button("返回",v->finish()));
-        shutter=button("",v->shoot());shutter.setContentDescription("拍照识别");
+        shutter=button("",v->shoot());shutter.setContentDescription(attachment?"拍照添加到草稿":"拍照识别");
         GradientDrawable d=new GradientDrawable();d.setShape(GradientDrawable.OVAL);
         d.setStroke(dp(4),0xff8aab9f);d.setColor(WHITE);shutter.setBackground(d);shutter.setEnabled(false);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(66),dp(66));lp.setMargins(dp(12),0,dp(12),0);
@@ -527,7 +529,7 @@ public final class Viewfinder extends Activity {
                         review.setVisibility(View.GONE);photo.delete();restart();
                     }));
                     spread(actions,button("保存原图",v->saveOriginal()));
-                    TextView use=button("识别这张",v->leave(RESULT_OK));
+                    TextView use=button(attachment?"加入草稿":"识别这张",v->leave(RESULT_OK));
                     use.setTextColor(INK);pill(use,GOLD);spread(actions,use);
                 });
             }catch(Exception|OutOfMemoryError e){main.post(()->{

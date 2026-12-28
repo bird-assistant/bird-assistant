@@ -22,8 +22,8 @@ final class SoundRecorder extends MediaReview {
     SoundRecorder(Main owner){this(owner,"sound");}
 
     SoundRecorder(Main owner,String event){
-        super(owner,event.startsWith("speech:")?"听写 · 最长 30 秒":"现场录音 · 鸟鸣采集",
-                event.startsWith("speech:")?"上传并转写":"保留录音");
+        super(owner,event.startsWith("speech:")?"听写 · 最长 30 秒":event.equals("attachment")?"录音附件 · 最长 60 秒":"现场录音 · 鸟鸣采集",
+                event.startsWith("speech:")?"上传并转写":event.equals("attachment")?"加入草稿":"保留录音");
         speech=event.startsWith("speech:");
         this.eventName=event;
         LinearLayout body=new LinearLayout(host);
@@ -43,6 +43,7 @@ final class SoundRecorder extends MediaReview {
         retry.setVisibility(android.view.View.GONE);
         body.addView(retry);
         TextView hint=label(speech?"停止后点「上传并转写」才会将这段录音交给云端语音服务。文字可先修改，消息不会自动发送。":
+            event.equals("attachment")?"仅加入当前草稿，可试听。确认发送或发布后才上传录音。":
             "录制 1 至 60 秒单声道无损音频，仅保存在本机，可试听选段或手动发往 BirdNET 识别。");
         hint.setTextSize(14);hint.setPadding(dp(8),dp(16),dp(8),dp(8));
         body.addView(hint);
@@ -160,6 +161,10 @@ final class SoundRecorder extends MediaReview {
         confirm.setEnabled(false);
         final short[] samples=captured;
         final int rate=sampleRate;
+        if("attachment".equals(eventName)){
+            accepted=true;dismiss();
+            host.draftRecording(samples,rate);return;
+        }
         if(speech){
             accepted=true;dismiss();
             host.transcribe(eventName.substring(7),samples,rate);
@@ -189,6 +194,7 @@ final class SoundRecorder extends MediaReview {
     }
 
     @Override void release(){
+        if(!accepted&&"attachment".equals(eventName))host.draftRecording(null,0);
         if(speech&&!accepted)host.cancelSpeech(eventName.substring(7));
         recording=false;
         AudioRecord ar=recorder;

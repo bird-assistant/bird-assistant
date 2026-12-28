@@ -798,33 +798,54 @@ const SocialUI=(()=>{
   if(page==='post'&&$('.reply-dock')&&me)return replyDraft();
   if(page==='thread'&&active&&me)return draftFor();
  }
+ paths.assetFilm='M3 4h18v16H3zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4M11 9l3.5 3-3.5 3z';
+ paths.assetWave='M2 10v4M6 6v12M10 3v18M14 7v10M18 5v14M22 10v4';
  function mediaChoices(){
   const d=currentDraft();
   if(!d||selection||d.sending)return;
   if(!native.pickMedia)return attach('photo');
-  const many=(d.images||[]).length>=3;
-  if(many&&(d!==postDraft||mixed(d)))return toast('最多添加三份附件');
-  if(many)return attach('photo');
-  sheet('添加附件',d===postDraft?'最多九张照片。含音视频时合计最多三份。':'照片、视频和音频合计最多三份。可以只发附件。',
-   (native.speech?row('writeCloud:'+(page==='thread'?'compose':page==='post'?'replyText':'discussionText'),'语音听写','录音转成文字，可编辑后发送','mic'):'')+
-   (native.stageLocal?row('asset:send','我的素材','从观察、手帐和笔记添加','storage'):'')+
-   '<div class="media-menu">'+btn('so:pick,photo','照片','secondary','image')+
-   '<small role="status">正在检查服务端音视频支持…</small></div>');
-  const area=$('.media-menu');
+  const count=(d.images||[]).length,many=count>=3,photoOnly=d===postDraft&&!mixed(d);
+  if(many&&!photoOnly)return toast('最多添加三份附件');
+  if(count>=9)return toast('最多添加九张照片');
+  const slot=(k,title,ico,record)=>btn('so:'+(record?'take':'pick')+','+k,title,'',ico);
+  const options=clips=>(native.captureMedia?slot('photo','拍照','camera',true)+
+    (clips?slot('video','录像','video',true)+slot('audio','录音','mic',true):''):'')+
+   slot('photo','照片','image')+(clips?slot('video','视频','assetFilm')+slot('audio','音频','assetWave'):'');
+  const desc=many?'还可添加 '+(9-count)+' 张照片':photoOnly?'最多 9 张照片 · 含音视频时共 3 份':'还可添加 '+(3-count)+' 份 · 可只发附件';
+  sheet('添加附件',desc,
+   '<div class="media-menu"><div class="media-grid">'+options(false)+'</div><div class="media-links">'+
+   (native.stageLocal?row('asset:send','我的素材','','storage'):'')+
+   (native.speech?row('writeCloud:'+(page==='thread'?'compose':page==='post'?'replyText':'discussionText'),'语音听写','','mic'):'')+
+   '</div><small role="status">'+(many?'当前草稿仅可继续添加照片':'正在检查音视频支持…')+'</small></div>');
+  const area=$('.media-menu'),panel=area.closest('.sheet'),grid=area.querySelector('.media-grid');
+  panel.classList.add('media-sheet');
+  panel.querySelector('button[data-act="close"]').outerHTML=circle('close','cross','关闭附件选择');
+  if(many)return;
+  // Keep photo actions in their final cells while checking capability.
+  grid.classList.toggle('pending',!!native.captureMedia);
+  const hint=area.querySelector('small');
   call('capabilities').then(c=>{
-   if(!area.isConnected||!me||c.owner!==me.id)return;
-   if(c.clipsEnabled)area.querySelector('small').outerHTML=btn('so:pick,video','视频 · 10 秒内','secondary','video')+
-    btn('so:pick,audio','音频 · 60 秒内','secondary','mic')+'<small>每份音视频上限 16 MiB，确认上传时将发送源文件供服务器转码。</small>';
-   else area.querySelector('small').textContent='当前服务未开启音视频，仍可添加照片。';
-  }).catch(()=>{if(area.isConnected)area.querySelector('small').textContent='无法确认音视频支持，请稍后重试。';});
+   if(!area.isConnected||!me||d!==currentDraft())return;
+   grid.classList.remove('pending');
+   if(c.owner!==me.id||!c.clipsEnabled){hint.textContent='当前服务未开启音视频，仍可添加照片。';return;}
+   // Do not move a photo button out from under a finger during a slow request.
+   if(native.captureMedia){
+    const photo=grid.lastElementChild;
+    photo.insertAdjacentHTML('beforebegin',slot('video','录像','video',true)+slot('audio','录音','mic',true));
+   }
+   grid.insertAdjacentHTML('beforeend',slot('video','视频','assetFilm')+slot('audio','音频','assetWave'));
+   grid.classList.add('all-media');
+   hint.textContent='视频 10 秒 · 音频 60 秒 · 每份不超过 16 MiB';
+  }).catch(()=>{if(area.isConnected){grid.classList.remove('pending');hint.textContent='无法确认音视频支持，请稍后重试。';}});
  }
- function attach(kind){
+ function attach(kind,capture=false){
   const d=currentDraft();
   if(!d||selection||d.sending||!kinds[kind])return;
   const max=d===postDraft&&!mixed(d)&&kind==='photo'?9:3;
   if((d.images||[]).length>=max)return toast('最多添加 '+max+' 份附件');
   closeSheet();selection=d;pickType=kind;
-  if(native.pickMedia)native.pickMedia(kind);
+  if(capture&&native.captureMedia)native.captureMedia(kind);
+  else if(native.pickMedia)native.pickMedia(kind);
   else if(kind==='photo'&&native.pickDiscussionPhoto)native.pickDiscussionPhoto();
   else{selection=null;toast('请更新安卓版本');}
  }
@@ -845,6 +866,8 @@ const SocialUI=(()=>{
  function attached(key){
   const d=selection;selection=null;
   if(!key)return;
+  if(key==='denied')return toast((pickType==='audio'?'未授权麦克风':'未授权相机')+'，可改从文件添加');
+  if(key==='unavailable')return toast('无法打开拍摄或录音工具，请从文件添加');
   if(!/^[a-f0-9-]{36}$/.test(key))return toast(pickType==='photo'?'无法导入照片，请更换图片或移除部分草稿附件':'无法导入，请检查格式、时长和文件大小');
   if(d&&d.identity)return d.identity(key);
   if(!d||d!==currentDraft()||d.sending){native.dropPhoto(key);return;}
@@ -1393,6 +1416,7 @@ const SocialUI=(()=>{
    case 'submit':return confirmReply();
    case 'uploadReply':return once('submit',()=>submit(replyDraft()));
    case 'attach':return mediaChoices();
+   case 'take':return attach(i,true);
    case 'pick':return attach(i);
    case 'play':
     if(native.playDiscussion){native.playDiscussion(k,i==='video');toast('正在打开'+kinds[i]+'…');}

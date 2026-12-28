@@ -138,8 +138,14 @@ const Atlas=(()=>{
 
  const remoteScope=()=>regional()&&scope!=='mine'&&scope!=='saved';
  const partial=()=>!!((q.trim()&&!searchId)||match.length||radius);
+ // A series of short drags is one search. Existing bitmap and pins keep
+ // moving every frame. Only delay network starts, never local interaction.
+ let lastPanEnd=-Infinity,quietUntil=0;
+ function networkDelay(base){
+  return Math.max(base,quietUntil-performance.now());
+ }
  function resetRegion(){
-  clearTimeout(regionTimer);regionEpoch++;regionKey='';regionSpec=null;
+  clearTimeout(regionTimer);regionTimer=0;regionEpoch++;regionKey='';regionSpec=null;
   regionTotal=null;groups=[];regionLoading=regionError=pendingPaint=false;cellSelection=null;
   if(regional()){cursor='';waitingArea=false;}
  }
@@ -214,6 +220,7 @@ const Atlas=(()=>{
    }
   }
   regionTimer=setTimeout(()=>{
+   regionTimer=0;
    if(!currentRegion(gen))return;
    mapCall('cells',spec).then(result=>{
     if(!currentRegion(gen)||!Array.isArray(result.clusters)||regionError)return;
@@ -223,7 +230,7 @@ const Atlas=(()=>{
     if(!tracking&&!finderOn())draw();
    }).catch(()=>{}); // A missing aggregate still leaves individual rows usable.
    readRegion(gen,spec,'');
-  },initial?0:120);
+  },initial?0:networkDelay(120));
  }
  function currentRegion(gen){
   return gen===regionEpoch&&remoteScope()&&page==='map'&&stage&&stage.isConnected;
@@ -661,7 +668,7 @@ const Atlas=(()=>{
    alignBase();
    if(!tracking&&signature!==desiredFrame){
     clearTimeout(tilesTimer);frameId++;desiredFrame=signature;
-    tilesTimer=setTimeout(streetLayer,base?90:20);
+    tilesTimer=setTimeout(streetLayer,networkDelay(base?90:20));
    }
   }
  }
@@ -1146,6 +1153,11 @@ const Atlas=(()=>{
     moved=true;wanted=false;cellSelection=null;
     if(!tracking){
      tracking=true;frameId++;desiredFrame='';clearTimeout(tilesTimer);
+     // Cancel a queued lookup at touch-move rather than letting it fire
+     // under the finger. An out-and-back gesture still needs a fresh queue.
+     if(regionTimer){
+      clearTimeout(regionTimer);regionTimer=0;regionKey='';
+     }
      onExplore();foldForMap();
     }
    }
@@ -1190,6 +1202,9 @@ const Atlas=(()=>{
    drag=null;cancelAnimationFrame(raf);raf=0;tracking=false;
    if(!stage||!stage.isConnected)return;
    if(changed){
+    const now=performance.now();
+    quietUntil=now+(now-lastPanEnd<420?185:90);
+    lastPanEnd=now;
     $('.atlas-pins').style.transform='';
     unfoldMap();
     if(!finderOn()){filterRows(true);refresh();}
@@ -1240,8 +1255,9 @@ const Atlas=(()=>{
   if(page!=='map'){
    if(stage){
     if(streets&&!mode&&scope!=='cloud'&&center&&!finderOn())recentView={center:center.slice(),z};
+    lastPanEnd=-Infinity;quietUntil=0;
     stopSlide();clearFlight();clearTimeout(tilesTimer);frameId++;tracking=draggingSheet=false;
-    clearTimeout(regionTimer);regionEpoch++;regionKey='';regionLoading=waitingArea=false;
+    clearTimeout(regionTimer);regionTimer=0;regionEpoch++;regionKey='';regionLoading=waitingArea=false;
     releaseThumbnails();stage=null;inFlight=null;placePin=null;choices=[];taxonSession=null;
     if(native.releaseTerrain)native.releaseTerrain();
     mapJobs.forEach(v=>{clearTimeout(v.timer);v.reject('superseded');});mapJobs.clear();

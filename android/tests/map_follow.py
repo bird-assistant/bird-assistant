@@ -114,7 +114,59 @@ def run(browser,w,h):
     assert not errors,errors
     print(w, 'pan, nearest preview, ordered list, release lock, ignore late result, short and long drawers passed')
     page.close()
+
+def burst(browser):
+    """Long inter-gesture gaps on a busy phone should not launch every lookup."""
+    page=browser.new_page(viewport={'width':393,'height':853},is_mobile=True,has_touch=True)
+    errors=[]
+    page.on('pageerror',lambda e:errors.append(str(e)))
+    page.route('**/*',handler)
+    page.add_init_script(mock)
+    page.clock.install(time=1700000000)
+    page.goto('https://appassets.androidplatform.net/index.html')
+    page.wait_for_selector('.hero')
+    page.evaluate(setup)
+    page.evaluate("""()=>{
+        window.draws=0;
+        const paint=Field.mapRequest;
+        Field.mapRequest=(op,v,id)=>{if(op==='viewport')draws++;return paint(op,v,id)};
+        Atlas.act('tiles');Atlas.act('enable');
+    }""")
+    page.wait_for_function("()=>!!recent()&&draws>0")
+    page.evaluate("reply('鸳鸯',1)")
+    page.wait_for_timeout(360)
+    page.clock.pause_at(1700000060)
+    page.evaluate("""()=>{
+        window.draws=0; historyCalls.length=0;
+        const s=$('.atlas-surface');
+        window.dragStart=()=>{
+            s.onmousedown({clientX:140,clientY:240});
+            s.onmousemove({clientX:106,clientY:250,buttons:1});
+        };
+        window.dropMap=()=>s.onmouseup({type:'mouseup'});
+    }""")
+    # A new gesture is already underway when the old 120 ms timer would fire.
+    page.evaluate("dragStart();dropMap()")
+    page.clock.run_for(70)
+    page.evaluate('dragStart()')
+    page.clock.run_for(320)
+    assert page.evaluate('historyCalls.length')==0, 'previous viewport requested while dragging'
+    page.evaluate('dropMap()')
+    for _ in range(8):
+        page.clock.run_for(108)
+        page.evaluate("dragStart();dropMap()")
+    page.clock.run_for(240)
+    totals=page.evaluate("[draws, ...['records','cells'].map(k=>historyCalls.filter(c=>c.op===k).length)]")
+    assert 1<=totals[0]<=2 and totals[1:]==[1,1],totals
+    page.evaluate("reply('白鹭',1)")
+    page.clock.run_for(350)
+    assert '白鹭' in page.locator('.atlas-item').inner_text()
+    assert not errors,errors
+    print('Interrupted pan and eight 108 ms gestures: map, record, cluster requests', totals,flush=True)
+    page.close()
+
 with sync_playwright() as pw:
     b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox','--disable-gpu'])
+    burst(b)
     for w,h in [(393,890),(320,568),(812,375),(673,791)]:run(b,w,h)
     b.close()

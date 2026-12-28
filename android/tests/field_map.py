@@ -67,6 +67,22 @@ def check(p,w,h,dark):
     p.tap('#ft-apply');shot('found')
     assert p.locator('.bf-row').count()==6, (err,ev('requests'))
     assert not p.locator('.atlas-filters').is_visible()
+    if w==393:
+        # Android 9's portrait content area. Returning from the keyboard can
+        # leave three map controls in a four-slot layout.
+        p.set_viewport_size(dict(width=360,height=600))
+        shot('compact-tools')
+        assert ev("""()=>{
+          const group=document.querySelector('.atlas.short-map.seeking .atlas-tools');
+          if(!group)return false;
+          const buttons=[...group.querySelectorAll('button')].filter(el=>el.offsetWidth);
+          const rects=buttons.map(b=>b.getBoundingClientRect());
+          return buttons.length===3 && group.offsetWidth===132 && rects.every((r,i)=>
+            r.width>=44 && r.height>=44 && r.top===rects[0].top &&
+            buttons[i].contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
+        }""")
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_timeout(280)
     assert '全部 5 种' in p.locator('.bf-row').first.inner_text()
     assert '命中 1 种' in p.locator('.bf-row').last.inner_text()
     hit('bf:legend')

@@ -11,6 +11,9 @@
 .ft-options small{font-weight:400;font-size:12px}
 .ft-options [aria-pressed=true]{color:var(--green);background:var(--pale)}
 .seeking .atlas-query,.atlas.seeking .atlas-head .atlas-filters,.seeking .atlas-watch,.seeking .atlas-tools .find-clue,.seeking .atlas-tools [data-act="geo:places"]{display:none}
+/* In compact Find Birds both bookmark and finder shortcuts are absent. */
+.atlas.short-map.seeking .atlas-tools{grid-template-columns:repeat(3,44px)}
+.atlas.short-map.seeking .atlas-tools button{height:44px;border-top:0}
 .bf-head>div,.bf-bar,.bf-row,.bf-detail,.bf-switches{display:flex;align-items:center}
 .bf-head>div{justify-content:space-between}
 .bf-head>div+div{border-top:1px solid var(--line)}

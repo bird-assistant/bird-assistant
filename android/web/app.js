@@ -41,12 +41,14 @@ function patch(change){
 }
 function draft(change){return patch({draft:Object.assign({},data.draft,change)});}
 function go(to,clear=false){
+ Walk.end();
  Writing.close();
  if(clear)historyStack=[];
  else if(page!==to)historyStack.push([page,window.scrollY,chosen,page==='post'?netPage:'']);
  page=to;render();
 }
 function back(skipPlan=false){
+ if(Walk.end())return true;
  if(Writing.close()||Framing.cancel()||LocalMedia.back())return true;
  if(Notebook.active()){Notebook.dismiss();return true;}
  if(Reading.cancel())return true;
@@ -541,6 +543,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='tour')return Walk.start(i);
  if(key==='film')return Film.act(arg);
  if(key==='mix')return BookMix.act(arg);
  if(key==='aud')return SoundEvidence.act(arg);

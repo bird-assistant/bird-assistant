@@ -1,0 +1,23 @@
+.walk-start{margin:12px 0 22px}
+.walk-start h2{font-size:18px;margin-bottom:12px}
+.walk-start>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.walk-start button{min-height:52px;border-radius:15px;background:var(--pale);color:var(--green);font-size:14px;padding:6px}
+.walk-start button svg{width:18px;flex-shrink:0}
+.walk-shade{position:fixed;inset:0;z-index:10000;touch-action:pan-y;overflow:hidden}
+.walk-spot{position:absolute;border:2px solid #ffe3a2;border-radius:16px;box-shadow:0 0 0 300vmax #061e1bc4}
+.walk-missing{background:#061e1bc4}
+.walk-shade section{position:absolute;background:var(--paper);border-radius:20px;padding:17px 19px 13px;box-shadow:0 8px 30px #0003;overflow-y:auto;outline:0;overscroll-behavior:contain}
+.walk-shade h2{font-size:18px;margin:7px 0;line-height:1.4}
+.walk-shade p{font-size:14px;line-height:1.65;color:var(--sub);margin:0 0 12px}
+.walk-shade small{color:var(--green);font-size:13px;font-weight:600}
+.walk-shade section>div{display:flex;align-items:center;gap:6px}
+.walk-shade button{min-height:44px;min-width:48px;font-size:14px;border-radius:14px;padding:5px 10px}
+.walk-shade .walk-exit{margin-right:auto;color:var(--sub)}
+.walk-shade .walk-prev[hidden]{display:none}
+.walk-shade .walk-next{color:white;background:var(--action);padding-inline:17px}
+@media(max-width:355px),(max-height:480px){
+ .walk-start button{font-size:13px;gap:6px}
+ .walk-shade section{padding:12px 14px}
+ .walk-shade h2{font-size:16px;margin:3px 0}
+ .walk-shade p{font-size:13px;line-height:1.45;margin-bottom:6px}
+}

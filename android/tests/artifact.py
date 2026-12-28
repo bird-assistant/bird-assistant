@@ -66,6 +66,8 @@ assert f'"{app}.files"' in component('Transfers')
 assert re.search(r'android:exported\([^\n]*\)0xffffffff',component('Main'))
 with ZipFile(apk) as z:
     dex=z.read('classes.dex')
+    for cls in ['ChatStream','CloudFrame','JournalMovie','MovieBridge']:
+        assert ('Lcn/yuji/field/'+cls+';').encode() in dex,cls
     assert b'Lcn/yuji/field/Viewfinder;' in dex
     assert b'Lcn/yuji/field/SoundRecorder;' in dex
     assert b'Lcn/yuji/field/OnlineRecognition;' in dex

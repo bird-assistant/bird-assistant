@@ -541,6 +541,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='film')return Film.act(arg);
  if(key==='mix')return BookMix.act(arg);
  if(key==='aud')return SoundEvidence.act(arg);
  if(key==='rec')return Recognition.act(arg);
@@ -700,6 +701,7 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,coverMode:'return',dark:false};}
 window.receive=(type,value)=>{
+ if(type.startsWith('film'))return Film.result(type,value);
  if(type==='mixEnded'||type==='mixError')return BookMix.finish(value,type==='mixError');
  if(type==='speech')return Writing.speech(value);
  if(type.startsWith('mapReq'))return Atlas.mapResult(type,value);

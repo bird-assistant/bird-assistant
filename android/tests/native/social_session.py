@@ -78,6 +78,8 @@ public class LruCache<K,V> {
             src / "Social.java",
             src / "ChatStream.java",
             src / "CloudFrame.java",
+            src / "JournalMovie.java",
+            src / "BookFile.java",
             src / "DiscussionMedia.java",
             Path(__file__).with_name("SocialSessionTest.java"),
         ],
@@ -194,6 +196,7 @@ if __name__ == "__main__":
                 allow_anonymous=False,
                 android_link=True,
                 android_recognition=True,
+                journal_movie_enabled=True,
                 android_native_auth=True,
                 mobile_signing_key=secrets.token_hex(32),
             )
@@ -236,5 +239,5 @@ if __name__ == "__main__":
             app.state.transcription_upstream = confirm_speech
             exercise(client, app, cp)
         print(
-            "Passed species, edited/batched observations, cloud camera frames, trip, replay, follow-up, native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, SSE, dictation, note Q&A, custom photos, badges, withdrawal and device revocation"
+            "Passed species, edited/batched observations, cloud camera frames, FFmpeg journal movie roundtrip, trip, replay, follow-up, native restart, rotation, expiry, opt-out, registration, username, email, pairing, adoption, SSE, dictation, note Q&A, custom photos, badges, withdrawal and device revocation"
         )

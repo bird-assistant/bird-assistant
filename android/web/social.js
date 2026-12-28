@@ -146,6 +146,7 @@ const SocialUI=(()=>{
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
   Writing.close();
+  Film.close();
   if(native.liveChat)native.liveChat(false);
   clearTimeout(coalescing);coalescing=0;connected=dirty=quietRefresh=false;
   if(FieldPages.active())FieldPages.pop(true,true);Atlas.clearPrivate();FieldDesk.clear();Flock.clear();Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();

@@ -270,7 +270,7 @@ final class Social {
         return exchange(method,Community.ROOT+path,token,payload,syncOwner);
     }
     // Paths outside the community API are assembled from fixed routes in call().
-    private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
+    static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner)throws Exception{
         return exchange(method,path,token,payload,syncOwner,null);
     }
     private static JSONObject exchange(String method,String path,String token,JSONObject payload,String syncOwner,Runnable beforeSend)throws Exception{
@@ -414,6 +414,9 @@ final class Social {
         String secret=ticket;
         if(secret==null||generation!=epoch)throw new Failure(401);
         switch(op){
+            case "movieCaps":case "movieList":case "movieStatus":case "movieRemove":case "movieRetry":
+                if(!member.equals(p.optString("owner")))throw new Failure(403);
+                return JournalMovie.manage(op,p,secret);
             case "prose":{
                 String id=segment(p.getString("requestId"),HEX);
                 if(p.getInt("version")!=3||p.getBoolean("allowPageLayout")||!p.getBoolean("includeText")||

@@ -196,7 +196,7 @@ const Studio=(()=>{
   return bar('阅读手帐',b('more','管理','save'))+'<h2 class="kit-heading">'+esc(doc.title)+'</h2>'+
    '<div class="kit-work"><div>'+sheetPage()+paginate()+'</div><div>'+BookMix.entry(doc,num(),'local')+clips()+
    pair(b('edit','继续创作','primary','edit')+b('whole','分享整本','secondary','share'))+
-   b('send','导出本页','','image')+'<p class="kit-help">左右滑动翻页 · 有声画面可轻点播放</p></div></div>';
+   pair(b('send','导出本页','','image')+b('film','手帐影片','','film'))+'<p class="kit-help">左右滑动翻页 · 有声画面可轻点播放</p></div></div>';
  }
  Object.assign(paths,{
   type:'M4 7V4h16v3M12 4v16m-4 0h8',leaf:'M20 3C11 3 2 6 5 16c10 5 16-3 15-13ZM3 21l11-11',
@@ -519,9 +519,42 @@ const Studio=(()=>{
   return {font:P.journalSelectableFonts[n(part+'Font')].id,fontSize:n(part+'Size'),color:val(part+'Color'),
    textAlign:['left','center','right'][n(part+'Align')],bold:$('#'+part+0).checked,italic:$('#'+part+1).checked,underline:$('#'+part+2).checked};
  }
+ // Find a clear resting place for newly inserted content. Never reposition the user's other layers.
+ function openSpace(e){
+  if(!doc.elements.length||!['text','photo'].includes(e.type))return;
+  const W=doc.width,H=doc.height,pad=Math.min(W,H)*.045,gap=20;
+  const bounds=doc.elements.filter(o=>(o.opacity??1)>0).map(o=>{
+   const r=o.rotation*Math.PI/180,c=Math.abs(Math.cos(r)),s=Math.abs(Math.sin(r));
+   const w=c*o.w+s*o.h,h=c*o.h+s*o.w,margin=o.type==='photo'?gap+12:gap;
+   const x=o.x+(o.w-w)/2,y=o.y+(o.h-h)/2;
+   return {l:x-margin,r:x+w+margin,t:y-margin,b:y+h+margin,area:w*h};
+  });
+  let best;
+  for(const ratio of (e.type==='text'?[1]:[1,.85,.7,.55])){
+   const w=e.w*ratio,h=e.h*ratio;
+   const left=Math.max(0,Math.min(pad,(W-w)/2)),top=Math.max(0,Math.min(pad,(H-h)/2));
+   const xs=[(W-w)/2,left,W-w-left],ys=[(H-h)/2,top,H-h-top];
+   for(const o of bounds){xs.push(o.r,o.l-w);ys.push(o.b,o.t-h);}
+   for(const y of ys){
+    if(y<top||y+h>H-top+.01)continue;
+    for(const x of xs){
+     if(x<left||x+w>W-left+.01)continue;
+     let cost=(1-ratio)*2+Math.abs(x+w/2-W/2)/W+Math.abs(y+h/2-H*.53)/H;
+     for(const o of bounds){
+      const dx=Math.min(x+w,o.r)-Math.max(x,o.l),dy=Math.min(y+h,o.b)-Math.max(y,o.t);
+      if(dx>0&&dy>0)cost+=3+dx*dy/Math.max(1,Math.min(w*h,o.area))*20;
+      if(best&&cost>=best.cost)break;
+     }
+     if(!best||cost<best.cost)best={x,y,w,h,cost};
+    }
+   }
+  }
+  if(best)Object.assign(e,{x:best.x,y:best.y,w:best.w,h:best.h});
+ }
  function insert(e){
   if(doc.elements.length>=80)throw Error('本页素材较多，请新建一页。');
   place(e,doc.width/2,doc.height/2);
+  openSpace(e);
   doc.elements.push(e);selected=e.id;tool='';inspector='item';
  }
  function addAsset(item){
@@ -964,6 +997,7 @@ const Studio=(()=>{
     try{native.send(paperJpeg(c,.95).split(',')[1],key==='share');}catch(err){toast('请稍后再试');}
     return;
    }
+   case 'film':return Film.open(doc);
    case 'mix':return BookMix.edit(doc,num(),settings=>change(()=>{doc.playback=settings;}));
    case 'play':{
     const clip=doc.elements.find(o=>o.id===arg);

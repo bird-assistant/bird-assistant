@@ -74,6 +74,7 @@ function sheet(title,desc,actions){
 }
 function closeSheet(animate=false){
  BookMix.close();
+ Film.close();
  IdentityPhoto.clear();
  if(overlay.querySelector('.sign-in'))SocialUI.cancelAuth();
  Transfer.cancel();

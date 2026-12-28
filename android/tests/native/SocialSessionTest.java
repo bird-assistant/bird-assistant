@@ -154,6 +154,52 @@ final class SocialSessionTest {
         }catch(Social.Failure e){check(e.status==403,"wrong account status");}
     }
 
+    private static void film(String owner,int generation)throws Exception{
+        JSONObject args=new JSONObject().put("owner",owner);
+        JSONObject caps=client.call("movieCaps",args.toString(),generation);
+        check(caps.getBoolean("enabled")&&caps.getString("owner").equals(owner),"movie service unavailable");
+        java.awt.image.BufferedImage image=new java.awt.image.BufferedImage(128,128,java.awt.image.BufferedImage.TYPE_INT_RGB);
+        java.io.ByteArrayOutputStream raster=new java.io.ByteArrayOutputStream();
+        javax.imageio.ImageIO.write(image,"png",raster);
+        String ref=java.util.UUID.randomUUID().toString();
+        JSONObject page=new JSONObject().put("id","p1").put("elements",new org.json.JSONArray())
+                .put("backgroundImage",new JSONObject().put("src","bird-readonly:media-0"));
+        JSONObject doc=new JSONObject().put("title","测试").put("version",2).put("id","testbook")
+                .put("width",128).put("height",128).put("ratio","1:1").put("activePageId","p1").put("coverPageId","p1")
+                .put("elements",new org.json.JSONArray()).put("pages",new org.json.JSONArray().put(page));
+        JSONObject manifest=new JSONObject().put("kind",BookFile.KIND).put("version",3).put("document",doc)
+                .put("author","").put("created","2026-12-28T04:00:00Z").put("media",new org.json.JSONArray()
+                .put(new JSONObject().put("id","media-0").put("extension",".png")));
+        JSONObject payload=new JSONObject().put("manifest",manifest).put("paths",new org.json.JSONArray().put("0.png"))
+                .put("title","测试").put("source","testbook").put("ref",ref).put("seconds",5).put("consent",true);
+        String rendered=System.getenv("YUJI_RENDERED_FILM");
+        if(rendered!=null){
+            java.nio.file.Path json=java.nio.file.Paths.get(rendered,"manifest.json");
+            payload=new JSONObject(new String(java.nio.file.Files.readAllBytes(json),java.nio.charset.StandardCharsets.UTF_8));
+        }
+        java.io.File file=java.io.File.createTempFile("film",".bin"),result=null;
+        JournalMovie movie=new JournalMovie(client::token,value->check(value>=0&&value<=100,"invalid progress"));
+        try{
+            JSONObject job=movie.upload(file,payload,path->{
+                if(rendered==null)return new java.io.ByteArrayInputStream(raster.toByteArray());
+                if(!path.matches("[01][.]png"))throw new AssertionError("unexpected movie input");
+                return new java.io.FileInputStream(new java.io.File(rendered,path));
+            });
+            String id=job.getString("id");
+            args.put("id",id);
+            for(int i=0;i<60&&!job.getString("state").matches("ready|failed");i++){
+                Thread.sleep(260);job=client.call("movieStatus",args.toString(),generation);
+            }
+            check("ready".equals(job.getString("state")),"failed movie "+job.optString("errorCode"));
+            result=movie.download(file.getParentFile(),id);
+            check(result.length()>1000&&job.getDouble("duration")==(rendered==null?5:16),"movie missing");
+            if(rendered!=null)java.nio.file.Files.copy(result.toPath(),java.nio.file.Paths.get(rendered,"sample.mp4"),
+                    java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            client.call("movieRemove",args.toString(),generation);
+            check(client.call("movieStatus",args.toString(),generation).getString("state").equals("cancelled"),"cancel failed");
+        }finally{file.delete();if(result!=null)result.delete();}
+    }
+
     private static void cloud(String token)throws Exception{
         byte[] frame=new byte[120];frame[0]=(byte)255;frame[1]=(byte)216;frame[2]=(byte)255;
         CloudFrame connection=new CloudFrame();
@@ -314,7 +360,7 @@ final class SocialSessionTest {
             accountTools(generation,id,op.equals("pair"));
             pictures(generation,id,op.equals("pair"));
         }
-        if (runs == 0) {field(generation);ownObservations(generation,id);}
+        if (runs == 0) {film(id,generation);field(generation);ownObservations(generation,id);}
         if(op.equals("pair")){
             try{
                 client.call("observationLibrary",new JSONObject().put("owner",id).put("offset",0).toString(),generation);

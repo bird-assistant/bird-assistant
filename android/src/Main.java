@@ -92,6 +92,7 @@ public final class Main extends Activity {
     private EncounterStore encounters;
     private BookHub hub;
     private BookMix bookMix;
+    private MovieBridge films;
     private volatile boolean shelfBusy;
     private ShelfImport imported;
     static byte[] read(InputStream stream,int limit) throws IOException {
@@ -142,13 +143,14 @@ public final class Main extends Activity {
         }));
         hub=new BookHub(this,social);
         bookMix=new BookMix(this,hub);
+        films=new MovieBridge(this,social);
         shelf=new FieldShelf(getFilesDir());
         encounters=new EncounterStore(getFilesDir());
         store=new AtomicFile(new File(getFilesDir(),"field.json"));
         worker.execute(this::cleanupUnreferenced);
         File[] cached=getCacheDir().listFiles();
         if(cached!=null) for(File f:cached)
-            if(f.getName().startsWith("forum-")||(f.getName().startsWith("yuji-archive-")||f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(Transfers.ENCOUNTER_EXPORT)||f.getName().matches(BookFile.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
+            if(f.getName().startsWith("forum-")||(f.getName().startsWith("yuji-archive-")||f.getName().matches("(yuji|capture)-"+PHOTO)||f.getName().matches(Transfers.ENCOUNTER_EXPORT)||f.getName().matches(BookFile.NAME)||f.getName().matches(JournalMovie.NAME))&&System.currentTimeMillis()-f.lastModified()>86400000L) f.delete();
         FrameLayout root=new FrameLayout(this);
         geo=new MapAccess(this,m->event("fix",m));
         view=new WebView(this);
@@ -229,7 +231,7 @@ public final class Main extends Activity {
         discardArchive();
         clearStagedBook();clearClip();
         geo.enabled=false;viewport.clear();geo.finish(null);
-        online=false;stream.destroy();social.detach();
+        films.stop();online=false;stream.destroy();social.detach();
         hub.close();terrain.shutdownNow();cells.shutdownNow();sightings.shutdownNow();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
         view.destroy();super.onDestroy();
@@ -618,7 +620,8 @@ public final class Main extends Activity {
     }
     void give(File file,boolean share){
         boolean whole=file.getName().matches(BookFile.NAME);
-        String type=whole?"application/octet-stream":"image/jpeg";
+        boolean film=file.getName().matches(JournalMovie.NAME);
+        String type=film?"video/mp4":whole?"application/octet-stream":"image/jpeg";
         try {
             if(share){
                 Uri uri=Transfers.uri(file.getName());
@@ -629,7 +632,7 @@ public final class Main extends Activity {
             }else{
                 export=file.getName();
                 startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT).setType(type)
-                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,whole?"羽迹手帐.birdjournal":"羽迹手帐.jpg"),EXPORT);
+                    .addCategory(Intent.CATEGORY_OPENABLE).putExtra(Intent.EXTRA_TITLE,film?"羽迹手帐.mp4":whole?"羽迹手帐.birdjournal":"羽迹手帐.jpg"),EXPORT);
             }
         }catch(Exception ex){file.delete();error("无法打开分享或保存窗口。");}
     }
@@ -851,6 +854,13 @@ public final class Main extends Activity {
         @JavascriptInterface public void book(String op,String body){
             if(op!=null&&body!=null&&body.length()<=2000000)hub.command(op,body);
             else event("bookError","整本内容过大，请分册分享。");
+        }
+        @JavascriptInterface public boolean filmLayer(String id,int index,String base64){
+            return online&&social.token()!=null&&films.layer(id,index,base64);
+        }
+        @JavascriptInterface public void film(String op,String id,String body){
+            if("cancel".equals(op)||(online&&body!=null&&body.length()<=1200000))films.command(op,id,body);
+            else event("film"+id,"error422");
         }
         @JavascriptInterface public void bookAudio(String json){
             if(json==null||json.length()>1024)return;
@@ -1200,7 +1210,7 @@ public final class Main extends Activity {
         }
         @JavascriptInterface public void permission(boolean active){
             online=active;
-            if(!active){viewport.clear();stream.enable(false);social.forget();runOnUiThread(()->speechId=null);}
+            if(!active){films.stop();viewport.clear();stream.enable(false);social.forget();runOnUiThread(()->speechId=null);}
         }
         @JavascriptInterface public void copyText(String text){
             if(text==null||text.length()>8192)return;

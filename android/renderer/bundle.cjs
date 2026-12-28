@@ -71,6 +71,7 @@ const sharedMap=[
   ['travel/services/trip-advice','adviceHeading,adviceSections,adviceParagraphs'],
   ['travel/services/trip-plan','presentTrip'],
   ['travel/services/nearby-watch','nearbyEvidence,departureScene'],
+  ['field/services/library-motion','activeAtlasOrder,libraryJelly,sampleLibraryJelly,LIBRARY_JELLY_MS,atlasRailScroll'],
   ['field/services/recorded-atlas','atlasView,orderName,familyName']
 ]
 put('recorded-atlas',read(join(src,'field/services/recorded-atlas.ts'))

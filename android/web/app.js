@@ -460,7 +460,7 @@ function render(scroll=0,returning=false){
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:Library.birdList};
  root.innerHTML=page==='home'?home(oldPage!=='home'):screens[page]();
- if(page==='guide')GuideLibrary.bind();
+ if(page==='guide')GuideLibrary.bind();else GuideLibrary.leave();
  if(page==='home')HomeCover.bind();
  Studio.mount();Reading.paint();SharedPages.mount();
  if(page==='plan'){planBaseline=fromMap?'':JSON.stringify(planForm());targets();}
@@ -617,10 +617,10 @@ function act(action){
  }
  case 'bird':{
   const b=BirdIndex.all()[i];if(!b)return;
-  if(page==='home')return FieldPages.bird(BirdIndex.find(b.id)||b);
+  if(page==='home'||page==='guide'&&native.fieldRead&&!historyStack.some(t=>['edit','identify'].includes(t[0])))return FieldPages.bird(BirdIndex.find(b.id)||b);
   chosen=i;BirdIndex.visit(b.id);return go('bird');
  }
- case 'moreBirds':pageOffset+=40;$('#results').innerHTML=results();return;
+ case 'moreBirds':return GuideLibrary.more();
  case 'star':
   if(patch({stars:star(chosen)?data.stars.filter(n=>n!==chosen):[chosen,...data.stars]})){
    const saved=star(chosen);

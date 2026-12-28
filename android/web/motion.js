@@ -88,12 +88,35 @@ const Motion=(()=>{
  // Rebuilding a view for a network response can replace every DOM node.
  const rails='.elastic,.kit-dock .tabs,.gl-tools>div,.received-tabs,.fl-tabs,.field-segments,.look-tabs,.gl-layout aside';
  const pill='.fl-tabs,.field-segments,.look-tabs';
+ // Use the exact 16 mini-program samples. The two edges travel together on
+ // long jumps and retarget from the currently rendered span on interruption.
+ function orderSegment(track,buttons,index,play){
+  track.classList.add('with-rail');
+  let mark=track.querySelector('.rail');
+  if(!mark){
+   mark=document.createElement('i');mark.className='rail';mark.setAttribute('aria-hidden','true');track.prepend(mark);
+  }
+  const from=Number(mark.dataset.index),height=buttons[index].offsetHeight,count=buttons.length;
+  if(play&&from===index&&mark.rowHeight===height)return;
+  if(mark.flight)mark.flight.cancel();
+  mark.dataset.index=index;mark.rowHeight=height;
+  mark.style.height=height+'px';mark.style.top=buttons[index].offsetTop+'px';
+  if(!play||less()||!mark.animate||!Number.isFinite(from)){mark.path=null;return;}
+  const path=mark.path=FieldKit.libraryJelly(from,index,count,performance.now(),mark.path);
+  const duration=FieldKit.LIBRARY_JELLY_MS;
+  const frames=[];
+  for(let i=0;i<=16;i++){
+   const v=FieldKit.sampleLibraryJelly(path,path.at+duration*i/16);
+   frames.push({transform:'translate3d(0,'+((v.position-index)*height)+'px,0) scaleY('+v.span+')'});
+  }
+  mark.flight=playEffect(mark,frames,{duration,easing:'linear'});
+ }
  function segment(track,play=true){
   if(!track||!track.clientWidth)return;
   const buttons=Array.from(track.querySelectorAll('button'));
   const active=buttons.findIndex(b=>b.matches('[aria-pressed=true],[aria-current=true],.current'));
   if(active<0)return;
-  const vertical=track.matches('.gl-layout aside');
+  if(track.matches('.gl-layout aside'))return orderSegment(track,buttons,active,play);
   const filled=track.matches(pill),tools=track.matches('.kit-dock .tabs');
   const key=track.dataset.track||(tools?'tools':track.matches('.gl-tools>div')?'guide':track.className.split(' ')[0]);
   const id=page+'_'+key,old=previous.get(id);
@@ -103,13 +126,13 @@ const Motion=(()=>{
   if(!rail){
    rail=document.createElement('i');rail.className='rail';rail.setAttribute('aria-hidden','true');track.prepend(rail);
   }
-  const b=buttons[active],half=vertical?b.offsetHeight/2:filled?b.offsetWidth/2:tools?18:Math.min(b.offsetWidth*.38,32);
-  const center=vertical?b.offsetTop+half:b.offsetLeft+b.offsetWidth/2,goal=[center-half,center+half];
+  const b=buttons[active],half=filled?b.offsetWidth/2:tools?18:Math.min(b.offsetWidth*.38,32);
+  const center=b.offsetLeft+b.offsetWidth/2,goal=[center-half,center+half];
   const width=track.clientWidth,now=performance.now();
   if(play&&old&&rail.dataset.index===String(active)&&old.width===width&&old.goal[0]===goal[0]&&!less())return;
   if(rail.flight)rail.flight.cancel();
-  rail.style[vertical?'top':'left']=goal[0]+'px';
-  rail.style[vertical?'height':'width']=(2*half)+'px';rail.dataset.index=active;
+  rail.style.left=goal[0]+'px';
+  rail.style.width=(2*half)+'px';rail.dataset.index=active;
   const moving=play&&!less()&&rail.animate&&old&&old.width===width&&old.count===buttons.length;
   let trip=null;
   if(moving&&old.i!==active){
@@ -119,7 +142,7 @@ const Motion=(()=>{
   }else if(moving&&old.trip&&old.i===active&&now<old.trip.at+old.trip.ms+old.trip.lag)trip=old.trip;
   previous.set(id,{i:active,width,count:buttons.length,goal,trip});
   if(!trip)return;
-  const remaining=trip.at+trip.ms+trip.lag-now,frames=[],axis=vertical?'Y':'X';
+  const remaining=trip.at+trip.ms+trip.lag-now,frames=[],axis='X';
   for(let i=0;i<=22;i++){
    const [l,r]=sample(trip,now+remaining*i/22);
    frames.push({transform:'translate'+axis+'('+(l-goal[0])+'px) scale'+axis+'('+((r-l)/(2*half))+')'});

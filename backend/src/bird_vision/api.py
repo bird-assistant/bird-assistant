@@ -36,6 +36,7 @@ from bird_vision.schemas import (
     CreateSessionRequest,
     CreateSessionResponse,
     FrameAcceptedResponse,
+    FrameResultEvent,
     HealthResponse,
     ModelInfo,
     OccurrenceCachePrepareRequest,
@@ -147,7 +148,7 @@ async def readiness(request: Request) -> Response:
             backend="session-manager",
             device=detector.device,
             ready=sessions.ready,
-            details={"last_error": sessions.last_inference_error},
+            details={"last_error": sessions.last_inference_error, "frame_result_v1": True},
         ),
     ]
     ready = all(model.ready for model in models)
@@ -437,9 +438,31 @@ async def delete_session(
     return Response(status_code=204)
 
 
+async def _matching_frame(queue, session_id: str, frame_id: str) -> JSONResponse:
+    """The normal WS consumer and the bounded HTTP consumer see the same tracked result."""
+    try:
+        async with asyncio.timeout(3.5):
+            while True:
+                event = await queue.get()
+                if event.get("session_id") != session_id:
+                    continue
+                kind = event.get("type")
+                if kind == "vision.session.closed":
+                    raise ServiceError("SESSION_CLOSED", "vision session has closed", 409)
+                if event.get("frame_id") != frame_id:
+                    continue
+                if kind == "vision.frame.result":
+                    return JSONResponse(content=event, headers={"Cache-Control": "private,no-store"})
+                if kind in ("vision.frame.dropped", "vision.frame.error"):
+                    raise ServiceError("FRAME_UNAVAILABLE", "frame could not be processed", 503)
+    except TimeoutError as exc:
+        raise ServiceError("FRAME_TIMEOUT", "no result before frame deadline", 504) from exc
+
+
 @router.post(
     "/api/v1/vision/sessions/{session_id}/frames",
     response_model=FrameAcceptedResponse,
+    responses={200: {"model": FrameResultEvent}},
     status_code=202,
     tags=["realtime vision"],
 )
@@ -456,7 +479,8 @@ async def submit_frame(
     capture_time_precision: Annotated[Literal["exact", "date", "month", "unknown"], Form()] = "exact",
     latitude: Annotated[float | None, Form(ge=-90.0, le=90.0)] = None,
     longitude: Annotated[float | None, Form(ge=-180.0, le=180.0)] = None,
-) -> FrameAcceptedResponse:
+    wait_for_result: bool = False,
+) -> FrameAcceptedResponse | JSONResponse:
     settings = request.app.state.settings
     manager = request.app.state.sessions
     session = manager.get(session_id, principal.subject)
@@ -498,6 +522,7 @@ async def submit_frame(
             )
     session = manager.reserve_frame(session_id, principal.subject, frame_id, admitted=True)
     committed = False
+    queue = None
     image = None
     try:
         data = await frame.read(settings.max_image_bytes + 1)
@@ -561,11 +586,18 @@ async def submit_frame(
             coordinate_source=coordinate_source,
             capture_time_precision=capture_time_precision,
         )
+        if wait_for_result:
+            # Subscribe before the worker can publish, even on very fast backends.
+            queue = manager.subscribe(session_id, principal.subject)
         replaced = await manager.submit_reserved(
             session_id, principal.subject, job, request.state.upload_reservation
         )
         committed = True
+        if queue is not None:
+            return await _matching_frame(queue, session_id, frame_id)
     finally:
+        if queue is not None:
+            manager.unsubscribe(session_id, queue)
         await frame.close()
         if not committed:
             if image is not None:

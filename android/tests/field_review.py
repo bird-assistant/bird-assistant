@@ -1,4 +1,4 @@
-"""Offline 0.5.18/19 visual review. Run field.py on both revisions and field_map.py on 0.5.19.
+"""Offline 0.5.19/20 visual review. Run field.py on both revisions and field_map.py on 0.5.20.
 Run the flows listed in routes.py, observations.py top_slots.py and motion_frames.py on the new build."""
 import argparse
 import base64
@@ -23,7 +23,7 @@ windows = {393: '393 × 890 · 浅色', 320: '320 × 568 · 深色', 812: '812 �
 def build(previous, current, output, cache):
     cache.mkdir(parents=True, exist_ok=True)
     files = {}
-    for tag, root in [('18', previous), ('19', current)]:
+    for tag, root in [('19', previous), ('20', current)]:
         for name in names:
             for width in sizes:
                 for mode in ('light', 'dark'):
@@ -39,14 +39,24 @@ def build(previous, current, output, cache):
         key = 'extra-' + str(len(extra))
         extra[key] = [group, caption]
         files[key] = root / (path + '.png')
-    for path, label in [('account/393-center','鸟友号'), ('account/393-edit','资料和隐私'), ('account/393-days','签到'),
-                        ('account/393-avatar-preview','公开头像'), ('account/393-cover-preview','主页封面'),
-                        ('account/393-withdraw','撤回投稿'), ('writing/393-dictation','语音转文字'),
-                        ('writing/393-citations','随手记问答'), ('writing/393-proposal','手帐润色'),
-                        ('mixer/393-edit','音轨'), ('film/393-reader','阅读手帐'), ('film/393-scope','影片范围'),
-                        ('film/393-save','导出影片'), ('observations/393-light-batch','批量保存'),
-                        ('observations/393-light-revise','修改私人观察'), ('walk/393-11','操作引导')]:
-        sample('0.5.19 新增', label, path)
+    for path, label in [('walk/393-invite','首页入口'),('walk/393-chapters','章节选择'),('walk/320-resume','继续入门'),
+                        ('walk/393-06','鸟讯与观察'),('walk/393-11','手帐与分享'),('walk/393-41','实时识别'),
+                        ('walk/393-62','编辑与排版'),('walk/393-23','照片正面'),('walk/393-24','翻面看参数'),
+                        ('walk/812-24','横屏导览'),('post-shelf/393-options','本机存稿入口'),('post-shelf/320-confirm','保存前说明'),
+                        ('post-shelf/393-list','本机副本'),('compare-media/393-switched','对比图集'),
+                        ('compare-media/320-three','三鸟对照'),('compare-media/673-local','关联录音')]:
+        sample('0.5.20 新增',label,path)
+    chapters=['鸟讯地图','手帐与分享','鸟友与消息','观察与随手记','拍照与识别','图鉴与出行','编辑与排版','外观与账号','备份与找回']
+    for w in (393,320,812,673):
+        for phase, label in [('invite','首页入口'),('resume','断点续看'),('chapters','章节选择')]:
+            sample('操作引导 · '+str(w),label,f'walk/{w}-{phase}')
+        for i, count in enumerate([7,4,6,5,7,7,5,5,8]):
+            for j in range(count):
+                sample('操作引导 · '+str(w),chapters[i]+' · '+str(j+1),f'walk/{w}-{i}{j}')
+        for key, label in [('options','操作'),('confirm','确认保存'),('list','本机存稿'),('delete','确认删除')]:
+            sample('发帖存稿 · '+str(w),label,f'post-shelf/{w}-{key}')
+        for key, label in [('local','本机资料'),('both','参考图'),('switched','独立翻图'),('three','三栏')]:
+            sample('鸟种对比 · '+str(w),label,f'compare-media/{w}-{key}')
     for w in (393,320,812,412):
         for k, label in [('center','鸟友号'),('edit','公开资料'),('days','签到'),('badges','徽章'),
                          ('avatar-crop','头像裁切'),('avatar-preview','头像预览'),('cover-crop','封面裁切'),
@@ -61,10 +71,6 @@ def build(previous, current, output, cache):
             sample('手帐影音 · '+str(w),label,f'mixer/{w}-{k}')
         for k, label in [('reader','原册'),('scope','选择内容'),('queued','生成任务'),('save','保存影片')]:
             sample('手帐影音 · '+str(w),label,f'film/{w}-{k}')
-        for i, labels in enumerate([['观察地图','查找','筛选','工具'],['新建','手帐封面','鸟友手帐'],
-                                    ['讨论','会话','鸟友号'],['观察','随手记','本机存储']]):
-            for j, label in enumerate(labels):
-                sample('操作引导 · '+str(w),label,f'walk/{w}-{i}{j}')
     for path, (entry, focus, location, scope) in inventory().items():
         sample('小程序入口', path, focus or 'field/360-light-' + entry)
     # These comparisons include the actual interaction, beyond the generic
@@ -74,8 +80,8 @@ def build(previous, current, output, cache):
             key = 'sighting-motion/' + tag + '-' + phase
             old = previous.parent / (key + '.png')
             if old.exists():
-                sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.18', str(old.absolute().with_suffix('')))
-            sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.19', key)
+                sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.19', str(old.absolute().with_suffix('')))
+            sample('鸟讯定位对照', tag[:3]+' · '+name+' · 0.5.20', key)
     for width in (360, 320, 393, 720, 812):
         for phase, name in [('feed','单图预览'),('grid','多图与音频'),('collection','本页图集'),
                             ('detail','原比例照片'),('turn','翻面看参数'),('zoom','全屏浏览'),
@@ -83,8 +89,8 @@ def build(previous, current, output, cache):
             key = f'geometry/{width}-{phase}'
             old = previous.parent / (key + '.png')
             if old.exists() and phase in ('grid','guide','feed','detail'):
-                sample('媒体对照 · '+str(width), name+' · 0.5.18', str(old.absolute().with_suffix('')))
-            sample('媒体对照 · '+str(width), name+' · 0.5.19', key)
+                sample('媒体对照 · '+str(width), name+' · 0.5.19', str(old.absolute().with_suffix('')))
+            sample('媒体对照 · '+str(width), name+' · 0.5.20', key)
     for w in (320,360,812):
         sample('媒体对照 · '+str(w), '局部重试', f'geometry/{w}-retry')
     for w in (360,320,393,812):

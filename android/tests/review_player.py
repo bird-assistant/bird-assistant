@@ -10,19 +10,19 @@ def check(page, width, height, out):
     page.click('#pages')
     page.select_option('#group', '小程序入口')
     assert page.locator('#grid button').count() == 41
-    if width == 320 and page.evaluate("groups.get('鸟讯定位对照')[0][1].endsWith('0.5.18')"):
+    if width == 320 and page.evaluate("groups.get('鸟讯定位对照')[0][1].endsWith('0.5.19')"):
         page.select_option('#group', '鸟讯定位对照')
         page.locator('#grid button').first.click()
         page.click('#opposite')
-        assert '0.5.19' in page.locator('#focusTitle').inner_text()
+        assert '0.5.20' in page.locator('#focusTitle').inner_text()
         page.click('#opposite')
-        assert '0.5.18' in page.locator('#focusTitle').inner_text()
+        assert '0.5.19' in page.locator('#focusTitle').inner_text()
         box = page.locator('#large').bounding_box()
         page.mouse.move(box['x'] + box['width'] * .8, box['y'] + box['height'] / 2)
         page.mouse.down()
         page.mouse.move(box['x'] + box['width'] * .2, box['y'] + box['height'] / 2, steps=4)
         page.mouse.up()
-        assert '0.5.19' in page.locator('#focusTitle').inner_text()
+        assert '0.5.20' in page.locator('#focusTitle').inner_text()
         page.keyboard.press('Escape')
     page.select_option('#group', '361x644 · 浅色')
     page.locator('#grid button').first.click()
@@ -75,8 +75,10 @@ def main(file):
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.set_default_timeout(15000)
         page.goto(file.resolve().as_uri())
-        assert page.locator('#group').input_value() == '0.5.19 新增'
+        assert page.locator('#group').input_value() == '0.5.20 新增'
         assert page.locator('#grid button').count() == 16
+        page.select_option('#group','操作引导 · 393')
+        assert page.locator('#grid button').count() == 57
         page.select_option('#group', '全部界面')
         assert page.locator('#grid button').count() == 41
         assert page.evaluate('Object.keys(s.routes).length === 41 && Object.values(s.keys).every(i=>!!s.images[i])')

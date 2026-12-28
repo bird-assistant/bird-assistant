@@ -783,6 +783,7 @@ function act(action){
  }
 }
 function stopNetwork(){
+ FieldPages.forgetGuides();
  Recognition.cancelOnline();SoundEvidence.cancelOnline();
  Atlas.reset();SocialUI.reset();historyStack=historyStack.filter(([p])=>!['thread','inbox','composePost','post','flock'].includes(p));
  requestID++;pending=failed=online=false;native.permission(false);network={};feedMode='list';

@@ -69,6 +69,33 @@ const BirdIndex=(()=>{
 const FieldPages=(()=>{
  const pages=[];
  const canRead=()=>!!(online&&native.fieldRead);
+ // Share public species metadata across calendar, map, library and comparison.
+ // Location queries and account activity never enter this cache.
+ const cards=new Map(),loads=new Map();
+ function forgetGuides(){cards.clear();loads.clear();}
+ function cached(id){
+  const entry=cards.get(id);
+  if(!entry||!canRead())return;
+  if(entry.until<=Date.now()){cards.delete(id);return;}
+  cards.delete(id);cards.set(id,entry);
+  return entry.value;
+ }
+ function readGuide(id){
+  if(loads.has(id))return loads.get(id);
+  const task=Atlas.read('bird',{id}).then(card=>{
+   if(!canRead()||loads.get(id)!==task||card.id!==id)throw Error();
+   // Keep only the names in the persistent taxonomy index.
+   const {guide,...meta}=card;
+   const value={...BirdIndex.add([meta])[0],guide};
+   if(guide){
+    cards.set(id,{value,until:Date.now()+300000});
+    if(cards.size>8)cards.delete(cards.keys().next().value);
+   }
+   return value;
+  }).finally(()=>{if(loads.get(id)===task)loads.delete(id);});
+  loads.set(id,task);
+  return task;
+ }
  const status=t=>'<p class="field-status" role="status">'+esc(t)+'</p>';
  const current=()=>pages[pages.length-1];
  const active=()=>!!pages.length;
@@ -324,7 +351,10 @@ const FieldPages=(()=>{
    // Attribute the author without printing a whole Flickr URL in the caption.
    const match=String(by).match(/^https?:\/\/(?:www\.)?flickr\.com\/photos\/([^/?#]+)/i);
    if(match)by='Flickr · '+match[1];
-   return '<div class="photo-by"'+(i?' hidden':'')+'><small>'+esc([by,p.license].filter(Boolean).join(' · '))+
+   const licence=String(p.license||'');
+   const normal=v=>v.toLowerCase().replace(/[\s-]/g,'');
+   const shownLicence=licence&&normal(by).endsWith(normal(licence))?'':licence;
+   return '<div class="photo-by"'+(i?' hidden':'')+'><small>'+esc([by,shownLicence].filter(Boolean).join(' · '))+
     '</small>'+link(f,p.sourceUrl||(/^https?:/.test(p.credit)?p.credit:''),'照片来源')+link(f,p.licenseUrl,'许可')+'</div>';
   });
   return '<div class="photo-run"><div class="guide-film" aria-label="参考照片">'+pics.map((p,i)=>
@@ -333,6 +363,8 @@ const FieldPages=(()=>{
  }
  function bird(b,initial=0){
   if(!b)return toast('这条记录尚未确定鸟种');
+  const priorCard=cached(b.id);
+  if(priorCard)b=priorCard;
   const f=push('鸟种资料','inspector');
   f.localFirst=!b.guide||canRead()||!online;f.b=b;f.places=[];f.related=[];f.links=[];f.offset=0;
   BirdIndex.visit(b.id);
@@ -509,17 +541,16 @@ const FieldPages=(()=>{
    }
    f.busy=true;notice.innerHTML=status('正在加载参考资料…');
    try{
-    const card=await Atlas.read('bird',{id:b.id});
-    if(!pages.includes(f))return;
-    if(card.id!==b.id)throw Error();
-    f.b=BirdIndex.add([{...b,...card}])[0];f.busy=false;paint();
+    const card=await readGuide(b.id);
+    if(!pages.includes(f)||!canRead())return;
+    f.b={...b,...card};f.busy=false;paint();
     if(f.tab!==1)switchTab(f.tab,true);
     notice.innerHTML='';
    }catch{if(pages.includes(f))notice.innerHTML=status('在线资料未能加载')+btn('fp:retry','重试','secondary');}
    finally{f.busy=false;}
   };
   f.switchTab=switchTab;f.paint=()=>{paint();present();if(!f.tab)switchTab(0,true);};
-  paint();switchTab(initial);f.load();
+  paint();switchTab(initial);if(!priorCard)f.load();
  }
  function act(arg){
   const [cmd,value]=arg.split(','),i=+value,f=current();if(!f)return;
@@ -594,5 +625,5 @@ const FieldPages=(()=>{
   if(e.shiftKey&&focus===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&focus===last){e.preventDefault();first.focus();}
  });
- return {push,back,pop,active,current,sequence,record,bird,act,link,status,motion,coord,presentPost,copy};
+ return {push,back,pop,active,current,sequence,record,bird,act,link,status,motion,coord,presentPost,copy,forgetGuides};
 })();

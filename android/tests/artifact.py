@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib, json, subprocess, os
 base=Path(__file__).resolve().parents[1]
-apk=base/'.build/Yuji-0.5.22.apk'
+apk=base/'.build/Yuji-0.5.23.apk'
 bt=Path(os.environ.get('BUILD_TOOLS',str(Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0')))
 with ZipFile(apk) as z:
     assert z.testzip() is None
@@ -44,8 +44,8 @@ with ZipFile(apk) as z:
     assert z.read('classes.dex').startswith(b'dex\n')
     assert Image.open(BytesIO(z.read('assets/yuji.png'))).convert('RGBA').tobytes()==Image.open(BytesIO(z.read('res/drawable-nodpi-v4/yuji.png'))).convert('RGBA').tobytes()
 info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),'dump','badging',str(apk)]).decode()
-app="cn.yuji.field.studio"+{"1":".preview","lab":".lab"}.get(os.getenv("YUJI_PREVIEW"),"")
-assert f"package: name='{app}' versionCode='31' versionName='0.5.22'" in info
+app="cn.yuji.field.studio"+{"1":".preview","lab":".lab","field":".field"}.get(os.getenv("YUJI_PREVIEW"),"")
+assert f"package: name='{app}' versionCode='32' versionName='0.5.23'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
 assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA","android.permission.RECORD_AUDIO","android.permission.POST_NOTIFICATIONS","android.permission.ACCESS_NETWORK_STATE"}
 print('Passed packaged files, model label mapping, platform and permission checks')

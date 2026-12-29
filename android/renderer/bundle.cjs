@@ -38,6 +38,10 @@ for(const id of units){
   }
   put(id,s)
 }
+// Compile the mini-program's validation and application rules, without its wx transport.
+const editors=['assistant-goals','assistant-context','assistant-plan']
+for(const id of editors)put(id,read(join(src,'journal/services',id+'.ts')).replaceAll('../../services/','./'))
+put('post-writing',read(join(src,'services/post-writing.ts')))
 put('writing',read(join(src,'journal/services/journal-writing.ts')).replace(/\.\.\/\.\.\/services\//g,'./'))
 put('erase-part',read(join(src,'journal/services/erase-part.ts')).replace('../../services/journal-ink','./journal-ink'))
 put('map-model','export const clamp=(x:number,min:number,max:number)=>Math.min(max,Math.max(min,x));')
@@ -52,7 +56,7 @@ import {journalPages} from './journal-book'
 import {journalFonts,journalDecorations} from './journal-appearance'
 import {mediaElement,cleanJournalClip} from './journal-media-model'
 export `+projection.replace('function clean(', 'function portableJournal('))
-put('index',units.concat(['writing','portable','canvas' ,'presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
+put('index',units.concat(editors,['post-writing','writing','portable','canvas' ,'presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
 require('esbuild').buildSync({entryPoints:[join(dir,'index.ts')],bundle:true,globalName:'PaperKit',target:'chrome66',platform:'browser',outfile:join(out,'paper.js')})
 // Bundle the same projection, selection and evidence rules as the field map.
 // Keep WeChat page controllers, session management and storage out of the APK.

@@ -302,6 +302,33 @@ final class SocialSessionTest {
         }finally{stream.destroy();}
     }
 
+    // Replay the actual WebView contract. Only replace the fixture account identity.
+    private static void browserRequests(int gen)throws Exception{
+        String folder=System.getenv("YUJI_WRITING_CASES");
+        if(folder==null || folder.isEmpty())return;
+        for(String name:new String[]{"page","forum","story","caption"}){
+            java.nio.file.Path path=java.nio.file.Paths.get(folder,name+".json");
+            JSONObject brief=new JSONObject(java.nio.file.Files.readString(path));
+            String op="page".equals(name)?"pageAssist":"forum".equals(name)?"forumWriting":"journalAI";
+            JSONObject payload="journalAI".equals(op)?brief:new JSONObject().put("brief",brief);
+            payload.put("owner",client.member());
+            JSONObject reply=client.call(op,payload.toString(),gen);
+            check(brief.getString("requestId").equals(reply.getString("requestId")),name+" request ID");
+            if("page".equals(name)){
+                String id=brief.getJSONArray("elements").getJSONObject(0).getString("id");
+                check(id.equals(reply.getJSONArray("changes").getJSONObject(0).getString("id")),"text alias");
+                continue;
+            }
+            JSONArray receipt=reply.getJSONArray("imageReceipt"),sent=brief.getJSONArray("images");
+            check(receipt.length()==sent.length(),name+" image count");
+            for(int i=0;i<sent.length();i++)
+                check(receipt.getString(i).equals(sent.getJSONObject(i).getString("id")),name+" image receipt");
+            if("story".equals(name))
+                check(reply.getJSONArray("captions").getJSONObject(0).getString("id").equals("p1"),"note ordering");
+            if("forum".equals(name))check(reply.getString("title").equals("清晨辨鸟"),"forum title");
+            if("caption".equals(name))check(reply.getString("body").equals("停在枝头"),"caption");
+        }
+    }
     private static void writing(int gen)throws Exception{
         String ref="11112222333344445555666677778888";
         JSONObject ask=new JSONObject().put("requestId",ref).put("question","清晨看到了什么？")
@@ -332,6 +359,7 @@ final class SocialSessionTest {
             }catch(Social.Failure e){check(e.status==403,"paired account consent");}
         }else{
             check(client.call("forumWriting",payload.toString(),gen).getString("title").equals("岸边"),"forum request");
+            browserRequests(gen);
             java.awt.image.BufferedImage photo=new java.awt.image.BufferedImage(80,90,java.awt.image.BufferedImage.TYPE_INT_RGB);
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();
             javax.imageio.ImageIO.write(photo,"jpeg",bytes);

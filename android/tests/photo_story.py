@@ -1,5 +1,6 @@
 """Real Android assets in Chromium. A deterministic vision response in reversed photo order."""
 import os
+from writing_cases import capture
 from playwright.sync_api import sync_playwright
 from fixtures import mock, handler, assets
 from field_samples import account, seed
@@ -80,6 +81,7 @@ def run(browser,legacy):
     use=p.locator('.caption-help .quill-actions button').last
     assert use.is_disabled()
     p.fill('#captionReply','鸟停在枝头')
+    capture("caption", ev("single"))
     shot('caption-review');use.click()
     assert p.input_value('#kitBody')=='鸟停在枝头' and ev('data.books[0]')==old
     tap('close')
@@ -119,6 +121,7 @@ def run(browser,legacy):
       j.images.every((im,i)=>im.id==='p'+i&&im.dataUrl.startsWith('data:image/jpeg;')&&!im.path)&&
       j.images.length===2&&!/不外发|照片原名|私人记录|[.]jpg/.test(j.prompt))""")
     assert ev('data.books[0]')==old
+    capture("story", ev("jobs23[jobs23.length-1]"))
     shot('cover')
     plan('jump1');ready();shot('inside')
     assert "倒影" in p.inner_text("#storyExcerpt")

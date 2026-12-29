@@ -1,5 +1,6 @@
 """Drive the real editor with a controlled provider. Never call a deployed AI service."""
 import os
+from writing_cases import capture
 from playwright.sync_api import sync_playwright
 from fixtures import assets, mock, handler
 from field_samples import seed, account
@@ -108,6 +109,7 @@ def run(b,w,h,dark):
         b.context.pages.length===1&&b.context.pages[0].text.includes('清晨')&&b.goal.keepTypography&&b.goal.maxBodyChars===400)""")
     assert p.locator('.quill-delta').count()==2
     assert ev("data.books[0]")==before
+    if w == 393: capture("page", ev("aiCalls[aiCalls.length-1]"))
     shot('review')
     action('看原稿');p.wait_for_selector('.quill-stage[data-ready=base]')
     assert p.locator('.quill-actions button').last.is_disabled()
@@ -171,6 +173,7 @@ def run(b,w,h,dark):
       !JSON.stringify(v).includes('staged/'))""")
     assert p.input_value('#discussionText').endswith('隐去此处')
     assert all(token in p.inner_text('#postChecks') for token in ['一只','两只','不确定性'])
+    if w == 393: capture("forum", ev("aiCalls[aiCalls.length-1]"))
     shot('proposal')
     p.fill('#suggestBody','疑似两只白鹭，能帮忙辨认吗？')
     assert not ev('data.savedWriting')

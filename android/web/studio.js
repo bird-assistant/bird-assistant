@@ -516,6 +516,14 @@ const Studio=(()=>{
    '<textarea class="top" id="kitBody" aria-label="正文" placeholder="记下此刻…" maxlength="800" rows="3">'+esc(e.text)+'</textarea>'+
    (SocialUI.own()?'<div class="writing-tools">'+(native.speech?btn('writeCloud:kitBody','听写','','mic'):'')+btn('writeCloud:polish','AI 改写','','edit')+'</div>':'')+
    part('title','标题样式',!!e.title)+part('body','正文样式',!e.title)+b('write','应用文字','primary top'));
+  if(SocialUI.own()&&doc.elements.some(el=>el.type==='photo')){
+   const host=$('#kitBody').parentNode.querySelector('.writing-tools');
+   host.classList.add('with-caption');
+   const anchor=document.createElement('button'),origin=doc;
+   anchor.id='captionHelp';anchor.innerHTML=icon('image',17)+'写图注';
+   anchor.onclick=()=>CaptionWriter.open(origin,e,styleFor('body'),()=>page==='studio'&&origin===doc);
+   host.appendChild(anchor);
+  }
  }
  function styleFor(part){
   return {font:P.journalSelectableFonts[n(part+'Font')].id,fontSize:n(part+'Size'),color:val(part+'Color'),

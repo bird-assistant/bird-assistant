@@ -598,7 +598,9 @@ final class Social {
                 if(!member.equals(p.optString("owner")))throw new Failure(403);
                 p.remove("owner");
                 String id=segment(p.getString("requestId"),"journal-[a-z0-9]+-[a-z0-9]{1,6}");
-                if(p.getInt("version")!=1||!p.getString("purpose").equals("照片手帐")||
+                boolean caption=p.getString("purpose").equals("照片说明");
+                if(caption&&(p.getInt("maxChars")!=20||p.getJSONArray("images").length()!=1))throw new Failure(422);
+                if(p.getInt("version")!=1||!(caption||p.getString("purpose").equals("照片手帐"))||
                    p.getJSONArray("images").length()>4)throw new Failure(422);
                 JSONObject result=request("POST","android/journal/suggestions",secret,p);
                 if(!id.equals(result.optString("requestId"))||result.optInt("version")!=1)throw new Failure(409);

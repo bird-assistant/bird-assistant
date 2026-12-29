@@ -342,6 +342,9 @@ final class SocialSessionTest {
                       .put("dataUrl","data:image/jpeg;base64,"+java.util.Base64.getEncoder().encodeToString(bytes.toByteArray()))));
             JSONObject response=client.call("journalAI",journal.toString(),gen);
             check(response.getJSONArray("captions").getJSONObject(0).getString("note").equals("水鸟收起了翅膀。"),"illustrated journal");
+            journal.put("purpose","照片说明").put("maxChars",20)
+                .put("prompt",new JSONObject().put("destination","仅修改所选图注").put("captionLimit",12).toString());
+            check(client.call("journalAI",journal.toString(),gen).getString("body").equals("停在枝头"),"one caption");
             try{
                 client.call("journalAI",journal.put("owner","other").toString(),gen);
                 throw new AssertionError("accepted a journal from a different account");

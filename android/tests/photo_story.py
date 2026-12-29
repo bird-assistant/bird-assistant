@@ -10,8 +10,14 @@ reply = """()=>{
  const base=Field.social;
  window.jobs23=[];
  Field.social=(op,args,id)=>{
+  if(op==='writingCaps')return setTimeout(()=>receive('account'+id,JSON.stringify({result:{version:1,configured:true}})),12);
   if(op!=='journalAI')return base(op,args,id);
   const data=JSON.parse(args);
+  if(data.purpose==='照片说明'){
+   window.single=data;
+   return setTimeout(()=>receive('account'+id,JSON.stringify({result:{version:1,requestId:data.requestId,
+     title:'',body:'翠鸟停在细枝上',imageReceipt:['p0'],design:{style:'nature',variant:1}}})),30);
+  }
   jobs23.push(data);
   const response={version:1,requestId:data.requestId,imageReceipt:data.images.map(m=>m.id),title:'水岸两瞥',body:'鸳鸯游过水面，翠鸟停在枝头。',
    design:{style:'nature',variant:1,layout:'columns',font:'hand',ink:'#19473e'},
@@ -61,6 +67,22 @@ def run(browser,legacy):
     tap('sd:new');tap('sd:check.0');tap('sd:check.1');p.fill('#bookTitle','不外发的书名')
     tap('sd:create');p.wait_for_selector('#artboard[data-ready=yes]')
     old=ev('data.books[0]')
+    tap('sd:text');p.fill('#kitBody','图注原文不发送')
+    p.click('#captionHelp')
+    p.locator('.caption-strip button').last.click()
+    p.fill('#captionRequest','只写姿态。')
+    shot('caption')
+    p.click('.caption-help .quill-actions button')
+    p.wait_for_selector('#captionReply')
+    assert ev("single.images.length===1&&single.images[0].id==='p0'&&JSON.parse(single.prompt).captionLimit<=20&&!/照片原名|图注原文|[.]jpg|不外发/.test(single.prompt)")
+    assert p.input_value('#kitBody')=='图注原文不发送'
+    p.fill('#captionReply','水岸'*15)
+    use=p.locator('.caption-help .quill-actions button').last
+    assert use.is_disabled()
+    p.fill('#captionReply','鸟停在枝头')
+    shot('caption-review');use.click()
+    assert p.input_value('#kitBody')=='鸟停在枝头' and ev('data.books[0]')==old
+    tap('close')
     tap('sd:layout');p.wait_for_selector('#proof[data-ready]')
     p.check('#expandStory')
     plan('p0')

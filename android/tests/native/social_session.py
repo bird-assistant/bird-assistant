@@ -278,6 +278,9 @@ if __name__ == "__main__":
                 "explanations": [{"index": 0, "reason": "保留个体数", "sources": ["goal", "page-1"]}],
             }
             def post_request(settings, brief, images):
+                if brief.purpose == "照片说明":
+                    assert brief.maxChars == 20 and len(images) == 1
+                    return {"body": "停在枝头"}
                 if brief.purpose == "照片手帐":
                     assert settings.qwen_model == "qwen3-vl-plus" and len(images) == 1
                     assert images[0].startswith("data:image/jpeg;base64,") and brief.images[0].id == "p0"

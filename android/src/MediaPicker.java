@@ -4,7 +4,7 @@ import android.content.*;
 import android.net.Uri;
 import android.provider.MediaStore;
 
-/** All imports are single selections. Never ask to enumerate the user's library. */
+/** Never ask to enumerate the user's library. */
 final class MediaPicker {
     private MediaPicker() {}
 
@@ -25,6 +25,15 @@ final class MediaPicker {
             Intent get=new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime);
             if(!launch(host,get,request,localOnly))throw new ActivityNotFoundException();
         }
+    }
+
+    static void multiple(Main host,int request){
+        for(String action:new String[]{Intent.ACTION_OPEN_DOCUMENT,Intent.ACTION_GET_CONTENT}){
+            Intent i=new Intent(action).addCategory(Intent.CATEGORY_OPENABLE)
+                .setType("image/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true);
+            if(launch(host,i,request,false))return;
+        }
+        throw new ActivityNotFoundException();
     }
 
     private static boolean launch(Main host,Intent intent,int request,boolean localOnly){

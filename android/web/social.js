@@ -623,20 +623,57 @@ const SocialUI=(()=>{
    '<div class="draft-body-head"><label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
    btn('so:writePost','AI 帮写','quill-link','quill')+'</div>'+
    '<textarea id="discussionText" rows="7" maxlength="2000" placeholder="分享你的观察，或向鸟友提问…">'+esc(postDraft.body)+'</textarea>'+
+   '<div class="field-prompt">'+btn('so:scaffold','写作提纲','','list')+
+   btn('so:proof','发布前检查','','check')+'</div>'+
    strip(postDraft)+
    (me.profile?'<button role="switch" class="post-mode" data-act="so:byline" aria-checked="'+!!postDraft.signed+'">'+icon(postDraft.signed?'user':'lock',17)+
      '<span>'+esc(postDraft.signed?'署名 · '+me.profile.nickname:'匿名发布')+'</span><span class="toggle"><i></i></span></button>':'<p>匿名发布</p>')+
    '<p>请隐去联系方式和敏感鸟点。'+((postDraft.images||[]).length?'预览时上传照片副本及所选音视频源文件。':'')+'提交后需审核。</p>'+
+   '<div id="post-progress" aria-live="polite"></div>'+
    btn('so:preview',(postDraft.images||[]).length?'上传并预览':'预览讨论','primary top')+'</div>';
+ }
+ function composeHelp(kind){
+  const body=$('#discussionText'),subject=$('#discussionTitle'),d=postDraft;
+  if(page!=='composePost'||!body||!subject||d.sending||selection)return;
+  const raw=[subject.value,body.value].join('\n');
+  if(kind==='proof'){
+   const warnings=[];
+   if(!body.value.trim())warnings.push('正文还没有填写。');
+   if(/https?:\/\/|[\w.+-]+@[\w.-]+\.[a-z]+|1[3-9]\d{9}|微信号|联系方式/i.test(raw))warnings.push('可能包含联系方式或外部链接。');
+   if(/经度|纬度|坐标|\d{1,3}\.\d{4,}|鸟巢|巢址|繁殖地|GPS/i.test(raw))warnings.push('请核对是否暴露敏感鸟点或坐标。');
+   const photos=(d.images||[]).filter(x=>x.kind==='photo').length,other=(d.images||[]).length-photos;
+   sheet('发布前检查','本机只检查部分常见文字格式。请自行核对图片背景、原文件信息和鸟点。',
+    '<div class="device-status"><div>身份<b>'+(d.signed?'署名':'匿名')+'</b></div><div>正文<b>'+body.value.length+' / 2000</b></div><div>附件<b>'+photos+' 张照片 · '+other+' 份音视频</b></div></div>'+
+    (warnings.length?warnings.map(x=>'<p class="proof-warning">'+x+'</p>').join(''):'<p>没有发现常见的文字风险提示。</p>')+
+    '<p>本次检查没有上传内容。点击预览时才提交讨论及附件。</p>');
+   $('#overlay [data-act=close]').textContent='继续编辑';return;
+  }
+  const prompts=[
+   ['观察小记','当时的环境：\n看到的行为：\n最难忘的一刻：'],
+   ['请教鸟种','体型与羽色：\n喙、翅和尾部特征：\n叫声与行为：\n不确定的地方：'],
+   ['出行回顾','行程与天气：\n沿途遇见的鸟：\n给下次出行的建议：']
+  ];
+  sheet('写作提纲','在正文末尾添加提纲，保留已经写好的文字。',prompts.map(([name,hint],i)=>
+   '<button class="cell" data-outline="'+i+'"><span class="body">'+name+'<small>'+hint.replace(/：\n/g,' · ')+'</small></span>'+icon('plus',18)+'</button>').join(''));
+  for(const el of overlay.querySelectorAll('[data-outline]'))el.onclick=()=>{
+   if(!body.isConnected||d!==postDraft||d.sending)return;
+   const suffix=(body.value?'\n\n':'')+prompts[Number(el.dataset.outline)][1];
+   if(body.value.length+suffix.length>2000)return toast('剩余字数不足，已保留原文。');
+   const start=body.value.length+suffix.indexOf('：')+1;
+   body.value+=suffix;body.dispatchEvent(new Event('input',{bubbles:true}));
+   closeSheet();body.focus();body.setSelectionRange(start,start);
+  };
  }
  async function previewPost(){
   const d=postDraft,title=d.title.trim(),body=d.body.trim();
   if(!body)return toast('请先写下讨论内容');
-  const el=$('#discussionText'),stamp=epoch;
+  const el=$('#discussionText'),stamp=epoch,status=$('#post-progress');
+  const progress=text=>{if(status&&status.isConnected)status.textContent=text;};
   const controls=root.querySelectorAll('.post-form button,.post-form input,.post-form textarea');
   controls.forEach(b=>b.disabled=true);d.sending=true;
   try{
-   const media=await upload(d);
+   const media=await upload(d,(index,total)=>progress('正在准备附件 '+index+' / '+total+'…'));
+   progress('正在生成预览…');
    if(!media||!el.isConnected||stamp!==epoch)return;
    const manual=(d.images||[]).filter(m=>m.kind==='photo').map(m=>m.specs||{});
    if(manual.some(row=>Object.keys(row).length))media.publication.manual=manual;
@@ -647,7 +684,7 @@ const SocialUI=(()=>{
    sheet('确认发布？',(sample.anonymous===false?'署名 · '+sample.publicName:'匿名鸟友')+' · 审核通过后公开',
     '<div class="preview-post"><h3>'+esc(sample.title)+'</h3><div class="wrap">'+esc(sample.body)+'</div>'+strip(d,false)+specSummary(d)+'</div>'+btn('so:publish','提交审核','primary top'));
   }finally{
-   d.sending=false;controls.forEach(b=>b.disabled=false);
+   progress('');d.sending=false;controls.forEach(b=>b.disabled=false);
    if(d===postDraft&&page==='composePost'&&!el.isConnected&&!Revision.active())render(window.scrollY);
   }
  }
@@ -934,9 +971,10 @@ const SocialUI=(()=>{
   if(!d||d.sending||!d.images[i])return;
   discardPhoto(d.images.splice(i,1)[0]);d.ref=d.preview=null;updateStrip(d);
  }
- async function upload(d){
+ async function upload(d,progress){
   const items=[],media=[],clips=[];
   for(const m of d.images||[]){
+   if(progress)progress(items.length+1,d.images.length);
    if(!m.id)m.id=(await call('upload',{key:m.key})).id;
    const photo=m.kind==='photo';
    if(!(photo?/^[a-f0-9]{64}$/:/^clip_[a-f0-9]{32}$/).test(m.id))throw 422;
@@ -1380,6 +1418,7 @@ const SocialUI=(()=>{
    case 'copyList':case 'copyPrompt':case 'copySave':case 'copyOpen':case 'copyAsk':case 'copyDelete':
     return once('postShelf',()=>copyAction(cmd,i));
    case 'drafts':case 'newDraft':case 'resumeDraft':case 'dropDraft':case 'discardDraft':return pickerAction(cmd,i);
+   case 'scaffold':case 'proof':return composeHelp(cmd);
    case 'writePost':
     if(page==='composePost'&&me&&!postDraft.sending&&!selection){
      const draft=postDraft,stamp=epoch;

@@ -84,7 +84,8 @@ public final class Main extends Activity {
         MessageCheck.visible(this,false);
         super.onStop();
     }
-    private final PhotoAnalysis analysis=new PhotoAnalysis();
+    final ReviewBatch reviewBatch=new ReviewBatch(this);
+    final PhotoAnalysis analysis=new PhotoAnalysis();
     private void releaseModels(){analysis.close();}
     final ExecutorService worker=Executors.newSingleThreadExecutor(), internet=Executors.newFixedThreadPool(2);
     private MapAccess geo;
@@ -256,6 +257,7 @@ public final class Main extends Activity {
         view.evaluateJavascript("window.back()",ret->{if("false".equals(ret)) finish();});
     }
     @Override protected void onDestroy(){
+        reviewBatch.shutdown();
         if(review!=null)review.dismiss();
         discardArchive();
         clearStagedBook();clearClip();
@@ -468,7 +470,7 @@ public final class Main extends Activity {
             error("无法打开系统应用，请尝试从相册选择。");
         }
     }
-    private Bitmap decode(ImageDecoder.Source source) throws IOException {
+    Bitmap decode(ImageDecoder.Source source) throws IOException {
         return ImageDecoder.decodeBitmap(source,(decoder,info,src)->{
             Size size=info.getSize();
             int w=size.getWidth(),h=size.getHeight(),max=Math.max(w,h);
@@ -650,6 +652,7 @@ public final class Main extends Activity {
         // Keep the result codes in one switch. A duplicate used to consume the
         // journal picker result in the outbound share chooser's cancel path.
         switch(code){
+        case ReviewBatch.REQUEST:reviewBatch.picked(status,data);return;
         case MATERIAL_EXPORT:writeMaterial(status,data);return;
         case ENCOUNTER_PHOTO:case ENCOUNTER_AUDIO:{
             Uri uri=MediaPicker.result(data);
@@ -1095,6 +1098,30 @@ public final class Main extends Activity {
                 if(playback!=null)playback.dismiss();
                 try{playback=Clips.show(Main.this,path.startsWith("reader/")?hub.resource(path,true):new File(getFilesDir(),path.substring(6)),video,false,start,end,loop,mute);}
                 catch(Exception e){error("片段播放失败");}
+            });
+        }
+        @JavascriptInterface public void pickBatch(int id,int limit){
+            runOnUiThread(()->reviewBatch.open(id,limit));
+        }
+        @JavascriptInterface public void stopBatch(int id){
+            runOnUiThread(()->reviewBatch.cancel(id));
+        }
+        @JavascriptInterface public void revisitPhoto(String path,int id){
+            runOnUiThread(()->reviewBatch.revisit(path,id));
+        }
+        @JavascriptInterface public String deviceInfo(){
+            try{
+                android.content.pm.PackageInfo w=WebView.getCurrentWebViewPackage();
+                return new JSONObject().put("space",getFilesDir().getUsableSpace())
+                    .put("android",Build.VERSION.RELEASE).put("webview",w==null?"":w.versionName)
+                    .put("version",getPackageManager().getPackageInfo(getPackageName(),0).versionName).toString();
+            }catch(Exception e){return "{}";}
+        }
+        @JavascriptInterface public void openAppSettings(){
+            runOnUiThread(()->{
+                try{startActivity(new Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                    Uri.parse("package:"+getPackageName())));}
+                catch(RuntimeException e){event("settingsMissing","");}
             });
         }
         @JavascriptInterface public void photo(String which){

@@ -21,7 +21,7 @@ const Recognition=(()=>{
    '<b>实时识别</b><em>跟踪画面中的鸟</em></span><i aria-hidden="true">'+icon('forward',24)+'</i></button>'+
    choices()+'<div class="rec-inputs">'+btn('photo:video','视频选帧','','video')+btn('photo:record','现场录音','','mic')+
    btn('photo:audio','导入录音','','storage')+btn('manual','手动记录','','edit')+'</div>'+
-   '<div class="enc-entry-card">'+row('enc:open','相遇对照','将同一次相遇的照片和鸟鸣放在一起核对','compare')+'</div>';
+   FieldSession.entry()+'<div class="enc-entry-card">'+row('enc:open','相遇对照','将同一次相遇的照片和鸟鸣放在一起核对','compare')+'</div>';
  }
  // Persist only the at-capture local observations. Keep the label next to the
  // numeric score so changing a later catalogue cannot silently rename evidence.
@@ -57,7 +57,7 @@ const Recognition=(()=>{
   return '<div class="rec-option"><button class="cell" data-act="pick:'+i+'" aria-label="选择候选 '+esc(name)+'">'+
    (image?'<img decoding="async" loading="lazy" alt="" src="'+esc(image)+'">':'<span class="rec-plain">'+icon('leaf')+'</span>')+
    '<span class="body">'+esc(name)+'<small>'+esc(b[1])+'</small>'+(field?'<small>'+esc(field)+'</small>':'')+'</span>'+
-   '<span class="rec-score">'+(score*100/256).toFixed(1)+' 分</span></button>'+
+   '<span class="rec-score">'+(score*100/256).toFixed(1)+' 分<i aria-hidden="true" style="--value:'+Math.max(0,Math.min(100,score*100/256))+'%"></i></span></button>'+
    '<button data-act="bird:'+i+'" aria-label="查看'+esc(name)+'的资料">图鉴</button></div>';
  }
  function cloudCandidates(res){
@@ -132,7 +132,7 @@ const Recognition=(()=>{
     ${chips}</section>
    <section class="rec-info"><div class="rec-scroll">
     <small class="rec-source" role="status">${esc(source(d))}${targets.length>1?' · 已选 '+selected(d).length+' / '+targets.length:''}</small>
-    <div class="rec-heading"><h2>${esc(heading)}</h2>${weakCenter?'':compare}</div>
+    <div class="rec-heading">${circle('rec:results','list','展开或收起候选列表')}<h2>${esc(heading)}</h2>${weakCenter?'':compare}</div>
     <small>${note}</small>${weakCenter?'<details class="rec-weak"><summary>查看低把握候选</summary><small>仅参考画面中央，分值不代表准确率。</small>'+candidates+compare+'</details>':candidates}
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
     ${d.sound?SoundEvidence.summary(d):''}
@@ -154,6 +154,7 @@ const Recognition=(()=>{
   if(page!=='identify')return;
   const stage=$('.rec-stage');
   if(!stage)return;
+  $('[data-act="rec:results"]').setAttribute('aria-pressed',$('.rec-layout').classList.contains('rec-more'));
   const image=stage.querySelector('img');
   if(!image)return;
   const adjust=()=>{if(stage.isConnected)fit(stage);};
@@ -299,7 +300,7 @@ const Recognition=(()=>{
   const redraw=()=>{if(stage.isConnected)fit(stage,Number(stage.dataset.scale)||1);};
   if(window.ResizeObserver){const observer=new ResizeObserver(()=>{if(!stage.isConnected)observer.disconnect();else redraw();});observer.observe(stage);}
   img.onload=redraw;redraw();
-  if(!crop)return;
+  if(!crop)return gestures(stage,frame);
   const apply=$('[data-act="rec:apply"]');
   apply.disabled=true;
   const rect=document.createElement('i');
@@ -328,6 +329,55 @@ const Recognition=(()=>{
    if(apply.disabled)toast('选框太小，请重新框选');
   };
   frame.onpointercancel=()=>{origin=null;rect.hidden=true;apply.disabled=true;};
+ }
+ // Keep the same pixel under the fingers during a pinch, even in the letterbox.
+ function gestures(stage,frame){
+  let points=new Map(),last=null,tap=null,origin=null,moved=false;
+  const scale=()=>+stage.dataset.scale||1;
+  const mid=()=>{
+   const [a,b]=Array.from(points.values());
+   if(!a)return null;
+   if(!b)return {...a,d:0};
+   return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(b.x-a.x,b.y-a.y)};
+  };
+  function zoom(previous,next,z){
+   const old=frame.getBoundingClientRect();
+   if(!old.width||!old.height)return;
+   const u=(previous.x-old.left)/old.width,v=(previous.y-old.top)/old.height;
+   z=Math.max(1,Math.min(6,z));
+   if(z!==scale()){
+    stage.dataset.scale=z;fit(stage,z);
+    $('[data-act="rec:scale"] span').textContent=z>1?'还原':'放大';
+   }
+   const r=frame.getBoundingClientRect();
+   stage.scrollLeft+=r.left+u*r.width-next.x;
+   stage.scrollTop+=r.top+v*r.height-next.y;
+  }
+  stage.onpointerdown=e=>{
+   if(points.size>=2)return;
+   stage.setPointerCapture(e.pointerId);
+   points.set(e.pointerId,{x:e.clientX,y:e.clientY});last=mid();
+   if(points.size===1){origin=last;moved=false;}
+   else{moved=true;tap=null;}
+  };
+  stage.onpointermove=e=>{
+   if(!points.has(e.pointerId))return;
+   points.set(e.pointerId,{x:e.clientX,y:e.clientY});
+   const m=mid();
+   if(Math.hypot(m.x-origin.x,m.y-origin.y)>6)moved=true;
+   if(moved)zoom(last,m,scale()*(last.d&&m.d?m.d/last.d:1));
+   last=m;
+  };
+  stage.onpointerup=stage.onpointercancel=e=>{
+   if(!points.delete(e.pointerId))return;
+   if(!moved&&e.type==='pointerup'){
+    const now=performance.now();
+    if(tap&&now-tap.t<320&&Math.hypot(last.x-tap.x,last.y-tap.y)<34){
+     zoom(last,last,scale()>1?1:3);tap=null;
+    }else tap={...last,t:now};
+   }
+   last=mid();
+  };
  }
  function apply(){
   const rect=$('.rec-crop i');
@@ -359,8 +409,13 @@ const Recognition=(()=>{
  function act(action){
   const d=data.draft;
   const [key,arg]=action.split(',');
+  if(key==='results'){
+   const expanded=$('.rec-layout').classList.toggle('rec-more');
+   $('[data-act="rec:results"]').setAttribute('aria-pressed',expanded);
+   return;
+  }
   if(key==='scale'){
-   const stage=$('.rec-detail'),scale=stage.dataset.scale==='3'?1:3;
+   const stage=$('.rec-detail'),scale=Number(stage.dataset.scale)>1?1:3;
    stage.dataset.scale=scale;fit(stage,scale);
    const b=bounds(d)||{x:0,y:0,w:1,h:1};
    stage.scrollLeft=stage.scrollWidth*(b.x+b.w/2)-stage.clientWidth/2;

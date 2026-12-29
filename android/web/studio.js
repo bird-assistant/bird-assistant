@@ -23,7 +23,7 @@ const Studio=(()=>{
  const photoAssets=()=>records().filter(r=>r.photo);
  const mediaFiles=d=>P.journalMedia(d).map(e=>e.src).filter(Boolean);
  function files(){
-  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));if(r.sound)a.push(r.sound.src);return a;},[]).concat(Notebook.files(),RecordPhoto.sources(data.draft),data.draft&&data.draft.sound&&data.draft.sound.src,...Look.files(data.look),...books().map(mediaFiles),...Originals.bin().map(e=>mediaFiles(e.book))).filter(Boolean));
+  return new Set(records().reduce((a,r)=>{a.push(...RecordPhoto.sources(r));if(r.sound)a.push(r.sound.src);return a;},[]).concat((data.reviewQueue||[]).map(x=>x.photo),Notebook.files(),RecordPhoto.sources(data.draft),data.draft&&data.draft.sound&&data.draft.sound.src,...Look.files(data.look),...books().map(mediaFiles),...Originals.bin().map(e=>mediaFiles(e.book))).filter(Boolean));
  }
  function release(paths){
   const keep=files();
@@ -84,8 +84,33 @@ const Studio=(()=>{
   startForm={story,title:record?record.name:'',style:0,ratio:0};
   createForm();
  }
+ function fromPeriod(rows,period){
+  if(!rows.length)return toast('该日期暂无照片');
+  // Choose one per species first, then fill with other moments. Never duplicate a file.
+  const paths=new Set(),names=new Set(),chosen=[];
+  for(const distinct of [true,false])for(const r of rows){
+   if(chosen.length===6)break;
+   if(paths.has(r.photo)||distinct&&names.has(r.name))continue;
+   names.add(r.name);paths.add(r.photo);chosen.push(r);
+  }
+  chosen.reverse().sort((a,b)=>a.date.localeCompare(b.date));
+  albumSelection=chosen.map(r=>r.id);
+  const aspects=chosen.filter(r=>r.width>0&&r.height>0).map(r=>r.width/r.height).sort((a,b)=>a-b);
+  const ratio=aspects[Math.floor(aspects.length/2)]||.75;
+  startForm={story:false,title:period+' · 观鸟手记',style:0,ratio:ratio>1.18?2:ratio>.87?1:0,separate:chosen.length>1,period};
+  createForm();
+ }
+ function sequence(rows){
+  const strip=$('#book-sequence');
+  if(!strip)return;
+  const selected=albumSelection.map(id=>rows.find(r=>r.id===id)).filter(Boolean);
+  strip.innerHTML=selected.length<2?'':section('照片顺序','<small>用箭头调整位置</small>')+selected.map((r,i)=>
+   '<div class="sequence-row"><b>'+(i+1)+'</b><img alt="" decoding="async" src="'+esc(tileSource(r.photo))+'"><span>'+esc(r.name||'照片')+'</span>'+
+   (i?circle('sd:earlierPhoto.'+i,'back','第 '+(i+1)+' 张前移'):'<i></i>')+
+   (i<selected.length-1?circle('sd:laterPhoto.'+i,'right','第 '+(i+1)+' 张后移'):'<i></i>')+'</div>').join('');
+ }
  function remember(){
-  startForm={story:startForm.story,separate:!!$('#bookSeparate')&&$('#bookSeparate').checked,title:$('#bookTitle').value,style:+$('#bookStyle').value,ratio:+$('#bookRatio').value};
+  startForm={period:startForm.period,story:startForm.story,separate:!!$('#bookSeparate')&&$('#bookSeparate').checked,title:$('#bookTitle').value,style:+$('#bookStyle').value,ratio:+$('#bookRatio').value};
  }
  const pickLimit=()=>startForm&&startForm.story?4:6;
  function createForm(){
@@ -94,9 +119,11 @@ const Studio=(()=>{
   sheet(story?'逐图成页':'制作手帐',story?'按内页顺序选 1 至 4 张照片，先保存本机封面。点「生成建议」时才发送缩图。':'从相册或观察记录中选 1 至 6 张照片，也可以留空。地点和私人笔记不会自动带入。',
    '<input id="bookTitle" aria-label="手帐名" maxlength="45" placeholder="给这一册起个名字" value="'+esc(startForm.title)+'">'+
    '<div class="kit-pair">'+select('bookStyle','风格',['自然手记','摄影杂志','简约图鉴'],startForm.style)+select('bookRatio','画幅',ratioList,startForm.ratio)+'</div>'+
+   (startForm.period?'<p>已从所选日期优先挑选不同鸟种，最多 6 张。下方还可添加其他日期的照片。</p>':'')+
    b('gallery','从相册添加','secondary top','image')+
    (rows.length?section('选择照片','<small id="kit-count">'+albumSelection.length+' / '+pickLimit()+'</small>')+
     '<div class="kit-picks">'+rows.map((r,i)=>'<button data-act="sd:check.'+i+'" aria-pressed="'+albumSelection.includes(r.id)+'"><img loading="lazy" decoding="async" src="'+esc(tileSource(r.photo))+'"><span>'+esc(r.name)+'</span></button>').join('')+'</div>':'')+
+   '<div id="book-sequence"></div>'+
    (story?b('create','建立封面，预览排版','primary top','edit'):
    '<label class="book-split"><input type="checkbox" id="bookSeparate" '+(startForm.separate?'checked':'')+'><span>封面后每张照片单独一页<small id="bookPages"></small></span></label>'+
    '<div class="pairs top">'+b('create','开始创作','primary','edit')+b('composeAI','预览 AI 排版','secondary','quill')+'</div>'));
@@ -107,6 +134,7 @@ const Studio=(()=>{
   const n=albumSelection.length;
   if($('#bookPages'))$('#bookPages').textContent=n?($('#bookSeparate').checked?'共 '+(n+1)+' 页 · 每张照片有独立内页':'单页手帐 · 已选 '+n+' 张照片'):'选择照片后按点选顺序排版';
   const rows=Array.isArray(items)?items:[...picks,...photoAssets()];
+  sequence(rows);
   document.querySelectorAll('[data-act^="sd:check."]').forEach((el,i)=>{
    const pos=albumSelection.indexOf(rows[i].id);
    if(pos<0)delete el.dataset.order;else el.dataset.order=pos+1;
@@ -931,6 +959,14 @@ const Studio=(()=>{
    }
    remember();busy=true;assetJob='start';native.insert('photo');return true;
   }
+  if(key==='earlierPhoto'||key==='laterPhoto'){
+   const i=Number(arg),j=i+(key==='earlierPhoto'?-1:1);
+   if(albumSelection[i]&&albumSelection[j]){
+    [albumSelection[i],albumSelection[j]]=[albumSelection[j],albumSelection[i]];
+    pageHint();toast('已移至第 '+(j+1)+' 张');
+   }
+   return true;
+  }
   if(key==='check'){
    const r=[...picks,...photoAssets()][+arg],id=r.id;
    if(albumSelection.includes(id))albumSelection=albumSelection.filter(k=>k!==id);
@@ -1053,5 +1089,5 @@ const Studio=(()=>{
   if(!doc||page!=='studio')return;
   assetJob='';change(()=>addAsset(item));
  }
- return {textContext,reuse,act,overview,editor,reader,portal,mount,finish,imported,files,release,cancelPicks};
+ return {fromPeriod,textContext,reuse,act,overview,editor,reader,portal,mount,finish,imported,files,release,cancelPicks};
 })();

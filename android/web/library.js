@@ -47,6 +47,23 @@ const Library=(()=>{
    '<input id="life-search" type="search" aria-label="查找鸟种、最近地点或日期" placeholder="鸟名、最近地点或日期" maxlength="64" value="'+esc(listQuery)+'" '+(listQuery||rows.length>6?'':'hidden')+'>'+
    '<div id="life-results">'+filtered(rows)+'</div>';
  }
+ function week(){
+  const counts=new Map();
+  for(const r of records())if(r.date)counts.set(r.date,(counts.get(r.date)||0)+1);
+  if(!counts.size)return '';
+  const current=dateNow();
+  let count=0,days=0,html='';
+  for(let n=6;n>=0;n--){
+   const d=new Date(current+'T12:00:00');
+   d.setDate(d.getDate()-n);
+   const stamp=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+   const number=counts.get(stamp)||0;
+   count+=number;if(number)days++;
+   html+='<button data-act="lib:day,'+stamp+'" aria-label="'+stamp+'，'+number+' 条观察" class="'+(number?'visited':'')+(n?'':' now')+'">'+
+    '<small>'+(n?'日一二三四五六'[d.getDay()]:'今')+'</small><b>'+d.getDate()+'</b><i></i></button>';
+  }
+  return '<div class="field-week"><div><b>近七日</b>'+btn('lib:calendar',days+' 天 · '+count+' 条','','calendar')+'</div><section>'+html+'</section></div>';
+ }
  function calendar(){
   const [year,m]=month.split('-').map(Number);
   const offset=(new Date(year,m-1,1).getDay()+6)%7,total=new Date(year,m,0).getDate();
@@ -76,6 +93,7 @@ const Library=(()=>{
    (month<today()?circle('lib:next','right','下个月'):'<span></span>')+'</div>'+
    '<div class="month-grid">'+weeks+grid+'</div></div><div class="month-list">'+
    section((day?Number(day.slice(8))+' 日':'本月')+' · '+selected.length+' 条',day?btn('lib:month','全部日期',''):'')+
+   (pictured?btn('lib:story',day?'用当天照片制作手帐':'用本月照片制作手帐','secondary field-story','journal'):'')+
    (selected.length?selected.map(recordRow).join(''):empty('calendar','这个月还没有观察','拍下或记下一次相遇，就能在这里按日期回看。',btn('manual','新建观察')))+'</div></div>';
  }
  function matches(){
@@ -351,6 +369,8 @@ const Library=(()=>{
    case 'compare':pair=[chosen];query='';return go('compare');
    case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;
    case 'drop':pair=pair.filter(i=>i!==+v);query='';break;
+   case 'day':month=v.slice(0,7);day=v;return go('calendar');
+   case 'story':return Studio.fromPeriod(records().filter(r=>r.photo&&r.date&&(day?r.date===day:r.date.slice(0,7)===month)),day||month);
    case 'calendar':month=today();day='';return go('calendar');
    case 'notes':Notebook.filter();return go('notes');
    case 'all':case 'fav':case 'bin':case 'free':Notebook.filter(k);break;
@@ -370,12 +390,12 @@ const Library=(()=>{
    case 'today':month=today();day='';break;
    case 'month':day='';break;
    case 'recordsHere':exactSpecies='';filter='';showOnly=false;go('journal');return Studio.act('records');
-   case 'storage':return go('storage');
+   case 'storage':closeSheet();return go('storage');
    case 'device':{
     const version=(navigator.userAgent.match(/Chrome\/([0-9.]+)/)||[])[1];
-    const info=['羽迹 Android 0.5.18','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
+    const info=['羽迹 Android 0.5.28','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
      'WebView '+(version||'未知'),data.dark?'深色模式':'浅色模式',Motion.less()?'减少动效':'标准动效'].join(' · ');
-    sheet('设备与版本','可将下方信息复制给开发者。不会自动发送。','<p id="screen-info">'+esc(info)+'</p>'+btn('lib:copyDevice','复制设备信息','primary top'));return;
+    sheet('设备与版本','可将下方信息复制给开发者。不会自动发送。','<p id="screen-info">'+esc(info)+'</p>'+btn('lib:copyDevice','复制设备信息','primary top')+btn('fs:device','设备与权限','secondary top'));return;
    }
    case 'copyDevice':if(native.copyText)native.copyText($('#screen-info').textContent);else toast('当前无法复制');return;
    case 'help':return go('help');
@@ -384,5 +404,5 @@ const Library=(()=>{
   }
   render();
  }
- return {calendar,birdList,enterList,compare,storage,help,act,bind};
+ return {week,calendar,birdList,enterList,compare,storage,help,act,bind};
 })();

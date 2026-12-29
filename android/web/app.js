@@ -99,8 +99,8 @@ function resume(){return data.draft?row('resume','继续上次的记录',data.dr
 function sample(id,title){return `<button class="spot" data-act="photo:${id}"><img src="${id}.jpg" alt=""><b>${title}</b><small>试试离线识别</small></button>`;}
 function home(entering){
  return head()+'<div class="home-intro">'+HomeCover.html(entering)+'<div class="home-actions">'
- +'<button class="lake-map" data-act="map">'+icon('pin',23)+'<b>鸟讯地图</b>'+icon('right',16)+'</button>'+choices()+'</div></div>'+Walk.invite()+resume()
- +section('我的观察',btn('journal','全部 '+records().length,'','right'))
+ +'<button class="lake-map" data-act="map">'+icon('pin',23)+'<b>鸟讯地图</b>'+icon('right',16)+'</button>'+choices()+'</div></div>'+Walk.invite()+resume()+Library.week()
+ +section('我的观察',btn('lib:recordsHere','全部 '+records().length,'','right'))
  +(records().length?records().slice(0,3).map(recordRow).join(''):
  row('manual','记下第一次相遇','没拍到照片？也可以直接写下观察。','edit'))
  +section('出门前看看')+`<div class="box">${row('guide','查鸟种','中文名、英文名或学名','search')}${row('plan','出行清单',data.plan?data.plan.where+' · '+data.plan.done.filter(Boolean).length+'/4 项准备就绪':'选好时间和目的地','list')}</div>`;
@@ -164,8 +164,9 @@ function detail(){
  `${paperFace('journal',1080,1440)}`+SoundEvidence.summary(r,true)+
  `<div class="pairs">${btn('export','导出与分享','primary','share')+btn('modify','编辑记录','secondary','edit')}</div>`+
  (r.clip?btn('playArchiveClip',r.clip.type==='video'?'播放原视频':'播放原录音','secondary top',r.clip.type==='video'?'video':'mic'):'')+
- Recognition.saved(r)+
+ (FieldSession.queue().length?FieldSession.entry():'')+Recognition.saved(r)+
  btn('sd:record','用这条观察制作手帐','secondary top','journal')+
+ (SocialUI.own()?btn('fs:discuss',r.name==='待辨认'?'请鸟友帮忙辨认':'写成讨论草稿','secondary top','chat'):'')+
  CloudRecords.saveLink(r)+
  (r.point?row('geo:show','地图位置',r.place,'pin'):'')+
  section('完整记录')+`<div class="panel"><h3>${esc(r.name)}</h3><p>${esc([r.date,r.place].filter(Boolean).join(' · '))}</p><div class="line"></div><div class="wrap">${esc(r.note||'还没有笔记。')}</div></div>`+
@@ -187,7 +188,7 @@ function species(){
  const chronology=latest?'<div class="species-log">'+
   '<button data-act="speciesRecords:'+esc(latest.id)+'"><b>我的观察 · '+sightings.length+' 条</b>'+icon('right',18)+'</button>'+
   (first===latest?[[latest,'记录']]:[[latest,'最近'],[first,'首次']]).map(([r,title])=>'<button data-act="open:'+esc(r.id)+'"><small>'+title+'</small><span>'+esc(r.date)+'</span><em>'+esc(r.place||'未标地点')+'</em></button>').join('')+
-  (photos.length?'<div>'+photos.slice(0,6).map(r=>'<button data-act="open:'+esc(r.id)+'" aria-label="查看 '+esc(r.date)+' 的观察"><img src="'+esc(r.photo)+'" alt=""></button>').join('')+'</div>':'')+'</div>':'';
+  (photos.length?'<div>'+photos.slice(0,6).map(r=>'<button data-act="open:'+esc(r.id)+'" aria-label="查看 '+esc(r.date)+' 的观察"><img loading="lazy" decoding="async" src="'+esc(tileSource(r.photo))+'" alt=""></button>').join('')+'</div>':'')+'</div>':'';
  const b=birds[chosen],photo=birdPhoto(b[1]),picking=historyStack.some(t=>['edit','identify'].includes(t[0]));
  return bar('鸟种资料',circle('star','mark',star(chosen)?'已收藏':'收藏',star(chosen)))+
  (photo?`<button class="reply-pic guide-original" data-act="pc:zoom" aria-label="放大参考照片"><img class="scene" src="${esc(photo)}" alt="${esc(b[0])}"></button>`:'')+
@@ -214,12 +215,17 @@ function lifeList(){
 }
 function stats(preview=false){
  const total=records().length;
- return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
- ${(!preview&&SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+CloudRecords.entry()+row('lib:notes','随手记','','edit')+row('ai:open','千问助手','写作、找鸟与出行','quill')+row('asset:open','我的素材','','image')+(SocialUI.own()?row('ac:days','观鸟足迹','签到与成就','calendar'):'')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
+ return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','lib:recordsHere'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
+ ${(!preview&&SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察',circle('fs:device','storage','设备与权限'))}<div class="field-desk-grid">${[
+ ['lib:calendar','观察日历','按日期回看','calendar'],['lib:notes','随手记','灵感与笔记','edit'],
+ ['asset:open','我的素材','照片、视频与录音','image'],['fs:tray','识别工作台',FieldSession.queue().length?'待核对 '+FieldSession.queue().length+' 张':'批量识别与复核','focus']
+ ].map(([act,title,hint,k])=>'<button data-act="'+act+'">'+icon(k,21)+'<b>'+title+'</b><small>'+hint+'</small></button>').join('')}</div>
+ <button data-act="ai:open" class="field-quill">${icon('quill',24)}<span><b>千问助手</b><small>写手帐 · 发讨论 · 规划路线</small></span>${icon('right',18)}</button>
+ <div class="box top">${CloudRecords.entry()+(SocialUI.own()?row('ac:days','观鸟足迹','签到与成就','calendar'):'')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.27','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.28','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -612,7 +618,7 @@ function commit(){
 }
 function findPage(){
  const name=data.draft;
- return name&&name.photo&&!name.name&&!name.id&&'ranks' in name?'identify':'edit';
+ return name&&name.photo&&!name.name&&'ranks' in name?'identify':'edit';
 }
 function take(i){
  if(Recognition.confirm(i))return;
@@ -633,6 +639,7 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='fs')return FieldSession.act(arg);
  if(key==='replaceDraft')return PhotoIntake.confirm();
  if(key==='tour')return Walk.start(arg);
  if(key==='film')return Film.act(arg);
@@ -810,6 +817,8 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,coverMode:'return',dark:false};}
 window.receive=(type,value)=>{
+ if(type==='reviewBatch')return FieldSession.receive(value);
+ if(type==='settingsMissing')return toast('无法打开系统设置，请在应用管理中查看羽迹。');
  if(type==='archiveProgress')return CloudShelf.progress(value);
  if(type.startsWith('film'))return Film.result(type,value);
  if(type==='mixEnded'||type==='mixError')return BookMix.finish(value,type==='mixError');

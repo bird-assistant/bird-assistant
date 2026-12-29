@@ -25,7 +25,7 @@ const Typing=(()=>{
  function reveal(){
   const el=document.activeElement;
   if(!accepts(el)||!el.isConnected)return;
-  const rect=el.getBoundingClientRect(),box=el.closest('.plan-options,.sheet,.memo-content,.send-box,.reply-dock,.field-scroll');
+  const rect=el.getBoundingClientRect(),box=el.closest('.writing-content,.plan-options,.sheet,.memo-content,.send-box,.reply-dock,.field-scroll');
   const head=document.querySelector('#root>header,#root>.bar'),sticky=head&&getComputedStyle(head).position==='sticky';
   const limit=box?box.getBoundingClientRect():null,offset=vv?vv.offsetTop:0;
   const fixed=box&&box.querySelector('.tool-heading');

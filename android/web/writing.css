@@ -23,3 +23,8 @@ body.writing-open{overflow:hidden}
 .writing-ref p{white-space:pre-wrap;max-height:170px;overflow:auto}
 .writing-ref label{display:flex;align-items:center;gap:8px;padding-bottom:8px}
 .writing-ref input{width:20px;height:20px;min-height:20px;accent-color:var(--action)}
+.ask-starters,.ask-follow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:4px 0}
+.ask-starters button,.ask-follow button{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--green);font-size:14px;font-weight:600;padding:0 7px}
+.ask-starters button{background:var(--pale);border-radius:14px;margin:2px 0}
+.writing-ref mark{color:var(--green);background:var(--pale);font-weight:700;text-decoration:underline}
+@media(max-width:350px){.ask-starters button{font-size:13px;padding:0 5px}}

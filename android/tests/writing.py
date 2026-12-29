@@ -68,7 +68,19 @@ with sync_playwright() as pw:
         ev('window.forged=false');p.click('#askNow');p.wait_for_selector('.writing blockquote')
         assert ev("questions.every(q=>q.sources.length===1&&q.sources[0].text==='清晨两只白鹭。'&&!JSON.stringify(q).includes('保密'))")
         assert p.input_value('#memoBody')=='清晨两只白鹭。保密信息'
+        p.click('.writing-ref summary')
+        assert p.inner_text('.writing-ref mark')=='两只白鹭'
         shot('citations')
+        p.click('.ask-follow .keep-answer')
+        assert ev("data.savedWriting[0].body==='记录中有两只白鹭。'&&!JSON.stringify(data.savedWriting).includes('保密信息')")
+        p.click('.ask-follow button:first-child')
+        assert p.input_value('#askText')==''
+        p.click('.ask-starters button:nth-child(2)')
+        assert '行为' in p.input_value('#askText')
+        assert p.input_value('[aria-label="摘录 1"]')=='清晨两只白鹭。'
+        p.click('#askNow');p.wait_for_selector('.writing blockquote')
+        assert ev('questions.length===3&&questions[2].requestId!==questions[1].requestId&&questions[2].sources[0].text===questions[1].sources[0].text')
+        assert ev('!JSON.stringify(questions[2]).includes("记录中有")')
         p.click('.writing-content .primary')
         assert p.input_value('#memoBody').endswith('\n\n记录中有两只白鹭。')
         ev("$('#memoBody').setSelectionRange(2,2)")

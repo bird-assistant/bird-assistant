@@ -509,6 +509,7 @@ final class Social {
                 return result;
             }
             case "noteAnswer":{
+                if(!member.equals(p.optString("owner")))throw new Failure(403);
                 String id=segment(p.getString("requestId"),HEX);
                 String question=p.getString("question").trim();
                 JSONArray src=p.getJSONArray("sources"),sources=new JSONArray();

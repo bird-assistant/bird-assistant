@@ -66,6 +66,25 @@ def run(b,w,h,dark):
         })"""),(name,w)
         assert not errors,errors
     tap('chat');tap('connect');tap('so:account');tap('so:auth,pair');p.fill('#pairCode','A3CD EFGH JKLM')
+    def keyboard(selector):
+        if w not in (393,320): return
+        original=p.input_value(selector)
+        p.focus(selector)
+        p.set_viewport_size({"width":w,"height":354 if w==393 else 288})
+        p.fill(selector, '观察时先记录鸟的行为和数量，再核对时间地点。'*8)
+        p.wait_for_timeout(350)
+        bounds=ev("""()=>{
+          const field=document.activeElement;
+          const host=field.closest('.writing-content');
+          const rect=field.getBoundingClientRect(),area=host.getBoundingClientRect();
+          return [field.id,rect.top-area.top,area.bottom-rect.bottom,innerHeight-document.querySelector('.quill-actions').getBoundingClientRect().bottom];
+        }""")
+        shot(selector[1:]+'-ime')
+        assert bounds[0]==selector[1:] and min(bounds[1:])>=-1,bounds
+        p.fill(selector,original)
+        p.set_viewport_size({"width":w,"height":h})
+        ev('document.activeElement.blur()')
+        p.wait_for_timeout(200)
     tap('so:pair');p.wait_for_selector('.avatar-entry')
     ev("go('journal',true)")
     tap('sd:new');p.fill('#bookTitle','第一页的可见标题');tap('sd:create');p.wait_for_selector('#artboard[data-ready=yes]')
@@ -89,6 +108,8 @@ def run(b,w,h,dark):
     tap('sd:plan.assist');p.wait_for_selector('.quill-stage[data-ready=base]')
     p.select_option('#editGoal','story');p.fill('#editRequest','只改本页，参考前一页语气。')
     p.check('[name=layout]')
+    keyboard('#editRequest')
+    ev("document.querySelector('.writing-content').scrollTop=0")
     shot('assistant')
     p.click('.quill-context summary');p.click('.quill-context details summary')
     p.check('[name=ref]')
@@ -149,6 +170,8 @@ def run(b,w,h,dark):
     shot('composer')
     tap('so:writePost');p.fill('#writeSource','疑似两只白鹭。')
     p.click('[data-mode="2"]');p.click('[data-photo="0"]')
+    keyboard('#writeMore')
+    ev("document.querySelector('.writing-content').scrollTop=0")
     shot('forum')
     if w==393:
         p.click('.quill-book summary')

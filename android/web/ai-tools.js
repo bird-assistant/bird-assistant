@@ -88,7 +88,7 @@ const AiTools=(()=>{
    const rows=mine();
    f.body.innerHTML='<p class="ai-note">仅列出本账号主动保留的文字，不含提问与图片。本机 ZIP 备份会包含这些文字。删除这里的记录不会移除已保存的副本。</p>'+
     (rows.length?'<div class="box">'+rows.map((t,i)=>row('ai:read,'+i,t.title||t.body.slice(0,36),t.kind+' · '+date(t),'draftPages')).join('')+'</div>':
-     empty('mark','还没有保留的文字','在帖子帮写或手帐图文建议中，点「保留文字」。'));
+     empty('mark','还没有保留的文字','在笔记问答、帖子帮写或手帐图文建议中，点「保留文字」。'));
    f.rows=rows;
   }
   f.resume=list;list();

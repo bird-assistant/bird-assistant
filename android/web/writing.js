@@ -89,11 +89,29 @@ const Writing=(()=>{
   const selected=field.value.slice(field.selectionStart,field.selectionEnd).trim();
   const body=selected||field.value.trim();
   if(!body)return toast('先写下观察，再向 AI 提问');
-  const s=pane(field,'问随手记','<p>仅发送下方摘录和问题至云端 AI。请先删去敏感地点与个人信息。</p>'+
+  const s=pane(field,'问随手记','<p>只发送下方摘录和本次问题，不带上次对话。请先删去敏感地点与个人信息。</p>'+
    '<label>'+(selected?'选中文字':'当前正文')+(Array.from(body).length>1600?' · 前 1600 字':'')+
    '<textarea rows="3" maxlength="1600" aria-label="摘录 1">'+esc(limit(body,1600))+'</textarea></label><div class="extra-notes"></div>'+
    '<label>想问什么？<textarea rows="2" id="askText" maxlength="600" placeholder="例如，哪些鸟是早晨出现的？"></textarea></label>'+
+   '<div class="ask-starters" role="group" aria-label="问题示例"></div>'+
    '<button class="primary top" id="askNow">根据摘录回答</button>');
+  const draft=$('#askText');
+  const examples=[
+   ['鸟种与数量','按摘录列出鸟种和数量，区分确认为哪种和仅疑似的记录，不要重复计数。'],
+   ['行为线索','哪些行为能帮助辨认？请引用原文，分别列出观察事实和仍欠缺的证据。'],
+   ['时间顺序','按记录中的时间整理观察经过，标明没有明确时间的部分。']
+  ];
+  for(const [name,sample] of examples){
+   const b=document.createElement('button');
+   b.textContent=name;
+   b.onclick=()=>{
+    if(draft.value&&!examples.some(e=>e[1]===draft.value)){
+     s.status.textContent='已写有自己的问题。清空后可使用示例。';draft.focus();return;
+    }
+    draft.value=sample;s.status.textContent='';draft.focus();Typing.schedule();
+   };
+   s.content.querySelector('.ask-starters').appendChild(b);
+  }
   const older=(data.memos||[]).filter(n=>!n.removed&&n.id!==data.activeNote&&typeof n.body==='string'&&n.body.trim());
   const extra=s.content.querySelector('.extra-notes');
   if(older.length){
@@ -122,18 +140,43 @@ const Writing=(()=>{
    controls.forEach(f=>f.disabled=true);
    submit.textContent='正在查阅摘录…';s.status.textContent='';
    try{
-    const reply=await SocialUI.call('noteAnswer',{requestId:SocialUI.ref(),question,sources});
+    const requestId=SocialUI.ref();
+    const reply=await SocialUI.call('noteAnswer',{requestId,question,sources,owner:s.owner});
     if(!valid(s))return;
-    if(!reply.answer||!Array.isArray(reply.citations))throw 422;
+    if(reply.requestId!==requestId||typeof reply.answer!=='string'||!reply.answer.trim()||
+     !Array.isArray(reply.citations)||typeof reply.insufficient!=='boolean')throw 422;
     const quotes=reply.citations.map(c=>{
      const n=Number(String(c.sourceId).slice(1));
-     if(!/^n[123]$/.test(c.sourceId)||!c.quote||!sources[n-1]||!sources[n-1].text.includes(c.quote))throw 422;
-     return '<blockquote>摘录 '+n+' · '+esc(c.quote)+'</blockquote>';
+     if(!/^n[123]$/.test(c.sourceId)||typeof c.quote!=='string'||!c.quote.trim()||!sources[n-1])throw 422;
+     const line=sources[n-1].text,index=line.indexOf(c.quote);
+     if(index===-1)throw 422;
+     return '<blockquote>摘录 '+n+' · '+esc(c.quote)+'</blockquote>'+
+      '<details class="writing-ref"><summary>核对摘录 '+n+' 的上下文</summary><p>'+esc(line.slice(0,index))+
+      '<mark>'+esc(c.quote)+'</mark>'+esc(line.slice(index+c.quote.length))+'</p></details>';
     }).join('');
     if(!quotes&&!reply.insufficient)throw 422;
     const detail=(reply.insufficient?'<p>现有摘录不足以确定答案。</p>':'')+
      quotes+(reply.warnings||[]).map(w=>'<p>'+esc(w)+'</p>').join('')+'<small>AI 生成，请对照原文核实。</small>';
+    // Keep the exact redacted excerpts and local controls, never select the full note on retry.
+    const form=document.createDocumentFragment();
+    while(s.content.firstChild)form.appendChild(s.content.firstChild);
     result(s,reply.answer,'追加到笔记末尾',true,detail);
+    const answer=s.content.querySelector('textarea');
+    const row=document.createElement('div');
+    row.className='ask-follow';
+    const again=document.createElement('button');
+    again.textContent='换个问题';row.appendChild(again);
+    AiTools.button(row,'随手记问答',()=>['',answer.value]);
+    s.content.insertBefore(row,s.content.querySelector('.primary'));
+    again.onclick=()=>{
+     if(!valid(s))return;
+     if(answer.value!==reply.answer&&!again.dataset.confirm){
+      again.dataset.confirm='yes';again.textContent='放弃修改并返回';return;
+     }
+     s.content.textContent='';s.content.appendChild(form);
+     controls.forEach(f=>f.disabled=false);submit.textContent='根据摘录回答';
+     s.status.textContent='';draft.value='';draft.focus();Typing.schedule();
+    };
    }catch(n){
     if(!valid(s))return;
     controls.forEach(f=>f.disabled=false);submit.textContent='重试';

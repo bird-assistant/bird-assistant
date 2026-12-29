@@ -226,7 +226,7 @@ const Layout=(()=>{
   const owner=SocialUI.memberId(),serial=++s.run;
   const waiting=()=>live(s)&&s.run===serial;
   const valid=()=>waiting()&&online&&owner===SocialUI.memberId();
-  busy(s,true);s.pending++;
+  busy(s,true);
   note('正在根据页面空间计算字数…');
   try{
    await new Promise(ok=>requestAnimationFrame(ok));

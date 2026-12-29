@@ -8,14 +8,16 @@ const Layout=(()=>{
  const button=(id,label,css='secondary')=>btn('sd:plan.'+id,label,css);
  function open(book,commit,ratios){
   const leaf=P.journalPageDocument(book),photos=leaf.elements.filter(e=>e.type==='photo');
-  const state={book,leaf,photos,commit,pending:0,choice:null,answer:null,ratios,ratio:book.ratio};
+  const state={book,leaf,photos,commit,pending:0,run:0,choice:null,answer:null,ratios,ratio:book.ratio};
   current=state;
   const options=['原稿','主图','错落','对照'].map((t,i)=>'<button data-act="sd:plan.v'+i+'" aria-pressed="'+(i===0)+'"><i></i>'+t+'</button>').join('');
-  sheet('页面排版','', '<section id="plan"><div class="plan-stage"><div class="plan-preview">'+paperFace('proof',leaf.width,leaf.height)+'</div>'+
+  sheet('页面排版','', '<section id="plan"><div class="plan-stage"><div class="plan-preview" tabindex="0" role="button" aria-label="放大预览" aria-expanded="false">'+paperFace('proof',leaf.width,leaf.height)+'<span aria-hidden="true">'+icon('expand',16)+'</span></div>'+
+   '<div id="storyTabs" role="group" aria-label="预览手帐页" hidden></div>'+
    '<div class="plan-variants">'+options+'</div></div>'+
    '<div class="plan-options"><div class="plan-line"><b>整册画幅</b><div class="kit-grid">'+ratios.map((r,i)=>button('r'+i,r,'ratio')).join('')+'</div></div>'+
    '<div class="plan-line"><b>AI 排版</b><small>通义千问 · 最多选四张</small></div>'+
    (photos.length?'<div class="plan-photos">'+photos.map((e,i)=>'<button data-act="sd:plan.p'+i+'" aria-label="照片 '+(i+1)+'" aria-pressed="'+(i<4)+'"><img src="'+esc(e.src)+'" alt=""></button>').join('')+'</div>':'')+
+   (PhotoStory.canExpand(book,leaf,photos)?'<label class="expand-story"><input type="checkbox" id="expandStory">逐图成页<small>封面 + '+photos.length+' 个内页</small></label>':'')+
    '<textarea id="planWords" rows="1" maxlength="400" placeholder="'+(photos.length>1?'第二张作主图，写两句水面的细节':photos.length?'突出主图，写两句观察细节':'写下观察细节，整理成一段手记')+'" aria-label="给千问的要求"></textarea>'+
    '<small id="planNote" role="status">生成时仅发送勾选照片的缩图、排版参数和输入的要求。原稿留在本机。</small>'+
    '<div id="planAnswer"></div><details><summary>更多排版操作</summary>'+btn('sd:arrange','直接切换本页排版','secondary top')+'</details></div>'+
@@ -33,11 +35,29 @@ const Layout=(()=>{
   dismiss.after(anchor);
   state.options=state.root.querySelector('.plan-options');
   $('#planWords').oninput=Typing.schedule;
+  const stage=state.root.querySelector('.plan-preview');
+  stage.onclick=()=>{
+   const big=state.root.classList.toggle('enlarged');
+   stage.setAttribute('aria-expanded',String(big));
+   stage.setAttribute('aria-label',big?'缩小预览':'放大预览');
+  };
+  stage.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();stage.click();}};
+  state.stamp=P.journalFingerprint(book);
 
+  if($('#expandStory'))$('#expandStory').onchange=e=>{
+   if(e.target.checked){
+    state.root.querySelectorAll('.plan-photos button').forEach(b=>b.setAttribute('aria-pressed',true));
+    note('发送封面全部缩图和要求。每张照片各写一页，应用前可预览。');
+   }else note('仅生成当前页面的建议，发送所选缩图与要求。');
+  };
   preview(state,leaf);
  }
  const live=s=>current===s&&s.root.isConnected;
- const note=t=>$('#planNote').textContent=t;
+ const note=t=>{
+  const el=$('#planNote');el.textContent=t;
+  if(el.getBoundingClientRect().bottom>el.parentElement.getBoundingClientRect().bottom&&
+    !el.parentElement.classList.contains('suggested'))el.scrollIntoView({block:'nearest'});
+ };
  function local(s,i,design){
   const copy=P.copy(s.leaf);
   if(!s.photos.length||s.photos.length>6)throw Error('照片排版适用于一至六张照片。');
@@ -54,16 +74,18 @@ const Layout=(()=>{
   }
   return copy;
  }
- async function preview(s,leaf){
+ async function preview(s,leaf,index=0){
   const n=++s.pending,apply=$('[data-act="sd:plan.apply"]');
   apply.disabled=true;s.choice=null;
   s.composition=leaf;
+  const album=leaf.version===2;
+  paintTabs(s,album?leaf:null,index);
   const resizing=s.ratio!==s.book.ratio;
   s.root.querySelectorAll('.ratio').forEach((b,i)=>b.setAttribute('aria-pressed',s.ratios[i]===s.ratio));
-  apply.querySelector('span').textContent=resizing?'确认整册画幅':'应用本页';
+  apply.querySelector('span').textContent=album?'应用 '+leaf.pages.length+' 页':resizing?'确认整册画幅':'应用本页';
   const buf=document.createElement('canvas');
   try{
-   const next=P.copy(s.book);
+   const next=P.copy(album?leaf:s.book);
    for(const key of ['style','background','variant','elements','strokes','headingId','paper','backgroundImage']){
     if(leaf[key]===undefined)delete next[key];else next[key]=P.copy(leaf[key]);
    }
@@ -80,7 +102,7 @@ const Layout=(()=>{
     P.syncJournalPages(next);
     if(!P.validJournal(next))throw Error('当前画幅放不下，请保留原画幅。');
    }
-   const proof=resizing?P.journalPageDocument(next):leaf;
+   const proof=album?P.journalPageDocument(next,next.pages[index].id):resizing?P.journalPageDocument(next):leaf;
    buf.width=proof.width;buf.height=proof.height;
    await P.renderJournal(buf,proof);
    if(!live(s)||n!==s.pending)return;
@@ -89,7 +111,7 @@ const Layout=(()=>{
    await showPaper(face,buf);
    if(!live(s)||n!==s.pending)return;
    old.replaceWith(face);face.dataset.ready='yes';
-   if(leaf!==s.leaf||resizing){s.choice=next;apply.disabled=false;}
+   if(leaf!==s.leaf||resizing){s.choice=next;apply.disabled=s.root.classList.contains('thinking');}
   }catch(e){if(live(s)&&n===s.pending)note(e.message||'预览失败，请换一种版式。');}
  }
  async function thumb(src){
@@ -102,73 +124,140 @@ const Layout=(()=>{
   if(!url.startsWith('data:image/jpeg;')||url.length>1398100)throw Error('无法生成缩图，请换一张照片。');
   return url;
  }
- function offer(s,words){
-  const {result,ids,directions}=s.answer;
-  s.choice=null;$('[data-act="sd:plan.apply"]').disabled=true;
-  let leaf;
-  if(words){
-   const context={docId:s.leaf.id,before:P.journalFingerprint(s.leaf),destination:'overview',placement:0,
-    includeTitle:!!result.title,includeCaptions:true,photoIds:ids,purpose:'照片手帐',directions};
-   leaf=P.applyJournalWriting(s.leaf,context,result,!!s.photos.length).document;
-  }else leaf=local(s,result.design.variant,{...result.design,...directions});
+ function paintTabs(s,book,index){
+  const nav=$('#storyTabs');
+  if(!book){nav.hidden=true;nav.textContent='';return;}
+  nav.hidden=false;
+  updateExcerpt(s,index);
+  nav.innerHTML=book.pages.map((_,i)=>'<button data-act="sd:plan.jump'+i+'" aria-pressed="'+(i===index)+'">'+(i?'第 '+(i+1)+' 页':'封面')+'</button>').join('');
+ }
+ function updateExcerpt(s,index){
+  const panel=$('#storyExcerpt');
+  if(!panel||!s.answer)return;
+  const r=s.answer.result,cap=index&&r.captions&&r.captions[index-1];
+  const head=cap?cap.text:r.title,body=cap?cap.note||cap.text:r.body;
+  panel.innerHTML='<b>'+esc(head)+'</b>'+esc(body);
+ }
+ function offer(s,mode,index=0){
+  const {result,directions}=s.answer;
+  s.pending++;s.choice=null;s.dirty=true;$('[data-act="sd:plan.apply"]').disabled=true;
+  const expand=mode==='album',words=mode!=='design';
+  if(words&&(Array.from(result.body).length>s.answer.limit||
+    (result.captions||[]).some(c=>!c.text.trim()||Array.from(c.text).length>80||Array.from(c.note||'').length>200)))
+   throw Error('请核对文字长度，图注不能为空。');
+  s.lastMode=mode;s.lastIndex=index;
+  updateExcerpt(s,index);
+  const leaf=words?PhotoStory.project(s,expand):local(s,result.design.variant,{...result.design,...directions});
   s.root.querySelectorAll('.plan-variants button').forEach(el=>el.setAttribute('aria-pressed',false));
-  s.root.querySelectorAll('#planAnswer button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.act.endsWith(words?'words':'design')));
-  note(words?'应用后替换本页概述和返回的图注，手帐名称不变。':P.managedPage(leaf)?'仅应用版式，保留原文。':'自由画布保留手动图层，按建议的版式编号重排照片。');
-  preview(s,leaf);
+  s.root.querySelectorAll('.story-mode button').forEach(el=>el.setAttribute('aria-pressed',el.dataset.act==='sd:plan.'+mode));
+  note(expand?'新建 '+s.photos.length+' 个内页。可切换预览，应用后可一步撤销。':words?'仅替换本页概述和返回的图注，手帐名称不变。':P.managedPage(leaf)?'仅应用版式，保留原文。':'保留手动图层，按建议版式重排照片。');
+  s.dirty=false;preview(s,leaf,index);
+ }
+ function review(s){
+  const {expand,result,limit,ids}=s.answer;
+  const fields=(result.captions||[]).map((c,i)=>{
+   const photo=s.photos.find(p=>p.id===c.id);
+   return '<div class="story-caption"><label><img alt="" src="'+esc(photo.src)+'">照片 '+(ids.indexOf(c.id)+1)+
+    '<input data-cap="'+i+'" value="'+esc(c.text)+'" maxlength="80" aria-label="图注"></label>'+
+    (expand?'<label>内页文字<textarea rows="3" data-note="'+i+'" maxlength="200" placeholder="留空则沿用图注">'+esc(c.note||'')+'</textarea></label>':'')+'</div>';
+  }).join('');
+  const output=$('#planAnswer');
+  output.innerHTML='<div class="story-mode">'+(s.photos.length?button('design','只排版'):'')+button('words','采用图文')+
+   (expand?button('album','逐图成页'):'')+'</div><div id="storyExcerpt"></div>'+
+   '<button type="button" id="editStory" aria-controls="storyDraft" aria-expanded="false">'+icon('edit',16)+'修改建议</button>'+
+   '<div hidden id="storyDraft"><label>页首标题<input maxlength="40" value="'+esc(result.title)+'" id="storyTitle"></label>'+
+   '<label>概述 · 最多 '+limit+' 字<textarea id="storyBody" rows="3" maxlength="'+limit+'">'+esc(result.body)+'</textarea></label>'+
+   fields+button('proof','更新预览')+'</div>';
+  const brief=$('#storyExcerpt');
+  brief.innerHTML='<b>'+esc(result.title)+'</b>'+esc(result.body);
+  const form=$('#storyDraft');
+  const toggle=$('#editStory');
+  toggle.onclick=()=>{
+   form.hidden=!form.hidden;brief.hidden=!form.hidden;
+   toggle.setAttribute('aria-expanded',String(!form.hidden));
+   toggle.innerHTML=icon('edit',16)+(form.hidden?'修改建议':'收起编辑');
+   if(!form.hidden){
+    s.options.scrollTop=0;
+    if(s.lastMode==='album'&&s.lastIndex>0){
+     form.querySelector('[data-note="'+(s.lastIndex-1)+'"]').closest('.story-caption').scrollIntoView({block:'nearest'});
+    }
+   }
+  };
+  // Stage edits immediately, but paint only on demand. No race between a
+  // keystroke, slow photo decoding and tapping the commit button.
+  form.oninput=()=>{
+   result.title=$('#storyTitle').value;
+   result.body=$('#storyBody').value;
+   form.querySelectorAll('[data-cap]').forEach(f=>result.captions[+f.dataset.cap].text=f.value);
+   form.querySelectorAll('[data-note]').forEach(f=>result.captions[+f.dataset.note].note=f.value);
+   updateExcerpt(s,s.lastIndex);
+   s.dirty=true;
+   s.pending++;s.choice=null;
+   $('[data-act="sd:plan.apply"]').disabled=true;
+   note('建议已修改，点「更新预览」核对效果。');
+  };
+  s.options.classList.add('suggested');
+  s.options.scrollTop=0;
+  offer(s,expand?'album':s.photos.length?'design':'words');
+ }
+ function busy(s,pending){
+  s.root.classList.toggle('thinking',pending);
+  s.root.parentNode.querySelector('.assist-open').disabled=pending;
+  s.root.querySelectorAll('.plan-photos button,textarea,.plan-variants button,.ratio,#planAnswer button,input,#storyTabs button,[data-act="sd:arrange"]').forEach(b=>b.disabled=pending);
+  $('[data-act="sd:plan.apply"]').disabled=pending||!s.choice;
+  $('[data-act="sd:plan.ask"] span').textContent=pending?'停止等待':s.answer?'重新生成':'生成建议';
  }
  async function ask(s){
+  if(s.root.classList.contains('thinking')){
+   ++s.run;busy(s,false);return note('已停止等待。已发送的请求可能计入额度。');
+  }
   if(!SocialUI.own()){
    if(!online){online=true;native.permission(true);}
-   release();
-   return SocialUI.act('account');
+   release();return SocialUI.act('account');
   }
-  const ask=$('[data-act="sd:plan.ask"]'),prompt=$('#planWords').value.trim();
+  const prompt=$('#planWords').value.trim();
   const picks=s.photos.filter((_,i)=>$('[data-act="sd:plan.p'+i+'"]').getAttribute('aria-pressed')==='true');
   if(!picks.length&&!prompt)return note('请选择照片或填写要求。');
-  const ids=picks.map(p=>p.id),images=[];
-  const payload={version:1,requestId:'journal-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),
-   purpose:'照片手帐',maxChars:100,images,prompt:JSON.stringify({
-    instructions:prompt||'结合主体和照片方向，选择主图与各张的大小、位置、倾角。用两句简短的话写下可见细节。',
-    layoutPlan:{ratio:s.ratio,style:s.leaf.style,photos:picks.map((p,i)=>({id:'p'+i,shape:p.iw>p.ih?'landscape':'portrait'})),captionMaxChars:16,titleMaxChars:14},
-    rules:['只描述看得见的细节，不猜地点、鸟种或经历。标题不超过14字，图注不超过16字。']})};
-  s.options.classList.remove('suggested');
-  ask.disabled=true;s.root.querySelectorAll('.plan-photos button,textarea,.plan-variants button,.ratio,#planAnswer button').forEach(b=>b.disabled=true);
-  note('正在整理画面和图注…');s.root.classList.add('thinking');
-  s.root.parentNode.querySelector('.assist-open').disabled=true;
-  $('[data-act="sd:plan.apply"]').disabled=true;
+  const expand=!!$('#expandStory')&&$('#expandStory').checked;
+  const owner=SocialUI.memberId(),serial=++s.run;
+  const waiting=()=>live(s)&&s.run===serial;
+  const valid=()=>waiting()&&online&&owner===SocialUI.memberId();
+  busy(s,true);s.pending++;
+  note('正在根据页面空间计算字数…');
   try{
+   await new Promise(ok=>requestAnimationFrame(ok));
+   if(!valid())return;
+   const payload=PhotoStory.brief(s,picks,prompt,expand);
    for(let i=0;i<picks.length;i++){
-    images.push({id:'p'+i,label:'照片 '+(i+1),dataUrl:await thumb(picks[i].src)});
-    if(!live(s))return;
+    payload.images[i].dataUrl=await thumb(picks[i].src);
+    if(!valid())return;
    }
-   const raw=await SocialUI.call('journalAI',payload);
-   if(!live(s))return;
-   const result=P.parseJournalSuggestion(raw,payload),map=id=>ids[images.findIndex(row=>row.id===id)];
-   if(result.design.lead)result.design.lead=map(result.design.lead);
-   for(const item of [...(result.design.prints||[]),...(result.captions||[])])item.id=map(item.id);
-   const directions=P.photoDirections(prompt,ids);
-   if(directions.tilt===0)for(const item of result.design.prints||[])item.rotation=0;
-   s.answer={result,ids,directions};
-   $('#planAnswer').innerHTML='<div class="pairs">'+(s.photos.length?button('design','只排版'):'')+button('words','采用图文')+'</div><b>'+esc(result.title)+'</b> '+esc(result.body);
-   ask.querySelector('span').textContent='重新生成';
-   offer(s,!s.photos.length);
-   s.options.classList.add('suggested');
-   s.options.scrollTop=0;
+   note(expand?'千问正在整理概述、图注和内页…':'千问正在整理建议…');
+   const raw=await SocialUI.call('journalAI',{...payload,owner});
+   if(!valid())return;
+   const answer=PhotoStory.parse(payload,raw,picks,prompt);
+   s.answer=answer;s.dirty=false;
+   review(s);
   }catch(e){
-   if(live(s))note(e.message||({403:'请用已授权手帐的连接码重新连接。',429:'生成次数已达上限，稍后再试。',503:'千问服务尚未启用，可先用本机排版。',404:'服务端需要升级。'})[e]||'生成失败，可以重试或使用本机排版。');
-  }finally{if(live(s)){ask.disabled=false;s.root.classList.remove('thinking');
-   s.root.parentNode.querySelector('.assist-open').disabled=false;
-   if(s.choice)$('[data-act="sd:plan.apply"]').disabled=false;s.root.querySelectorAll('.plan-photos button,textarea,.plan-variants button,.ratio,#planAnswer button').forEach(b=>b.disabled=false);}}
+   if(valid()){note(Coauthor.explain(e));toast(Coauthor.explain(e));}
+  }finally{
+   if(waiting()){
+    if(!valid())note('账号或联网状态已变化，未写入建议。');
+    busy(s,false);
+   }
+  }
  }
  function act(arg){
   const s=current;
   if(!s||!live(s))return;
   const i=+arg.slice(1);
   try{
+   if(arg==='apply'&&P.journalFingerprint(s.book)!==s.stamp)return note('原稿已变化，请重新打开排版。');
+   if(arg[0]==='r'&&s.dirty)return note('请先更新建议预览。');
    if(arg[0]==='r'&&s.ratios[i]){
     s.ratio=s.ratios[i];
     note(s.ratio===s.book.ratio?'已恢复原画幅。':'确认后将调整整册画幅，其他页面的内容保留。');
-    return preview(s,s.composition);
+    return preview(s,s.composition,s.composition.version===2?s.lastIndex:0);
    }
    if(arg==='apply'){if(s.choice)s.commit(s.choice);return;}
    if(arg==='assist'){
@@ -177,24 +266,38 @@ const Layout=(()=>{
      release();return SocialUI.act('account');
     }
     if(s.root.classList.contains('thinking'))return;
-    if(s.choice)return note('请先应用当前预览，或恢复原稿和原画幅后再打开页面助手。');
+    if(s.choice)return toast('请先应用预览或恢复原稿、原画幅');
     return PageAssistant.open(s.book,s.commit,()=>live(s)&&page==='studio');
    }
    if(arg==='ask')return ask(s);
-   if(arg==='words'||arg==='design')return offer(s,arg==='words');
+   if(['words','album','design'].includes(arg))return offer(s,arg);
+   if(arg.startsWith('jump')){
+    const index=Number(arg.slice(4));
+    if(s.dirty)return offer(s,'album',index);
+    s.lastIndex=index;
+    return preview(s,s.composition,index);
+   }
+   if(arg==='proof'){
+    offer(s,s.lastMode==='album'?'album':'words',s.lastIndex||0);
+    $('#editStory').click();s.options.scrollTop=0;return;
+   }
    if(arg[0]==='p'){
     const el=$('[data-act="sd:plan.'+arg+'"]'),picked=el.getAttribute('aria-pressed')==='true';
     if(!picked&&s.root.querySelectorAll('.plan-photos [aria-pressed=true]').length>=4)return note('每次最多选四张。');
-    el.setAttribute('aria-pressed',!picked);return;
+    el.setAttribute('aria-pressed',!picked);
+    if(picked&&$('#expandStory')&&$('#expandStory').checked){
+     $('#expandStory').checked=false;note('只选择了部分照片，已改为单页建议。');
+    }
+    return;
    }
    if(arg[0]==='v'){
     const leaf=i?local(s,i):s.leaf;
     s.root.querySelectorAll('.plan-variants button').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
     s.root.querySelectorAll('#planAnswer button').forEach(b=>b.setAttribute('aria-pressed',false));
     note(i?'本机预览 · 仅调整当前页。生成建议会发送所选缩图、要求和排版参数。':'正在查看原稿。生成建议会发送所选缩图、要求和排版参数。');
-    preview(s,leaf);
+    s.dirty=false;preview(s,leaf);
    }
-  }catch(e){note(e.message);}
+  }catch(e){note(e.message);toast(e.message);}
  }
  return {open,act,release,thumb};
 })();

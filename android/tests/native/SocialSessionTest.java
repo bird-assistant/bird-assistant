@@ -326,7 +326,23 @@ final class SocialSessionTest {
                 client.call("forumWriting",payload.toString(),gen);
                 throw new AssertionError("used writing without journal consent");
             }catch(Social.Failure e){check(e.status==403,"paired account consent");}
-        }else check(client.call("forumWriting",payload.toString(),gen).getString("title").equals("岸边"),"forum request");
+        }else{
+            check(client.call("forumWriting",payload.toString(),gen).getString("title").equals("岸边"),"forum request");
+            java.awt.image.BufferedImage photo=new java.awt.image.BufferedImage(80,90,java.awt.image.BufferedImage.TYPE_INT_RGB);
+            ByteArrayOutputStream bytes=new ByteArrayOutputStream();
+            javax.imageio.ImageIO.write(photo,"jpeg",bytes);
+            JSONObject journal=new JSONObject().put("owner",client.member()).put("version",1).put("purpose","照片手帐")
+                .put("requestId","journal-12345678-abcdef").put("maxChars",120)
+                .put("prompt",new JSONObject().put("layoutPlan",new JSONObject().put("detailPages",true)).toString())
+                .put("images",new JSONArray().put(new JSONObject().put("id","p0").put("label","照片 1")
+                      .put("dataUrl","data:image/jpeg;base64,"+java.util.Base64.getEncoder().encodeToString(bytes.toByteArray()))));
+            JSONObject response=client.call("journalAI",journal.toString(),gen);
+            check(response.getJSONArray("captions").getJSONObject(0).getString("note").equals("水鸟收起了翅膀。"),"illustrated journal");
+            try{
+                client.call("journalAI",journal.put("owner","other").toString(),gen);
+                throw new AssertionError("accepted a journal from a different account");
+            }catch(Social.Failure expected){check(expected.status==403,"journal owner");}
+        }
         try{
             client.call("forumWriting",payload.put("owner","wrong").toString(),gen);
             throw new AssertionError("accepted a draft after account change");

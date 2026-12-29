@@ -75,7 +75,7 @@ with sync_playwright() as engine:
         if(op==='pair')return receive('account'+t,JSON.stringify({result:{id:'a'}}));
         if(op!=='journalAI')return;
         const body=JSON.parse(s);window.upload=body;
-        const result={version:1,requestId:body.requestId,title:'荷塘午后',body:'翠鸟停在枝头，水边的鸳鸯收起了翅膀。',
+        const result={version:1,requestId:body.requestId,imageReceipt:body.images.map(m=>m.id),title:'荷塘午后',body:'翠鸟停在枝头，水边的鸳鸯收起了翅膀。',
          design:{style:'magazine',variant:2,lead:'p1',layout:'stack',tilt:2,prints:[
          {id:'p1',size:96,rotation:3,anchor:'end'},{id:'p0',size:84,rotation:-2,anchor:'start'}]},
          captions:[{id:'p0',text:'水中倒影'},{id:'p1',text:'枝头小憩'}]};

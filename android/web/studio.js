@@ -868,7 +868,7 @@ const Studio=(()=>{
     return sheet('调整底图','调亮可让深色文字更清晰。',range('light','提亮',0,1,.01,bg.lighten)+range('dim','压暗',0,1,.01,bg.darken)+range('grain','纸纹',0,1,.01,bg.textureOpacity)+b('bgset','应用底图','primary top'));
    }
    case 'layout':return Layout.open(doc,next=>{
-    if(!doc||page!=='studio'||next.id!==doc.id||next.activePageId!==doc.activePageId)return;
+    if(!doc||page!=='studio'||next.id!==doc.id||P.journalPageId(next)!==P.journalPageId(doc))return;
     closeSheet();
     change(()=>{doc=next;selected='';tool='';inspector='page';});
    },ratioList);

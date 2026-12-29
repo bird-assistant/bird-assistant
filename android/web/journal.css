@@ -386,7 +386,7 @@ body.typing .plan-options{flex:1 1 auto}
  body.typing .plan-actions{display:none}
 }
 
-@media(max-height:740px){
+@media all{
  .plan-options.suggested{display:flex;flex-direction:column}
  .plan-options.suggested>*{flex:none}
  .suggested #planAnswer{order:-2}

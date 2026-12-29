@@ -278,6 +278,11 @@ if __name__ == "__main__":
                 "explanations": [{"index": 0, "reason": "保留个体数", "sources": ["goal", "page-1"]}],
             }
             def post_request(settings, brief, images):
+                if brief.purpose == "照片手帐":
+                    assert settings.qwen_model == "qwen3-vl-plus" and len(images) == 1
+                    assert images[0].startswith("data:image/jpeg;base64,") and brief.images[0].id == "p0"
+                    return {"title": "岸边", "body": "白鹭停在岸边。", "design": {"style": "nature", "variant": 1},
+                            "captions": [{"id": "p0", "text": "停留", "note": "水鸟收起了翅膀。"}]}
                 assert brief.purpose == "论坛：写观鸟分享" and brief.prompt == "白鹭停在岸边。"
                 assert not images and settings.qwen_text_model == "qwen-plus"
                 return {"title": "岸边", "body": "白鹭停在岸边。", "design": {"variant": 1, "style": "minimal"}}

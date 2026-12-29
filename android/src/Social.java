@@ -591,7 +591,16 @@ final class Social {
             case "mapView":return request("POST","android/map/viewport",secret,p);
             case "geocode":return request("POST","android/map/place",secret,p);
             case "district":return request("POST","android/map/district",secret,p);
-            case "journalAI":return request("POST","android/journal/suggestions",secret,p);
+            case "journalAI":{
+                if(!member.equals(p.optString("owner")))throw new Failure(403);
+                p.remove("owner");
+                String id=segment(p.getString("requestId"),"journal-[a-z0-9]+-[a-z0-9]{1,6}");
+                if(p.getInt("version")!=1||!p.getString("purpose").equals("照片手帐")||
+                   p.getJSONArray("images").length()>4)throw new Failure(422);
+                JSONObject result=request("POST","android/journal/suggestions",secret,p);
+                if(!id.equals(result.optString("requestId"))||result.optInt("version")!=1)throw new Failure(409);
+                return result;
+            }
             case "places":return list("android/places",secret);
             case "savePlaces":return request("PUT","android/places",secret,p,member);
             case "unreadStamp":{

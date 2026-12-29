@@ -31,7 +31,7 @@ const Writing=(()=>{
   box.onkeydown=e=>{
    if(e.key==='Escape'){e.preventDefault();close();}
    if(e.key!=='Tab')return;
-   const list=Array.from(box.querySelectorAll('button:not(:disabled),textarea:not(:disabled),select:not(:disabled)'));
+   const list=Array.from(box.querySelectorAll('button:not(:disabled),input:not(:disabled),textarea:not(:disabled),select:not(:disabled),summary'));
    if((e.shiftKey&&e.target===list[0])||(!e.shiftKey&&e.target===list[list.length-1])){
     e.preventDefault();list[e.shiftKey?list.length-1:0].focus();
    }
@@ -201,5 +201,5 @@ const Writing=(()=>{
    '<button class="primary top">'+icon('mic',20)+'开始录音</button>');
   s.content.querySelector('button').onclick=()=>record(s);
  }
- return {act,close,speech};
+ return {act,close,speech,pane,valid};
 })();

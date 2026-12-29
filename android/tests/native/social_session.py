@@ -277,6 +277,11 @@ if __name__ == "__main__":
                 "changes": [{"id": "passage", "kind": "text", "body": "两只白鹭觅食。"}],
                 "explanations": [{"index": 0, "reason": "保留个体数", "sources": ["goal", "page-1"]}],
             }
+            def post_request(settings, brief, images):
+                assert brief.purpose == "论坛：写观鸟分享" and brief.prompt == "白鹭停在岸边。"
+                assert not images and settings.qwen_text_model == "qwen-plus"
+                return {"title": "岸边", "body": "白鹭停在岸边。", "design": {"variant": 1, "style": "minimal"}}
+            app.state.writing_upstream = post_request
             app.state.note_answers_upstream = confirm_question
             app.state.transcription_upstream = confirm_speech
             exercise(client, app, cp)

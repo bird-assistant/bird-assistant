@@ -170,7 +170,7 @@ const SocialUI=(()=>{
   return new Promise((resolve,reject)=>{
    if(me&&!renewable&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(issued&&native.stopArchive)native.stopArchive(id);if(authenticating(op))native.logout();reject(0);},issued?600000:(op==='prose'||op==='noteAnswer'||op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto','coverPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(issued&&native.stopArchive)native.stopArchive(id);if(authenticating(op))native.logout();reject(0);},issued?600000:(op==='pageAssist'||op==='forumWriting'||op==='prose'||op==='noteAnswer'||op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto','coverPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
    jobs.set(id,{timer,resolve,reject,op});
    try{
     if(issued&&!issued(id,()=>{clearTimeout(timer);jobs.delete(id);if(native.stopArchive)native.stopArchive(id);reject(499);})){
@@ -617,7 +617,8 @@ const SocialUI=(()=>{
   const list='<button class="open-drafts" data-act="so:drafts">'+icon('draftPages',18)+'草稿<span id="postDraftCount">'+(draftCount()||'')+'</span></button>';
   return bar('发讨论',list)+'<div class="post-form"><label for="discussionTitle">标题 <small>选填</small></label>'+
    '<input id="discussionTitle" maxlength="100" placeholder="在哪里遇见了它？" value="'+esc(postDraft.title)+'">'+
-   '<label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
+   '<div class="draft-body-head"><label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
+   btn('so:writePost','AI 帮写','quill-link','quill')+'</div>'+
    '<textarea id="discussionText" rows="7" maxlength="2000" placeholder="分享你的观察，或向鸟友提问…">'+esc(postDraft.body)+'</textarea>'+
    strip(postDraft)+
    (me.profile?'<button role="switch" class="post-mode" data-act="so:byline" aria-checked="'+!!postDraft.signed+'">'+icon(postDraft.signed?'user':'lock',17)+
@@ -1376,6 +1377,12 @@ const SocialUI=(()=>{
    case 'copyList':case 'copyPrompt':case 'copySave':case 'copyOpen':case 'copyAsk':case 'copyDelete':
     return once('postShelf',()=>copyAction(cmd,i));
    case 'drafts':case 'newDraft':case 'resumeDraft':case 'dropDraft':case 'discardDraft':return pickerAction(cmd,i);
+   case 'writePost':
+    if(page==='composePost'&&me&&!postDraft.sending&&!selection){
+     const draft=postDraft,stamp=epoch;
+     return Coauthor.forum(draft,()=>draft===postDraft&&!draft.sending&&stamp===epoch&&page==='composePost');
+    }
+    return;
    case 'preview':return once('preview',previewPost);
    case 'publish':return once('publish',publishPost);
    case 'replyLike':return once('replyLike'+i,()=>likeReply(i));

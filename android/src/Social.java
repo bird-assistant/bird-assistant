@@ -425,7 +425,7 @@ final class Social {
         }catch(Exception ignored){}
     }
     JSONObject call(String op,String json,int generation)throws Exception{
-        if(json.length()>("journalAI".equals(op)?6*1024*1024:("savePlaces".equals(op)||"prose".equals(op))?48000:16000)||generation!=epoch)throw new Failure(400);
+        if(json.length()>(("journalAI".equals(op)||"forumWriting".equals(op))?6*1024*1024:"pageAssist".equals(op)?96000:("savePlaces".equals(op)||"prose".equals(op))?48000:16000)||generation!=epoch)throw new Failure(400);
         if(op.equals("resume")||op.equals("renew"))return renew(generation,op.equals("resume"));
         JSONObject p=new JSONObject(json);
         if(op.equals("pair")||op.equals("login")||op.equals("register")||op.equals("adopt")){
@@ -479,6 +479,23 @@ final class Social {
             case "movieCaps":case "movieList":case "movieStatus":case "movieRemove":case "movieRetry":
                 if(!member.equals(p.optString("owner")))throw new Failure(403);
                 return JournalMovie.manage(op,p,secret);
+            case "writingCaps":
+                if(!member.equals(p.optString("owner")))throw new Failure(403);
+                return exchange("GET","/api/v1/journal/capabilities",secret,null,null);
+            case "forumWriting":case "pageAssist":{
+                if(!member.equals(p.optString("owner")))throw new Failure(403);
+                JSONObject body=p.getJSONObject("brief");
+                boolean forum=op.equals("forumWriting");
+                String id=segment(body.getString("requestId"),forum?"post-[a-z0-9]+-[a-z0-9]{6}":"edit-[a-z0-9]+-[a-z0-9]{1,8}");
+                if(forum){
+                    if(!body.getString("purpose").matches("论坛：(润色现有文字|写观鸟分享|整理鉴定求助)")||
+                       body.getJSONArray("images").length()>4)throw new Failure(422);
+                }else if(body.has("images")||body.getJSONArray("elements").length()>24)throw new Failure(422);
+                JSONObject result=forum?request("POST","android/journal/suggestions",secret,body):
+                    exchange("POST","/api/v1/journal/edit-suggestions",secret,body,null);
+                if(!id.equals(result.optString("requestId"))||body.getInt("version")!=result.optInt("version"))throw new Failure(409);
+                return result;
+            }
             case "prose":{
                 String id=segment(p.getString("requestId"),HEX);
                 if(p.getInt("version")!=3||p.getBoolean("allowPageLayout")||!p.getBoolean("includeText")||

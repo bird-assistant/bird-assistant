@@ -178,5 +178,5 @@ const Layout=(()=>{
    }
   }catch(e){note(e.message);}
  }
- return {open,act,release};
+ return {open,act,release,thumb};
 })();

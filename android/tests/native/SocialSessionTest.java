@@ -310,6 +310,27 @@ final class SocialSessionTest {
         check(answer.getString("answer").contains("小䴙䴘"),"grounded note answer");
         String draft="{\"version\":3,\"requestId\":\"c94e917e2c88db4d26ab07b07585ef89\",\"includeText\":true,\"allowPageLayout\":false,\"instructions\":\"按观察顺序叙述。只修改正文，保留原文事实与不确定性。不要虚构鸟种、数量、地点或天气。\",\"page\":{\"style\":\"nature\",\"ratio\":\"3:4\",\"variant\":1,\"paper\":\"botanical\",\"background\":\"#f5efdf\"},\"goal\":{\"task\":\"story\",\"maxBodyChars\":240,\"keepTypography\":true},\"elements\":[{\"id\":\"passage\",\"type\":\"text\",\"role\":\"text\",\"text\":\"清晨，荷塘边两只白鹭在吃东西。\",\"titleStyle\":{\"font\":\"hand\",\"fontSize\":47},\"bodyStyle\":{\"font\":\"hand\",\"fontSize\":36}}],\"context\":{\"notes\":\"\",\"pages\":[{\"id\":\"page-1\",\"number\":1,\"text\":\"先见到两只白鹭。\"}]}}";
         check(client.call("prose",draft,gen).getJSONArray("changes").getJSONObject(0).getString("body").equals("两只白鹭觅食。"),"text proposal");
+        JSONObject payload=new JSONObject().put("owner",client.member());
+        JSONObject caps=client.call("writingCaps",payload.toString(),gen);
+        check(caps.getBoolean("configured") && caps.getInt("editorGoalVersion")==1,"writing capability check");
+        JSONObject page=new JSONObject(draft).put("requestId","edit-12345678-abcdef12");
+        payload.put("brief",page);
+        check(client.call("pageAssist",payload.toString(),gen).getJSONArray("changes").length()==1,"editor request");
+        JSONObject forum=new JSONObject().put("requestId","post-12345678-abcdef").put("version",1)
+            .put("images",new org.json.JSONArray()).put("maxChars",600)
+            .put("purpose","论坛：写观鸟分享").put("prompt","白鹭停在岸边。");
+        payload.put("brief",forum);
+        if(client.token().startsWith("ya1.")){
+            // This pairing fixture carries no journal grant.
+            try{
+                client.call("forumWriting",payload.toString(),gen);
+                throw new AssertionError("used writing without journal consent");
+            }catch(Social.Failure e){check(e.status==403,"paired account consent");}
+        }else check(client.call("forumWriting",payload.toString(),gen).getString("title").equals("岸边"),"forum request");
+        try{
+            client.call("forumWriting",payload.put("owner","wrong").toString(),gen);
+            throw new AssertionError("accepted a draft after account change");
+        }catch(Social.Failure e){check(e.status==403,"bound writing to current member");}
         check(client.dictate(ref,new short[48000],48000,gen).getString("text").equals("湖岸"),
             "transcription");
         try{

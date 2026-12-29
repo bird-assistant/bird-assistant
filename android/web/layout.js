@@ -26,6 +26,11 @@ const Layout=(()=>{
   const dismiss=sheetNode.querySelector('[data-act=close]');
   dismiss.className='plan-close';
   sheetNode.querySelector('h2').after(dismiss);
+  const anchor=document.createElement('button');
+  anchor.className='assist-open';
+  anchor.dataset.act='sd:plan.assist';
+  anchor.innerHTML=icon('quill',17)+'页面助手';
+  dismiss.after(anchor);
   state.options=state.root.querySelector('.plan-options');
   $('#planWords').oninput=Typing.schedule;
 
@@ -129,6 +134,8 @@ const Layout=(()=>{
   s.options.classList.remove('suggested');
   ask.disabled=true;s.root.querySelectorAll('.plan-photos button,textarea,.plan-variants button,.ratio,#planAnswer button').forEach(b=>b.disabled=true);
   note('正在整理画面和图注…');s.root.classList.add('thinking');
+  s.root.parentNode.querySelector('.assist-open').disabled=true;
+  $('[data-act="sd:plan.apply"]').disabled=true;
   try{
    for(let i=0;i<picks.length;i++){
     images.push({id:'p'+i,label:'照片 '+(i+1),dataUrl:await thumb(picks[i].src)});
@@ -149,7 +156,9 @@ const Layout=(()=>{
    s.options.scrollTop=0;
   }catch(e){
    if(live(s))note(e.message||({403:'请用已授权手帐的连接码重新连接。',429:'生成次数已达上限，稍后再试。',503:'千问服务尚未启用，可先用本机排版。',404:'服务端需要升级。'})[e]||'生成失败，可以重试或使用本机排版。');
-  }finally{if(live(s)){ask.disabled=false;s.root.classList.remove('thinking');s.root.querySelectorAll('.plan-photos button,textarea,.plan-variants button,.ratio,#planAnswer button').forEach(b=>b.disabled=false);}}
+  }finally{if(live(s)){ask.disabled=false;s.root.classList.remove('thinking');
+   s.root.parentNode.querySelector('.assist-open').disabled=false;
+   if(s.choice)$('[data-act="sd:plan.apply"]').disabled=false;s.root.querySelectorAll('.plan-photos button,textarea,.plan-variants button,.ratio,#planAnswer button').forEach(b=>b.disabled=false);}}
  }
  function act(arg){
   const s=current;
@@ -162,6 +171,15 @@ const Layout=(()=>{
     return preview(s,s.composition);
    }
    if(arg==='apply'){if(s.choice)s.commit(s.choice);return;}
+   if(arg==='assist'){
+    if(!SocialUI.own()){
+     if(!online){online=true;native.permission(true);}
+     release();return SocialUI.act('account');
+    }
+    if(s.root.classList.contains('thinking'))return;
+    if(s.choice)return note('请先应用当前预览，或恢复原稿和原画幅后再打开页面助手。');
+    return PageAssistant.open(s.book,s.commit,()=>live(s)&&page==='studio');
+   }
    if(arg==='ask')return ask(s);
    if(arg==='words'||arg==='design')return offer(s,arg==='words');
    if(arg[0]==='p'){

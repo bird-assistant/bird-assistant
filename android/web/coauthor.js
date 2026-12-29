@@ -4,7 +4,7 @@
 const Coauthor=(()=>{
  const P=PaperKit, history=new WeakMap();
  const tag=(text,value)=>'<option value="'+esc(String(value))+'">'+esc(text)+'</option>';
- const warn=lines=>lines.filter(Boolean).map(t=>'<div class="quill-warning">'+esc(t)+'</div>').join('');
+ const warn=lines=>lines.some(Boolean)?'<div class="quill-warning">'+lines.filter(Boolean).map(esc).join('<br>')+'</div>':'';
  const checked=(q,host)=>Array.from(host.querySelectorAll(q+':checked')).map(el=>el.value);
  const readings=(a,b)=>{
   const numbers=t=>t.match(/\d+(?:[.:/-]\d+)*|[零一二三四五六七八九十百千万两]+(?:只|分钟|秒|天|米|公里)/g)||[];

@@ -67,12 +67,78 @@ def run(b,w,h,dark):
     tap('chat');tap('connect');tap('so:account');tap('so:auth,pair');p.fill('#pairCode','A3CD EFGH JKLM')
     tap('so:pair');p.wait_for_selector('.avatar-entry')
     ev("go('journal',true)")
-    tap('sd:new');p.fill('#bookTitle','未授权的手帐名');tap('sd:create');p.wait_for_selector('#artboard[data-ready=yes]')
+    tap('sd:new');p.fill('#bookTitle','第一页的可见标题');tap('sd:create');p.wait_for_selector('#artboard[data-ready=yes]')
     tap('sd:text');p.fill('#kitBody','清晨先见到两只白鹭。');tap('sd:write')
     tap('sd:pages');tap('sd:add');p.wait_for_selector('#artboard[data-ready=yes]')
     tap('sd:text');p.fill('#kitBody','午后，疑似两只白鹭。');tap('sd:write')
     p.wait_for_selector('#artboard[data-ready=yes]')
-    # journal-test
+    ev("data.books[0].title='未授权的手帐名'")
+    before=ev('data.books[0]')
+    ev("""()=>{
+      window.proposal=brief=>{
+        const id=brief.elements.find(e=>e.type==='text').id;
+        const edits=[{kind:'text',id,body:'午后，一只白鹭。'},{kind:'page',background:'#fff6db'}];
+        if(window.unknown)edits[0].id='unselected';
+        return {version:brief.version,requestId:brief.requestId,summary:'压缩第二段，调整本页底色。',warnings:[],
+           changes:edits,explanations:[{index:0,reason:'按观察顺序叙述。',sources:['goal','page-1','element:'+id]},
+           {index:1,reason:'采用浅色纸张。',sources:['instructions']}]};
+      };
+    }""")
+    tap('sd:layout');p.wait_for_selector('#proof[data-ready=yes]');shot('plan')
+    tap('sd:plan.assist');p.wait_for_selector('.quill-stage[data-ready=base]')
+    p.select_option('#editGoal','story');p.fill('#editRequest','只改本页，参考前一页语气。')
+    p.check('[name=layout]')
+    shot('assistant')
+    p.click('.quill-context summary');p.click('.quill-context details summary')
+    p.check('[name=ref]')
+    if w==393:
+        p.click('.quill-manifest summary')
+        p.locator('.quill-manifest b').first.wait_for()
+        p.locator('.quill-manifest b').last.scroll_into_view_if_needed()
+        shot('sources')
+        ev("window.unknown=true")
+        action('生成页面建议')
+        p.wait_for_function("()=>aiCalls.length===1&&!document.querySelector('.quill[aria-busy]')")
+        assert not p.locator('.quill-delta').count() and ev('data.books[0]')==before
+        ev("window.unknown=false")
+    action('生成页面建议')
+    p.wait_for_selector('.quill-stage[data-ready=new]')
+    assert ev("""aiCalls.every(b=>b.version===3&&b.elements.length===1&&b.elements[0].id==='el0'&&
+        !JSON.stringify(b).includes('未授权的手帐名')&&!JSON.stringify(b).includes('local/')&&
+        b.context.pages.length===1&&b.context.pages[0].text.includes('清晨')&&b.goal.keepTypography&&b.goal.maxBodyChars===400)""")
+    assert p.locator('.quill-delta').count()==2
+    assert ev("data.books[0]")==before
+    shot('review')
+    action('看原稿');p.wait_for_selector('.quill-stage[data-ready=base]')
+    assert p.locator('.quill-actions button').last.is_disabled()
+    action('看建议');p.wait_for_selector('.quill-stage[data-ready=new]')
+    p.locator('[name=delta]').first.uncheck()
+    action('采用 1 项')
+    p.wait_for_selector('.page-help',state='detached')
+    now=ev("data.books[0]")
+    assert now['pages'][0]==before['pages'][0] and now['background']=='#fff6db'
+    assert now['elements']==before['elements']
+    tap('sd:undo')
+    assert ev("data.books[0].pages")==before['pages']
+    if w==393:
+        tap('sd:layout');tap('sd:plan.assist')
+        p.select_option('#editGoal','polish')
+        p.uncheck('[name=words]')
+        size=ev('aiCalls.length')
+        action('生成页面建议')
+        assert ev('aiCalls.length')==size
+        p.select_option('#editGoal','custom');p.fill('#editRequest','文字加粗')
+        ev("""()=>{window.proposal=b=>({version:1,requestId:b.requestId,summary:'使用粗体。',warnings:[],
+            changes:[{kind:'textStyle',id:'el0',part:'body',style:{bold:true}}]})}""")
+        action('生成页面建议');p.wait_for_selector('.quill-stage[data-ready=new]')
+        assert ev("""!aiCalls[aiCalls.length-1].includeText&&!JSON.stringify(aiCalls[aiCalls.length-1]).includes('白鹭')""")
+        action('修改要求')
+        p.wait_for_selector('#editGoal')
+        ev('back()');ev('back()')
+        assert ev("data.books[0].pages")==before['pages']
+    ev("window.aiCalls=[]")
+    print(w,'page scope, first-page reference, review, apply one change, undo passed')
+
     ev("go('chat',true)");tap('so:compose')
     p.fill('#discussionTitle','荷塘');p.fill('#discussionText','疑似两只白鹭。隐去此处')
     for n in range(2):

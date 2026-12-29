@@ -42,3 +42,44 @@
 .post-form .draft-body-head label small{display:inline-block}
 .quill-page{grid-template-columns:44px minmax(0,1fr) 44px}
 .quill-page button[aria-pressed]{min-width:0;display:block}
+.plan-sheet .assist-open{display:flex;align-items:center;justify-content:center;position:absolute;top:1px;left:8px;padding:0 6px;min-height:44px;width:auto;font-size:14px;font-weight:600;color:var(--green);border-radius:12px}
+.assist-open svg{margin-right:4px}
+.quill.page-help{height:95%;max-height:95%;max-width:680px}
+.quill.page-help .writing-content{flex:1 1 0}
+.quill-stage{background:radial-gradient(ellipse at 45% 45%,#346f59,#123e33 70%,#0c302a);margin-bottom:8px;border-radius:16px;position:relative;overflow:hidden;flex:none;height:25vh;max-height:260px}
+.quill-stage button{display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:10px 20px}
+.quill-stage img,.quill-stage canvas{width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;box-shadow:0 3px 12px #00190f44;border-radius:4px}
+.quill-stage small{position:absolute;top:12px;left:12px;font-size:12px;color:white;background:#082b24d4;border-radius:11px;padding:3px 8px;pointer-events:none}
+.quill-zoom .quill-stage{height:50vh;max-height:560px}
+.quill-settings{display:grid;grid-template-columns:1.55fr 1fr;grid-gap:10px}
+.quill-settings.custom{display:block}
+.quill-settings label{min-width:0}
+.quill b,.quill-check{font-size:14px}
+.quill .writing-content .quill-check{display:flex;align-items:center;min-height:46px;padding:6px 1px;line-height:1.45;font-weight:500;cursor:pointer}
+.quill-check input{flex:none;width:19px;height:19px;min-height:0;accent-color:var(--action);margin:0 10px 0 0}
+.quill-heading{display:flex;align-items:center;justify-content:space-between}
+.quill-heading button{color:var(--green);font-size:14px;min-width:56px}
+.quill-items,.quill-delta{padding:0 10px;border:1px solid var(--line);border-radius:14px;background:var(--paper);margin:0 0 6px}
+.quill-items .quill-check+.quill-check{border-top:1px solid var(--line)}
+.quill-check>span,.quill-check>span>span{min-width:0}
+.quill-items .quill-check>span{display:flex;align-items:center;flex:1}
+.quill-items img{width:46px;height:40px;border-radius:7px;object-fit:cover;flex:none;margin-right:10px}
+.quill-items small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.quill-delta{padding-bottom:8px;margin-bottom:10px}
+.quill-diff{display:grid;grid-template-columns:auto minmax(0,1fr);font-size:14px;line-height:1.55;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.quill-diff b{color:var(--green);background:var(--pale);padding:9px;display:flex;align-items:center;font-weight:500}
+.quill-diff span{white-space:pre-wrap;overflow-wrap:anywhere;padding:9px}
+.quill-diff b:nth-child(3),.quill-diff span:last-child{border-top:1px solid var(--line)}
+.quill .writing-content p.quill-summary{font-size:15px;color:var(--text);line-height:1.55;margin:6px 0 12px}
+@media(max-width:365px){.quill.page-help{padding-left:12px;padding-right:12px}.quill-actions button{font-size:14px;padding:5px 4px}.plan-sheet .assist-open{font-size:13px;left:6px}.plan-sheet .assist-open svg{display:none}}
+@media(max-height:570px){.quill-stage{height:19vh;margin-bottom:5px}.quill-stage button{padding:5px}.quill-zoom .quill-stage{height:36vh}.page-help .writing-top{margin-bottom:0}}
+@media(max-height:380px) and (max-width:559px){.quill.page-help .quill-stage{display:none}}
+@media(min-width:560px) and (max-height:600px){
+ .quill.page-help{display:grid;grid-template-columns:34% minmax(0,1fr);grid-column-gap:12px;grid-template-rows:auto minmax(0,1fr) auto auto;max-height:99%;height:99%}
+ .page-help .writing-top{grid-column:1/-1}
+ .page-help .quill-stage{height:100%;max-height:none;grid-column:1;grid-row:2/4}
+ .page-help.quill-zoom{grid-template-columns:50% minmax(0,1fr)}
+ .page-help .writing-content{grid-column:2;grid-row:2}
+ .page-help .writing-status{grid-row:3;grid-column:2}
+ .page-help .quill-actions{grid-row:4;grid-column:1/-1}
+}

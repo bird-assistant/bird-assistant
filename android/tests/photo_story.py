@@ -84,6 +84,22 @@ def run(browser,legacy):
     assert p.input_value('#kitBody')=='鸟停在枝头' and ev('data.books[0]')==old
     tap('close')
     tap('sd:layout');p.wait_for_selector('#proof[data-ready]')
+    plan('compare')
+    p.wait_for_selector('.local-proof:nth-child(2):enabled')
+    p.wait_for_function("()=>!document.querySelector('#planLocal button:disabled')")
+    shot('compare')
+    assert ev("!jobs23.length&&data.books[0].title==='不外发的书名'")
+    p.locator('.local-proof').nth(1).click()
+    ready();shot('local')
+    assert ev('data.books[0]')==old
+    plan('apply');p.wait_for_selector('#artboard[data-ready=yes]')
+    assert ev("data.books[0].title") == old['title']
+    tap('sd:undo');p.wait_for_selector('#artboard[data-ready=yes]')
+    assert ev('data.books[0].elements')==old['elements']
+    tap('sd:layout');p.wait_for_selector('#proof[data-ready]')
+    plan('compare');plan('compare')
+    old=ev("data.books[0]")  # Undo updated the local modification timestamp.
+    assert not p.locator('.local-proof').count() and not ev('jobs23.length')
     p.check('#expandStory')
     plan('p0')
     assert not p.is_checked('#expandStory')

@@ -18,7 +18,7 @@ for(const name of fs.readdirSync(web).filter(n=>n.endsWith('.js'))){
   }
 }
 fs.mkdirSync(dir,{recursive:true})
-const units='ai model appearance paper photo resize text background media-model metadata book ink playback font-catalog render'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
+const units='ai model appearance paper photo resize text background media-model metadata book ink playback font-catalog render thumbnail'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
 function cut(s,begin,end){
   let a=s.indexOf(begin),b=end?s.indexOf(end,a):s.length
   if(a<0||b<a)throw Error('Shared module changed near '+begin)
@@ -39,7 +39,7 @@ for(const id of units){
   put(id,s)
 }
 // Compile the mini-program's validation and application rules, without its wx transport.
-const editors=['assistant-goals','assistant-context','assistant-plan']
+const editors=['assistant-goals','assistant-context','assistant-plan','assistant-layouts']
 for(const id of editors)put(id,read(join(src,'journal/services',id+'.ts')).replaceAll('../../services/','./'))
 put('post-writing',read(join(src,'services/post-writing.ts')))
 put('writing',read(join(src,'journal/services/journal-writing.ts')).replace(/\.\.\/\.\.\/services\//g,'./'))

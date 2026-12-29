@@ -15,12 +15,14 @@ const Layout=(()=>{
    '<div id="storyTabs" role="group" aria-label="预览手帐页" hidden></div>'+
    '<div class="plan-variants">'+options+'</div></div>'+
    '<div class="plan-options"><div class="plan-line"><b>整册画幅</b><div class="kit-grid">'+ratios.map((r,i)=>button('r'+i,r,'ratio')).join('')+'</div></div>'+
-   '<div class="plan-line"><b>AI 排版</b><small>通义千问 · 最多选四张</small></div>'+
+   '<div class="plan-line"><b id="planLabel">千问排版</b>'+
+   (photos.length?'<button class="compare-styles" data-act="sd:plan.compare" aria-expanded="false">'+icon('compare',16)+'<span>本机对比</span></button>':'')+
+   '</div><div id="planLocal" hidden></div><div class="plan-online">'+
    (photos.length?'<div class="plan-photos">'+photos.map((e,i)=>'<button data-act="sd:plan.p'+i+'" aria-label="照片 '+(i+1)+'" aria-pressed="'+(i<4)+'"><img src="'+esc(e.src)+'" alt=""></button>').join('')+'</div>':'')+
    (PhotoStory.canExpand(book,leaf,photos)?'<label class="expand-story"><input type="checkbox" id="expandStory">逐图成页<small>封面 + '+photos.length+' 个内页</small></label>':'')+
    '<textarea id="planWords" rows="1" maxlength="400" placeholder="'+(photos.length>1?'第二张作主图，写两句水面的细节':photos.length?'突出主图，写两句观察细节':'写下观察细节，整理成一段手记')+'" aria-label="给千问的要求"></textarea>'+
    '<small id="planNote" role="status">生成时仅发送勾选照片的缩图、排版参数和输入的要求。原稿留在本机。</small>'+
-   '<div id="planAnswer"></div><details><summary>更多排版操作</summary>'+btn('sd:arrange','直接切换本页排版','secondary top')+'</details></div>'+
+   '</div><div id="planAnswer"></div><details><summary>更多排版操作</summary>'+btn('sd:arrange','直接切换本页排版','secondary top')+'</details></div>'+
    '<div class="pairs plan-actions">'+button('ask',SocialUI.own()?'生成建议':'连接鸟友号')+button('apply','应用本页','primary')+'</div></section>');
   state.root=$('#plan');
   const sheetNode=state.root.parentNode;
@@ -205,7 +207,7 @@ const Layout=(()=>{
  function busy(s,pending){
   s.root.classList.toggle('thinking',pending);
   s.root.parentNode.querySelector('.assist-open').disabled=pending;
-  s.root.querySelectorAll('.plan-photos button,textarea,.plan-variants button,.ratio,#planAnswer button,input,#storyTabs button,[data-act="sd:arrange"]').forEach(b=>b.disabled=pending);
+  s.root.querySelectorAll('.compare-styles,.plan-photos button,textarea,.plan-variants button,.ratio,#planAnswer button,input,#storyTabs button,[data-act="sd:arrange"]').forEach(b=>b.disabled=pending);
   $('[data-act="sd:plan.apply"]').disabled=pending||!s.choice;
   $('[data-act="sd:plan.ask"] span').textContent=pending?'停止等待':s.answer?'重新生成':'生成建议';
  }
@@ -270,6 +272,32 @@ const Layout=(()=>{
     if(s.root.classList.contains('thinking'))return;
     if(s.choice)return toast('请先应用预览或恢复原稿、原画幅');
     return PageAssistant.open(s.book,s.commit,()=>live(s)&&page==='studio');
+   }
+   if(arg==='compare'){
+    const area=$('#planLocal'),enabled=area.hidden;
+    const toggle=$('.compare-styles');
+    if(enabled){
+     s.options.classList.remove('suggested');area.hidden=false;
+     try{
+      s.stopTrial=LocalLayouts.start(area,s.leaf,chosen=>preview(s,chosen));
+     }catch(e){
+      area.hidden=true;
+      if(s.answer)s.options.classList.add('suggested');
+      return toast(e.message);
+     }
+    }else{
+     if(s.stopTrial)s.stopTrial();
+     area.hidden=true;
+     if(s.answer)s.options.classList.add('suggested');
+     preview(s,s.leaf);
+    }
+    s.root.classList.toggle('comparing',enabled);
+    s.root.querySelectorAll('.plan-variants button').forEach((v,j)=>v.setAttribute('aria-pressed',j===0));
+    toggle.setAttribute('aria-expanded',String(enabled));
+    toggle.querySelector('span').textContent=enabled?'返回千问':'本机对比';
+    $('#planLabel').textContent=enabled?'本机对比':'千问排版';
+    s.options.scrollTop=0;
+    return;
    }
    if(arg==='ask')return ask(s);
    if(['words','album','design'].includes(arg))return offer(s,arg);

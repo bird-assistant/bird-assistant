@@ -141,3 +141,17 @@
 .writing-tools.with-caption button{padding:6px 2px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .writing-tools.with-caption svg{width:17px;flex:none}
 @media(max-width:348px){.writing-tools.with-caption button{font-size:13px;gap:3px}}
+.plan-line .compare-styles{color:var(--green);display:flex;align-items:center;min-height:44px;font-size:14px;padding:5px 6px}
+.compare-styles svg{margin-right:6px}
+#plan.comparing .plan-variants,#plan.comparing .plan-online,#plan.comparing #planAnswer,#plan.comparing .plan-actions button:first-child{display:none}
+#plan.comparing .plan-actions{grid-template-columns:1fr}
+#planLocal{width:100%;min-width:0}
+#planLocal select{min-height:44px;font-size:14px;padding:8px;margin:4px 0 10px;width:100%;color:var(--text);background:var(--paper);border-radius:12px}
+.local-proofs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-gap:9px}
+.local-proof{display:flex;flex-direction:column;padding:8px;border-radius:14px;background:var(--paper);border:1px solid var(--line);color:var(--sub)}
+.local-proof[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green);color:var(--green);font-weight:bold;background:var(--pale)}
+.local-proof div{height:117px;display:flex;align-items:center;justify-content:center;width:100%;position:relative}
+.local-proof div>*{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.local-proof span{font-size:14px;line-height:1.45;margin-top:7px}
+.local-status,#planLocal p,#planLocal label{font-size:14px;line-height:1.5;color:var(--sub);margin:9px 0;text-align:left}
+@media(max-height:625px){.local-proof div{height:86px}}

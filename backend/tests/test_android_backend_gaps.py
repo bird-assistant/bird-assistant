@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from types import SimpleNamespace
 
@@ -348,3 +349,111 @@ def test_privacy_policy_and_photo_gateway_readyz(client_env, tmp_path):
         ready = pclient.get("/readyz")
         assert ready.status_code == 200 and ready.json()["status"] == "ready"
         assert ready.json()["dongniaoConfigured"] is True
+
+
+def test_android_tracked_samples_round_trip(client_env, test_settings, jpeg_bytes, monkeypatch):
+    """Use both real ASGI apps, the normal multipart parser, and the CPU test model."""
+    from bird_vision.app import create_app as create_vision
+
+    client, _, app = client_env
+    test_settings.mobile_signing_key = app.state.settings.mobile_signing_key
+    test_settings.allow_anonymous = False
+    test_settings.api_keys = "local-reviewer"
+
+    def login(user):
+        reg = client.post(AUTH + "/register", json={"username": user, "password": "Password123!"})
+        return {"Authorization": "Bearer " + reg.json()["accessToken"]}
+
+    root = ROOT + "android/recognition/"
+    auth = login("frame_a")
+    other = login("frame_b")
+    with TestClient(create_vision(test_settings)) as vision:
+
+        def bridge(port, method, path, token=None, body=None, content_type=None, timeout=5):
+            headers = {"Authorization": "Bearer " + token} if token else {}
+            if content_type:
+                headers["Content-Type"] = content_type
+            res = vision.request(method, path, content=body, headers=headers)
+            if res.status_code >= 400:
+                from bird_common.errors import ServiceError
+
+                raise ServiceError("FAILED", "vision service rejected request", res.status_code)
+            return res.status_code, res.json() if res.content else None
+
+        monkeypatch.setattr("bird_business.android_recognition._vision_proxy", bridge)
+        assert client.get(root + "realtime", headers=auth).json()["frame_result_v1"]
+        sess = client.post(root + "sessions", headers=auth, json={"region_code": "CN"})
+        assert sess.status_code == 201, sess.text
+        sid = sess.json()["session_id"]
+        base = root + "sessions/" + sid
+        uri = base + "/frames?wait_for_result=true"
+
+        def frame(key, who=auth, url=uri):
+            return client.post(
+                url, headers={**who, "Content-Type": "image/jpeg", "X-Frame-Id": key}, content=jpeg_bytes
+            )
+
+        assert frame("../bad").status_code == 422
+        assert frame("wrong", other).status_code == 404
+        for key in ("android-1", "android-2"):
+            response = frame(key)
+            assert response.status_code == 200, response.text
+            result = response.json()
+            assert result["session_id"] == sid and result["frame_id"] == key
+            assert result["type"] == "vision.frame.result"
+            assert result["observation_context"]["region_code"] == "CN"
+            assert not vision.app.state.sessions.sessions[sid].subscribers
+            time.sleep(1 / test_settings.max_frame_rate)
+        receipt = frame("legacy", url=base + "/frames")
+        assert receipt.status_code == 202 and receipt.json()["frame_id"] == "legacy"
+        assert client.delete(base, headers=auth).status_code == 204
+        assert sid not in vision.app.state.sessions.sessions
+        assert not app.state.recognition.active
+
+
+async def test_frame_result_correlation_and_drop():
+    import asyncio
+
+    from bird_vision.api import _matching_frame
+    from bird_vision.errors import ServiceError
+
+    queue = asyncio.Queue()
+    for owner, frame in (("wrong", "now"), ("mine", "old"), ("mine", "now")):
+        queue.put_nowait({"session_id": owner, "frame_id": frame, "type": "vision.frame.result"})
+    result = await _matching_frame(queue, "mine", "now")
+    assert queue.empty() and json.loads(result.body)["frame_id"] == "now"
+    queue.put_nowait({"session_id": "mine", "frame_id": "now", "type": "vision.frame.dropped"})
+    with pytest.raises(ServiceError):
+        await _matching_frame(queue, "mine", "now")
+
+
+def test_private_observation_conditional_edits(client_env):
+    client, wx, app = client_env
+    a, b = wx("obs-a"), wx("obs-b")
+    url = "/api/v2/observations"
+    source = {
+        "reference": "first",
+        "note": "before",
+        "point": {"latitude": 40, "longitude": 116, "system": "WGS84"},
+    }
+    row = client.post(url, json=source, headers=a)
+    assert row.status_code == 201, row.text
+    record = url + "/" + row.json()["id"]
+    assert "editVersion" not in client.get(url, headers=a).json()["items"][0]
+    version = client.get(url + "?versions=true", headers=a).json()["items"][0]["editVersion"]
+    change = {"revision": version, "place": "west", "note": "after"}
+    assert client.put(record + "/text", headers=b, json=change).status_code == 404
+    assert client.put(record + "/text", headers=a, json={**change, "point": None}).status_code == 422
+    saved = client.put(record + "/text", headers=a, json=change)
+    assert saved.status_code == 200
+    fresh = saved.json()["editVersion"]
+    assert fresh != version
+    assert client.put(record + "/text", headers=a, json=change).status_code == 409
+    assert client.delete(record + "?revision=" + version, headers=a).status_code == 409
+    assert client.delete(record + "?revision=" + fresh, headers=b).status_code == 404
+    current = client.get(url + "?versions=true", headers=a).json()["items"][0]
+    assert current["editVersion"] == fresh and current["note"] == "after"
+    assert current["point"] == source["point"]
+    assert client.delete(record + "?revision=" + fresh, headers=a).status_code == 204
+    assert client.put(record + "/text", headers=a, json={**change, "revision": fresh}).status_code == 404
+    assert client.get(url, headers=a).json()["items"] == []

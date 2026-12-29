@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 import struct
 import uuid
 from contextlib import closing
@@ -92,7 +93,7 @@ class Recognition:
     def finish(self, subject, kind, status):
         with self.lock:
             self.active.discard(subject)
-            self.stats[kind]["completed" if status == 200 else "failed"] += 1
+            self.stats[kind]["completed" if status in (200, 202) else "failed"] += 1
             self.stats[kind]["lastStatus"] = status
 
     def overview(self, state):
@@ -167,10 +168,17 @@ def realtime_status(request: Request, response: Response):
     port = request.app.state.settings.vision_upstream_port
     try:
         _, payload = _vision_proxy(port, "GET", "/readyz", timeout=2.5)
+        models = payload.get("models", []) if isinstance(payload, dict) else []
         return {
+            "frame_result_v1": any(
+                isinstance(model, dict)
+                and model.get("name") == "inference-runtime"
+                and (model.get("details") or {}).get("frame_result_v1") is True
+                for model in models
+            ),
             "ready": isinstance(payload, dict) and payload.get("status") == "ready",
             "status": payload.get("status", "unknown") if isinstance(payload, dict) else "unknown",
-            "models": payload.get("models", []) if isinstance(payload, dict) else [],
+            "models": models,
         }
     except ServiceError:
         return {"ready": False, "status": "unavailable", "models": []}
@@ -203,11 +211,15 @@ async def upload_vision_frame(
     session_id: str,
     request: Request,
     response: Response,
+    wait_for_result: bool = False,
 ):
     state = request.app.state
     principal = paired(request, response)
-    if not session_id.startswith("vs_") or len(session_id) != 35:
+    if not re.fullmatch(r"vs_[0-9a-f]{32}", session_id):
         raise ServiceError("INVALID_SESSION", "invalid session id", 422)
+    frame_id = request.headers.get("X-Frame-Id", uuid.uuid4().hex)
+    if not re.fullmatch(r"[A-Za-z0-9._:-]{1,128}", frame_id):
+        raise ServiceError("INVALID_FRAME", "invalid frame id", 422)
     content_type = (request.headers.get("content-type") or "").split(";", 1)[0].strip().lower()
     if content_type not in ("image/jpeg", "image/webp", "image/png"):
         raise ServiceError("SELECTION_TYPE", "unsupported frame media type", 415)
@@ -222,30 +234,52 @@ async def upload_vision_frame(
     ext = "jpg" if content_type == "image/jpeg" else "webp" if content_type == "image/webp" else "png"
     body = (
         (
+            f'--{boundary}\r\nContent-Disposition: form-data; name="frame_id"\r\n\r\n{frame_id}\r\n'
             f'--{boundary}\r\nContent-Disposition: form-data; name="frame"; filename="frame.{ext}"\r\n'
             f"Content-Type: {content_type}\r\n\r\n"
         ).encode()
         + bytes(data)
         + f"\r\n--{boundary}--\r\n".encode()
     )
-    _, payload = await asyncio.to_thread(
-        _vision_proxy,
-        state.settings.vision_upstream_port,
-        "POST",
-        f"/api/v1/vision/sessions/{session_id}/frames",
-        state.auth.inference_token(principal),
-        body,
-        f"multipart/form-data; boundary={boundary}",
-        15.0,
-    )
-    return payload
+    path = f"/api/v1/vision/sessions/{session_id}/frames"
+    if wait_for_result:
+        path += "?wait_for_result=true"
+    state.recognition.start(principal.subject)
+    status = 500
+    try:
+        code, payload = await asyncio.to_thread(
+            _vision_proxy,
+            state.settings.vision_upstream_port,
+            "POST",
+            path,
+            state.auth.inference_token(principal),
+            body,
+            f"multipart/form-data; boundary={boundary}",
+            5.0 if wait_for_result else 15.0,
+        )
+        if wait_for_result and (
+            code != 200
+            or not isinstance(payload, dict)
+            or payload.get("type") != "vision.frame.result"
+            or payload.get("session_id") != session_id
+            or payload.get("frame_id") != frame_id
+            or not isinstance(payload.get("tracks"), list)
+        ):
+            raise ServiceError("INVALID_RESULT", "vision frame result unavailable", 502)
+        status = response.status_code = 200 if wait_for_result else 202
+        return payload
+    except ServiceError as exc:
+        status = exc.status_code
+        raise
+    finally:
+        state.recognition.finish(principal.subject, "photo", status)
 
 
 @router.delete("/sessions/{session_id}", status_code=204)
 async def close_vision_session(session_id: str, request: Request, response: Response):
     state = request.app.state
     principal = paired(request, response)
-    if not session_id.startswith("vs_") or len(session_id) != 35:
+    if not re.fullmatch(r"vs_[0-9a-f]{32}", session_id):
         raise ServiceError("INVALID_SESSION", "invalid session id", 422)
     await asyncio.to_thread(
         _vision_proxy,

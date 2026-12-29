@@ -14,6 +14,7 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS message_attachments(
  message TEXT NOT NULL,position INTEGER NOT NULL,owner TEXT NOT NULL,kind TEXT NOT NULL,
  resource TEXT NOT NULL,metadata TEXT NOT NULL,state TEXT NOT NULL,PRIMARY KEY(message,position));
+CREATE INDEX IF NOT EXISTS message_attachment_owner ON message_attachments(owner,position,message);
 CREATE INDEX IF NOT EXISTS message_attachment_resources ON message_attachments(resource,owner,state);
 CREATE TABLE IF NOT EXISTS reply_clips(reply TEXT NOT NULL,position INTEGER NOT NULL,
  clip TEXT NOT NULL,metadata TEXT NOT NULL,PRIMARY KEY(reply,position));

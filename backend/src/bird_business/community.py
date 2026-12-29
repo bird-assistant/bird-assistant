@@ -24,6 +24,7 @@ from bird_business.community_models import (
     Decision,
     Message,
     MessageReaction,
+    ObservationText,
     PostByline,
     PostRevision,
     Preview,
@@ -405,7 +406,13 @@ def invalidate_previews(db, record):
 
 
 @router.get("/api/v2/observations")
-def my_observations(database: DB, owner: Member, limit: Limit = 50, offset: Annotated[int, Query(ge=0)] = 0):
+def my_observations(
+    database: DB,
+    owner: Member,
+    limit: Limit = 50,
+    offset: Annotated[int, Query(ge=0)] = 0,
+    versions: bool = False,
+):
     with database.transaction() as db:
         rows = db.execute(
             "SELECT s.id,s.payload,COALESCE(NULLIF(t.name,''),NULLIF(t.english,''),"
@@ -416,10 +423,65 @@ def my_observations(database: DB, owner: Member, limit: Limit = 50, offset: Anno
         )
         return {
             "items": [
-                {"id": row["id"], "speciesName": row["speciesName"], **json.loads(row["payload"])}
+                {
+                    "id": row["id"],
+                    "speciesName": row["speciesName"],
+                    **json.loads(row["payload"]),
+                    **({"editVersion": _version(row)} if versions else {}),
+                }
                 for row in rows
             ]
         }
+
+
+def _version(row):
+    return identifier(row["id"], row["payload"].encode())
+
+
+def _current_copy(db, record, owner, revision):
+    row = one(db, "SELECT id,payload FROM sightings WHERE id=? AND owner=?", record, owner)
+    if _version(row) != revision:
+        raise conflict()
+    return row["payload"]
+
+
+@router.put("/api/v2/observations/{record}/text")
+def change_observation_text(record: str, body: ObservationText, database: DB, owner: Member):
+    """Edit exactly the version reviewed. A missing sighting is never recreated."""
+    with database.transaction() as db:
+        previous = _current_copy(db, record, owner, body.revision)
+        payload = json.loads(previous)
+        value = encode({**payload, "place": body.place, "note": body.note})
+        changed = db.execute(
+            "UPDATE sightings SET payload=? WHERE owner=? AND id=? AND payload=?",
+            (value, owner, record, previous),
+        )
+        if not changed.rowcount:
+            raise conflict()
+        if previous != value:
+            invalidate_previews(db, record)
+        return {"id": record, "editVersion": identifier(record, value.encode())}
+
+
+@router.delete("/api/v2/observations/{record}", status_code=204)
+def remove_observation(
+    record: str, database: DB, owner: Member, revision: Annotated[str, Query(pattern=r"^[a-f0-9]{64}$")]
+):
+    with database.transaction() as db:
+        previous = _current_copy(db, record, owner, revision)
+        # Check dependencies in the same write statement. Do not remove a post,
+        # a shared photo, or the community identification history as a side effect.
+        removed = db.execute(
+            "DELETE FROM sightings WHERE id=? AND owner=? AND payload=? "
+            "AND NOT EXISTS (SELECT 1 FROM publications WHERE sighting=? AND status!='withdrawn') "
+            "AND NOT EXISTS (SELECT 1 FROM identifications WHERE sighting=?)",
+            (record, owner, previous, record, record),
+        )
+        if not removed.rowcount:
+            raise conflict()
+        invalidate_previews(db, record)
+        db.execute("UPDATE publications SET sighting=NULL WHERE sighting=? AND status='withdrawn'", (record,))
+    return Response(status_code=204)
 
 
 @router.get("/api/v2/observations/{record}/photo")
@@ -1481,6 +1543,39 @@ def bookmarks(
 def growth(database: DB, owner: Member):
     with database.transaction() as db:
         return progress(db, owner)
+
+
+@router.get(ROOT + "/android/unread")
+def unread_stamp(database: DB, owner: Member, response: Response):
+    """Only a cursor, never a sender, room name, message, location or media."""
+    response.headers.update({"Cache-Control": "private,no-store", "Vary": "Authorization"})
+    with database.transaction() as db:
+        row = db.execute(
+            """
+            WITH candidates AS (
+              SELECT m.id,m.created,m.sender FROM messages m
+              LEFT JOIN chat_reads r ON r.owner=:owner AND r.peer=m.sender
+              WHERE m.recipient=:owner AND m.created>COALESCE(r.stamp,'')
+                AND NOT EXISTS (SELECT 1 FROM chat_mutes
+                    WHERE owner=:owner AND kind='chat' AND target=m.sender)
+              UNION ALL
+              SELECT m.id,m.created,m.sender FROM group_members g
+              JOIN group_messages m ON m.room=g.room
+              WHERE g.member=:owner AND g.state='joined' AND m.created>=g.joined AND m.created>g.seen
+                AND NOT EXISTS (SELECT 1 FROM group_events WHERE message=m.id)
+                AND NOT EXISTS (SELECT 1 FROM chat_mutes
+                    WHERE owner=:owner AND kind='group' AND target=m.room)
+            )
+            SELECT COALESCE(MAX(c.created),'') FROM candidates c
+            WHERE c.sender!=:owner
+              AND NOT EXISTS (SELECT 1 FROM blocks WHERE
+                    (owner=:owner AND member=c.sender) OR (member=:owner AND owner=c.sender))
+              AND NOT EXISTS (SELECT 1 FROM decisions WHERE target=c.id AND status='report_removed')
+              AND NOT EXISTS (SELECT 1 FROM message_attachments WHERE message=c.id AND state!='active')
+            """,
+            {"owner": owner},
+        ).fetchone()
+        return {"latest": row[0]}
 
 
 @router.get(ROOT + "/inbox")

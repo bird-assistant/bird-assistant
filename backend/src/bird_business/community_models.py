@@ -36,6 +36,12 @@ class Camera(Input):
     focusMode: Label = ""
 
 
+class ObservationText(Input):
+    revision: str = Field(pattern=r"^[a-f0-9]{64}$")
+    place: Label
+    note: str = Field(max_length=2000)
+
+
 class Sighting(Input):
     reference: Key
     species: Key | None = None

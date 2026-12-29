@@ -283,6 +283,7 @@ const Notebook=(()=>{
    circle('memo:pin','mark','珍藏并置顶',n.pin)+circle('memo:close','cross','收起笔记')+'</div>'+
    '<div class="memo-content"><input id="memoTitle" maxlength="64" placeholder="标题 · 默认使用首行" aria-label="标题" value="'+esc(n.title)+'">'+
    '<textarea id="memoBody" rows="4" maxlength="8000" placeholder="记下此刻…" aria-label="笔记正文">'+esc(n.body)+'</textarea>'+
+   (SocialUI.own()?'<div class="writing-tools">'+(native.speech?btn('writeCloud:memoBody','听写','','mic'):'')+btn('writeCloud:ask','问随手记','','help')+'</div>':'')+
    mediaBar()+'<input id="memoTags"  placeholder="标签 · 例 水鸟、越冬" aria-label="标签" maxlength="80" value="'+esc(n.tags)+'">'+
    '<input id="memoFolder" maxlength="24" list="known-folders" placeholder="文件夹 · 输入名称或留空移出" aria-label="文件夹" value="'+esc(n.folder||'')+'">'+
    '<datalist id="known-folders">'+folders().map(f=>'<option value="'+esc(f)+'"></option>').join('')+'</datalist>'+

@@ -80,3 +80,8 @@ body.reading-field{overflow:hidden}
 .place-controls button{border-radius:0}
 .photo-licence .source-link{margin-left:8px}
 .photo-licence .source-link svg{margin-right:4px}
+.guide-frame.awaiting-photo:not(.image-failed){position:relative}
+.guide-frame.awaiting-photo:not(.image-failed)::after{content:'正在载入照片…';position:absolute;left:0;right:0;top:48%;color:var(--muted);font-size:13px}
+.guide-frame.awaiting-photo img{visibility:hidden}
+.species-status:not(:empty){margin:6px 0 10px}
+.species-status .secondary{min-height:44px}

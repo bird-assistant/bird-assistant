@@ -59,15 +59,43 @@ def check(p,w,h,dark):
     hit('geo:preview');p.wait_for_timeout(300)
     if not p.locator('[data-act="geo:finder"]:visible').count():hit('geo:layers')
     hit('geo:finder');shot('search')
+    assert p.locator('#ft-apply').is_disabled()
     for name in ['鸳鸯','苍鹭','大山雀','普通翠鸟','白鹭','喜鹊']:
         p.fill('#find-bird',name)
         p.locator('[data-option]').first.tap()
     assert p.locator('[data-remove]').count()==5
     p.tap('#ft-apply');shot('found')
     assert p.locator('.bf-row').count()==6, (err,ev('requests'))
+    assert not p.locator('.atlas-filters').is_visible()
+    if w==393:
+        # Android 9's portrait content area. Returning from the keyboard can
+        # leave three map controls in a four-slot layout.
+        p.set_viewport_size(dict(width=360,height=600))
+        shot('compact-tools')
+        assert ev("""()=>{
+          const group=document.querySelector('.atlas.short-map.seeking .atlas-tools');
+          if(!group)return false;
+          const buttons=[...group.querySelectorAll('button')].filter(el=>el.offsetWidth);
+          const rects=buttons.map(b=>b.getBoundingClientRect());
+          return buttons.length===3 && group.offsetWidth===132 && rects.every((r,i)=>
+            r.width>=44 && r.height>=44 && r.top===rects[0].top &&
+            buttons[i].contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)));
+        }""")
+        p.set_viewport_size(dict(width=w,height=h))
+        p.wait_for_timeout(280)
+    assert '全部 5 种' in p.locator('.bf-row').first.inner_text()
+    assert '命中 1 种' in p.locator('.bf-row').last.inner_text()
+    hit('bf:legend')
+    assert '本次比较 5 种' in p.locator('[role=dialog]').inner_text()
+    hit('bf:legendOptions')
+    p.tap('.bf-schedule summary')
+    p.fill('#ft-time','07:20')
+    p.tap('.bf-schedule summary')
+    hit('bf:apply')
     hit('bf:allBirds')
     assert p.locator('.bf-row').count()==1
     hit('bf:options')
+    assert p.locator('#ft-time').input_value()=='07:20'
     p.select_option('#bf-days','7');p.select_option('#bf-km','10')
     hit('bf:apply');shot('filtered')
     assert ev("requests.filter(r=>r[0]==='occurrences').pop()[1].startDate")

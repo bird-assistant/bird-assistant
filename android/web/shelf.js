@@ -17,13 +17,16 @@ const Shelf=(()=>{
    stats+'<div class="box">'+row('shelf:write',prior?'更新本机备份':'创建本机备份','观察、手帐、笔记、收藏与出行','storage')+
    (prior?row('shelf:merge','恢复缺少的内容','保留已有修改','rewind'):'')+'</div>'+
    '<div class="zip-actions">'+(prior?btn('shelf:export','导出 ZIP','secondary','share'):'')+
-   btn('shelf:import','导入 ZIP','secondary','toDevice')+'</div>'+
+   btn('shelf:import','导入存档','secondary','toDevice')+'</div>'+
    '<p>本机备份与原件共用素材。卸载应用或清除数据前，请先更新备份并导出 ZIP。</p>'+
    (prior?btn('shelf:forget','移除本机备份','erase-copy'):''));
   $('.sheet').classList.add('local-copy');
  }
+ function snapshot(){
+  return {format:1,time:dateNow()+' '+new Date().toTimeString().slice(0,5),records:records(),books:data.books||[],memos:(data.memos||[]).filter(n=>!n.removed),stars:data.stars,plan:data.plan,trips:pastTrips(),places:data.places||[]};
+ }
  function writeCopy(){
-  const s={format:1,time:dateNow()+' '+new Date().toTimeString().slice(0,5),records:records(),books:data.books||[],memos:(data.memos||[]).filter(n=>!n.removed),stars:data.stars,plan:data.plan,trips:pastTrips(),places:data.places||[]};
+  const s=snapshot();
   if(!native.shelfWrite||!native.shelfWrite(JSON.stringify(s)))return toast('备份失败，检查空间和素材是否完整。');
   panel();toast('本机备份已更新');
  }
@@ -109,7 +112,7 @@ const Shelf=(()=>{
    }
    case 'restore':if(patch(diff().change)){closeSheet();render();toast('已恢复缺少的内容');}return;
    case 'export':return sheet('导出到文件','存档包含本机照片、媒体、文字和地点，未加密。请保存在可信位置。可在另一台设备上选择「导入 ZIP」补回缺少的内容。',btn('shelf:zip','选择保存位置'));
-   case 'import':return sheet('从存档补回','仅支持羽迹安卓版本机备份导出的 ZIP。将先核对项目，再由你决定是否导入。单个文件上限 64 MB，存档与展开后内容各不超过 256 MB。',btn('shelf:pickZip','选择 ZIP 文件'));
+   case 'import':return sheet('从存档补回','支持安卓 ZIP 和小程序 BIRDBK01 备份。将先核对项目，再由你决定是否导入。单个文件上限 64 MB，存档与展开后内容各不超过 256 MB。',btn('shelf:pickZip','选择备份文件'));
    case 'pickZip':
     if(!native.archivePick)return toast('请使用支持导入的安卓版本');
     sheet('核对存档','正在检查文件与媒体。','<span id="await-zip"></span>');
@@ -126,5 +129,5 @@ const Shelf=(()=>{
    }
   }
  }
- return {act:actLocal,result};
+ return {act:actLocal,result,snapshot,diff};
 })();

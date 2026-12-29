@@ -6,7 +6,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 import org.json.*;
 
-// Only files explicitly selected by the user in this session can be attached.
+// Only user-selected files or explicitly restored private snapshots can be attached.
 // Photos stay in memory, clips use short-lived cache files. Never interpret a WebView argument as a file or a URL.
 final class DiscussionMedia {
     private final Map<String,byte[]> staged=new HashMap<>();
@@ -34,6 +34,7 @@ final class DiscussionMedia {
         File f=clips.remove(key);
         if(f!=null)f.delete();
     }
+    synchronized String kind(String key){return types.get(key);}
     synchronized String preview(String key){return previews.get(key);}
     synchronized String addClip(File path,String kind,String preview)throws IOException{
         if(clips.size()>=6)throw new IOException();
@@ -103,17 +104,26 @@ final class DiscussionMedia {
         if(bytes==null)throw new Social.Failure(410);
         return bytes;
     }
-    JSONObject upload(String id,String ticket)throws Exception{
+    JSONObject upload(String id,String ticket)throws Exception{return send(id,ticket,null);}
+    JSONObject cover(String id,String ticket,JSONObject settings)throws Exception{
+        String layout=settings.toString();
+        if(layout.length()>8192)throw new Social.Failure(422);
+        return send(id,ticket,layout);
+    }
+    private JSONObject send(String id,String ticket,String layout)throws Exception{
         File file;
         String kind;
         synchronized(this){file=clips.get(id);kind=types.get(id);}
         byte[] photo=file==null?get(id):null;
-        String target=file==null?"media":"clips/"+kind;
+        if(layout!=null&&photo==null)throw new Social.Failure(422);
+        String target=layout!=null?"account/showcase/cover":file==null?"media":"clips/"+kind;
         String name=file==null?"field.jpg":"field"+file.getName().substring(file.getName().lastIndexOf('.'));
         String mime=file==null?"image/jpeg":"application/octet-stream";
         String boundary="Yuji"+UUID.randomUUID().toString();
-        byte[] start=("--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\""+name+"\"\r\n"
-          +"Content-Type: "+mime+"\r\n\r\n").getBytes(StandardCharsets.US_ASCII);
+        String fields=layout==null?"":"--"+boundary+"\r\nContent-Disposition: form-data; name=\"layout\"\r\n"
+            +"Content-Type: application/json; charset=utf-8\r\n\r\n"+layout+"\r\n";
+        byte[] start=(fields+"--"+boundary+"\r\nContent-Disposition: form-data; name=\"file\"; filename=\""+name+"\"\r\n"
+          +"Content-Type: "+mime+"\r\n\r\n").getBytes(StandardCharsets.UTF_8);
         byte[] end=("\r\n--"+boundary+"--\r\n").getBytes(StandardCharsets.US_ASCII);
         HttpURLConnection http=(HttpURLConnection)new URL(Community.ORIGIN+Community.ROOT+target).openConnection();
         try{
@@ -132,6 +142,7 @@ final class DiscussionMedia {
             int code=http.getResponseCode();
             if(code!=201)throw new Social.Failure(code);
             JSONObject obj=new JSONObject(new String(Main.read(http.getInputStream(),24000),StandardCharsets.UTF_8));
+            if(layout!=null)return obj;
             return new JSONObject().put("id",Social.segment(obj.getString("id"),file==null?"[0-9a-f]{64}":"clip_[0-9a-f]{32}"));
         }finally{http.disconnect();}
     }

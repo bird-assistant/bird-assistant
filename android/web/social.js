@@ -7,7 +7,44 @@ const SocialUI=(()=>{
  let deadline=0,expiry,polling=false,returnScroll=null,postDraft={title:'',body:''};
  const authenticating=op=>['pair','login','register','adopt'].includes(op);
  let loginMethod='',authJob=null,remembered=false,renewable=false,restoring='',renewal=null;
+ let connected=false,dirty=false,coalescing=0,quietRefresh=false;
+ function live(value){
+  let item;
+  try{item=JSON.parse(value);}catch{return;}
+  if(!me||item.owner!==me.id)return;
+  if(item.type==='down'){connected=false;return;}
+  if(item.type==='ready')connected=true;
+  else if(item.type!=='changed')return;
+  if(page==='inbox'||(page==='thread'&&active&&(!item.room||item.room===active.id))){
+   dirty=true;schedule();
+  }
+ }
+ function schedule(wait=130){
+  if(!coalescing)coalescing=setTimeout(flush,wait);
+ }
+ async function flush(){
+  coalescing=0;
+  if(!dirty||!me||document.hidden||!['inbox','thread'].includes(page))return;
+  if(polling||waiting||busyKeys.size||overlay.firstChild||quietRefresh){schedule(800);return;}
+  if(page==='thread'){
+   const stream=$('.stream');
+   if(!stream||problem)return;
+   if(!atTail(stream)){
+    const stamp=$('.stamp');
+    if(stamp)stamp.textContent='有新消息，滑到底部查看';
+    return;
+   }
+   dirty=false;await receiveNew();
+  }else{
+   dirty=false;quietRefresh=true;
+   try{await loadRooms(true);}finally{quietRefresh=false;}
+  }
+ }
+ document.addEventListener('scroll',e=>{
+  if(dirty&&page==='thread'&&e.target.classList&&e.target.classList.contains('stream')&&atTail(e.target))schedule();
+ },true);
  function arm(result){
+  if(native.liveChat)native.liveChat(!document.hidden);
   clearTimeout(expiry);
   renewable=result.renewable===true;remembered=result.remembered===true;
   const life=Math.max(1,Math.min(loginMethod==='pair'?3600:86400,Number(result.sessionSeconds)||3600));
@@ -79,11 +116,14 @@ const SocialUI=(()=>{
  window.addEventListener('online',reconnect);
  const expire=()=>signOut('会话已过期，已清除本次消息');
  function leave(){
+  dirty=false;
   noteText='';
   ++seq;waiting=false;problem='';
   if(page==='thread'){returnScroll=null;lines=[];more=false;active=null;}
  }
  document.addEventListener('visibilitychange',()=>{
+  if(me&&native.liveChat)native.liveChat(!document.hidden);
+  if(document.hidden)connected=false;
   if(!document.hidden&&restoring==='retry')restore();
   if(!document.hidden&&me){
    if(deadline-Date.now()<=(renewable?91000:0))checkSession();
@@ -105,6 +145,11 @@ const SocialUI=(()=>{
  }
  const errorText=n=>({401:'连接已失效，请重新连接',403:'当前没有操作权限',404:'内容不可用或服务尚未更新',409:'内容有变化，请刷新',410:'请重新选择图片',413:'附件过大，请换一个文件',422:'请检查输入内容',429:'操作频繁，稍后再试',503:'服务器尚未开启安卓连接'}[n]||'网络暂不可用，请稍后重试');
  function reset(){
+  CloudShelf.reset();
+  Writing.close();
+  Film.close();
+  if(native.liveChat)native.liveChat(false);
+  clearTimeout(coalescing);coalescing=0;connected=dirty=quietRefresh=false;
   if(FieldPages.active())FieldPages.pop(true,true);Atlas.clearPrivate();FieldDesk.clear();Flock.clear();Revision.clear();Reading.reset();parent=null;selection=null;profileJob++;Portraits.clear();Threads.clear();
   clearTimeout(expiry);renewal=null;restoring='';remembered=renewable=false;deadline=0;loginMethod='';authJob=null;noteText='';parked=[];deleting=null;postDraft={title:'',body:''};jumpReplies=false;epoch++;seq++;jobs.forEach(v=>clearTimeout(v.timer));jobs.clear();busyKeys.clear();
   polling=false;returnScroll=null;active=me=null;view='latest';scope='all';rooms=[];lines=[];drafts={};cache={};searchText=problem='';waiting=false;more=false;
@@ -119,15 +164,20 @@ const SocialUI=(()=>{
   if(me&&renewable&&(renewal||Date.now()>=deadline))return renew();
   return null;
  }
- function call(op,args={}){
+ function call(op,args={},issued){
   const ready=op==='renew'?null:beforeRequest();
-  if(ready)return ready.then(()=>call(op,args));
+  if(ready)return ready.then(()=>call(op,args,issued));
   return new Promise((resolve,reject)=>{
    if(me&&!renewable&&Date.now()>=deadline){expire();reject(401);return;}
    if(!native.social||!online){reject(503);return;}
-   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(authenticating(op))native.logout();reject(0);},(op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);if(issued&&native.stopArchive)native.stopArchive(id);if(authenticating(op))native.logout();reject(0);},issued?600000:(op==='pageAssist'||op==='forumWriting'||op==='prose'||op==='noteAnswer'||op==='journalAI'||op==='tripPlan'||['findContext','findAdvice','findPlace'].includes(op))?80000:['upload','observationPhoto','coverPhoto'].includes(op)?75000:(op==='resume'||authenticating(op))?45000:26000);
    jobs.set(id,{timer,resolve,reject,op});
-   try{native.social(op,JSON.stringify(args),id);}catch{clearTimeout(timer);jobs.delete(id);reject(0);}
+   try{
+    if(issued&&!issued(id,()=>{clearTimeout(timer);jobs.delete(id);if(native.stopArchive)native.stopArchive(id);reject(499);})){
+     clearTimeout(timer);jobs.delete(id);reject(499);return;
+    }
+    native.social(op,JSON.stringify(args),id);
+   }catch{clearTimeout(timer);jobs.delete(id);reject(0);}
   });
  }
  function receive(type,value){
@@ -154,7 +204,7 @@ const SocialUI=(()=>{
   if(!me&&restoring)return restorePanel();
   if(me){
    sheet(me.profile&&me.profile.nickname||'已连接鸟友号',(loginMethod==='pair'?'微信连接最长一小时。':remembered?'已开启保持登录，长期未使用时需重新登录。':'仅本次登录。')+'退出后清除本次私信、草稿和账号缓存。',(me.profile?row('fl:me','我的鸟友主页','公开作品与标签','user'):'')+(me.profile?profileRow().replace('so:account','so:appearance'):'')+
-    btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout',loginMethod==='pair'?'断开连接':'退出登录','danger top'));
+    AccountDesk.links(loginMethod!=='pair',remembered)+btn('so:sync','刷新账号资料','secondary top','refresh')+btn('so:logout',loginMethod==='pair'?'断开连接':'退出登录','danger top'));
    return;
   }
   const create=mode==='register'||mode==='adopt',link=mode==='adopt',wechat=mode==='pair';
@@ -170,7 +220,7 @@ const SocialUI=(()=>{
    '<small class="pair-note" role="status"></small>'+btn('so:pair',wechat?'连接一小时':link?'绑定并登录':create?'创建新账号':'登录','primary')+
    '<small class="signin-policy">'+(wechat?'仅临时连接。想沿用原鸟友号但找不到入口时，请等小程序更新。':
     (link?'为原鸟友号添加密码。':create?'新账号不含微信资料。':'')+
-    '<span id="keepHint">'+keepLabel(keep)+'</span>')+'</small></div>');
+    '<span id="keepHint">'+keepLabel(keep)+'</span>')+'</small>'+btn('policy','在线隐私政策','policy-link')+'</div>');
   const panel=$('.sign-in'),box=panel.closest('.sheet');
   panel.dataset.keep=String(keep);
   box.classList.add('account-panel');
@@ -243,9 +293,9 @@ const SocialUI=(()=>{
     '<button data-act="so:'+key+'" aria-pressed="'+(key===index)+'">'+label+'</button>').join('')+'</div>';
  }
  function heading(){
-  if(!online)return head('鸟友讨论');
+  if(!online&&!Walk.preview())return head('鸟友讨论');
   return head('鸟友讨论',
-   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号')))+'<div class="forum-shore"></div>'+
+   circle('map','pin','查看公开鸟讯')+circle('so:inbox','chat','私信与群聊')+(me&&me.profile&&!Walk.preview()?'<button class="round avatar-entry" aria-label="查看账号或退出" data-act="so:account">'+Portraits.face(me.profile,me.profile.nickname)+'</button>':circle('so:account',me?'user':'lock',me?'查看账号或退出':'连接鸟友号')))+'<div class="forum-shore"></div>'+
    tabs('forum',[['latest','最新讨论'],['mine','我的发布'],['bookmarks','我的收藏']],view==='local'?'bookmarks':view);
  }
  function tools(){
@@ -281,7 +331,7 @@ const SocialUI=(()=>{
   try{
    const rows=await call(key,{offset});
    if(token!==seq)return;
-   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.channel==='post'&&publicID(p.id)||key==='mine'&&p.channel==='map'&&/^map_[0-9a-f]{32}$/.test(p.id)),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
+   Portraits.ingest(rows);cache[key]={items:rows.items.filter(p=>p.status!=='withdrawn'&&(p.channel==='post'&&publicID(p.id)||key==='mine'&&p.channel==='map'&&/^map_[0-9a-f]{32}$/.test(p.id))),offset,hasMore:key==='bookmarks'&&!!rows.hasMore};
   }catch(n){if(token===seq)problem=errorText(n);}
   if(token===seq){waiting=false;if(refresh&&Swans.finish(key,!!problem)){problem='';return;}if(page==='chat')render();}
  }
@@ -289,17 +339,44 @@ const SocialUI=(()=>{
   if((!me||view==='local')&&key==='bookmark')return bookmarks().some(p=>p.id===r.id);
   return !!me&&((r.reactions||[]).includes(key)||(key==='bookmark'&&!!r.bookmarked));
  }
+ function mineTools(r,index){
+  if(!me||view!=='mine'||page!=='chat'||index==='detail'||r.status==='withdrawn')return '';
+  const edit=r.channel==='post'&&['approved','pending'].includes(r.status)?
+   btn('so:revise,'+index,'编辑','','edit'):'';
+  return '<div class="mine-tools">'+edit+btn('so:withdraw,'+index,'撤下发布','')+'</div>';
+ }
+ function withdraw(index){
+  if(view!=='mine'||page!=='chat'||!me||waiting)return;
+  const r=locate(index),owner=me.id;
+  if(!r||r.status==='withdrawn')return;
+  sheet(r.channel==='map'?'撤下地图鸟讯？':'撤下这条讨论？','“'+words(r.title||r.speciesName||r.body||'这条发布',38)+'” 将停止公开。关联的私人观察及手帐原稿会保留。','<button class="danger" id="withdrawNow">确认撤下</button>');
+  const b=$('#withdrawNow');
+  b.onclick=()=>once('withdraw',async()=>{
+   b.disabled=true;
+   try{
+    await call('withdraw',{owner,id:r.id});
+    if(!me||owner!==me.id)return;
+    if(b.isConnected)closeSheet();
+    delete network[r.id];
+    for(const list of [network.posts,cache.mine,cache.bookmarks])
+     if(list&&list.items)list.items=list.items.filter(item=>item.id!==r.id);
+    let ok=true;
+    if(bookmarks().some(item=>item.id===r.id))ok=patch({savedPosts:bookmarks().filter(item=>item.id!==r.id)});
+    if(page==='chat')render(window.scrollY);
+    toast(ok?'已撤下发布':'已撤下，本机收藏未能清除');
+   }finally{b.disabled=false;}
+  });
+ }
  function actions(r,index){
-  const edit=me&&view==='mine'&&page==='chat'&&index!=='detail'&&['approved','pending'].includes(r.status)?
-   circle('so:revise,'+index,'edit','编辑讨论'):'';
+  const edit=mineTools(r,index);
   if(r.status&&r.status!=='approved')return '<div class="post-actions pending-row"><small class="pending-label">'+
-   (r.status==='pending'?'审核中':esc(r.reason||'未公开'))+'</small>'+edit+'</div>';
+   (r.status==='pending'?'审核中':esc(r.reason||'未公开'))+'</small></div>'+edit;
   const liked=toggled(r,'like'),saved=toggled(r,'bookmark'),local=!me||view==='local';
   const button=(name,asset,pressed,label,count,hint)=>'<button data-act="so:'+name+','+index+'" data-hint="'+hint+'"'+(name!=='respond'?' aria-pressed="'+pressed+'"':'')+
     '><img alt="" src="mini-'+asset+(pressed?'-filled':'')+'.png"><span>'+label+(count>0?' '+count:'')+'</span></button>';
   return '<div class="post-actions">'+button('like','heart',liked,liked?'已赞':'赞',r.likes,'给这条讨论点赞')+
     button('respond','chat',false,'回复',r.replyCount,'查看回复或写回复')+
-    button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+edit+'</div>';
+    button('bookmark','collection',saved,saved?'已收藏':'收藏',0,local?'收藏到本机':'同步到鸟友号')+'</div>'+edit;
  }
  function locate(index){return index==='detail'?network[netPage]:activeList().items[Number(index)];}
  function open(index,reply=false,pic=0){
@@ -427,6 +504,69 @@ const SocialUI=(()=>{
   postDraft.preview=null;
   closeSheet(true);render();
  }
+ // Copies are explicit. Never serialize preview tokens, remote attachment IDs or posters.
+ function localCopy(op,args){
+  return new Promise((resolve,reject)=>{
+   if(!me||!native.postShelf)return reject(403);
+   const id=++serial,timer=setTimeout(()=>{jobs.delete(id);reject(0);},30000);
+   jobs.set(id,{timer,resolve,reject,op:'localCopy'});
+   try{native.postShelf(op,JSON.stringify({...args,owner:me.id}),id);}
+   catch(e){clearTimeout(timer);jobs.delete(id);reject(0);}
+  });
+ }
+ function copyList(result){
+  const items=result.items.sort((a,b)=>b.created-a.created);
+  const used=Math.ceil(result.used/104857.6)/10;
+  const rows=items.map(item=>{
+   const title=item.broken?'损坏的副本':item.title||'未命名讨论';
+   const d=new Date(item.created),time=(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+   return '<div class="copy-row">'+(item.broken?'<span>损坏的副本</span>':row('so:copyOpen,'+item.id,title,time+' · '+item.count+' 份附件','draftPages'))+
+     circle('so:copyAsk,'+item.id,'discard','删除本机副本 '+esc(words(title,18)))+'</div>';
+  }).join('');
+  sheet('本机存稿',items.length+' / '+result.max+' 份 · '+used+' / '+result.limit/1048576+' MiB。打开后生成一份可编辑草稿，原副本仍保留。',
+   '<div class="copy-list">'+(rows||'<p>还没有存稿。打开草稿，点「保存到本机」即可留一份副本。</p>')+'</div>'+btn('so:drafts','返回讨论草稿','secondary top','back'));
+  $('.copy-list').items=items;
+  $('#overlay [data-act=close]').textContent='完成';
+ }
+ async function copyAction(cmd,id){
+  if(!native.postShelf||!me||page!=='composePost'||postDraft.sending||selection||Revision.active())return;
+  const target=overlay.querySelector('.sheet'),stamp=epoch;
+  if(!target)return;
+  const live=()=>target.isConnected&&stamp===epoch&&page==='composePost';
+  const item=$('.copy-list')&&$('.copy-list').items.find(x=>x.id===id);
+  if(cmd==='copyAsk'&&item){
+   sheet('删除本机副本？','将永久移除「'+(item.title||'未命名讨论')+'」的本机副本及其中的附件。不会删除正在编辑的草稿或原始素材。',
+    btn('so:copyDelete,'+id,'删除副本','danger top copy-confirm'));
+   return;
+  }
+  if(cmd==='copyPrompt'&&hasPost(postDraft)&&$('.draft-picker')){
+   sheet('保存当前草稿？','保存文字、署名和附件副本，包括裁剪前照片及音视频原文件。仅限本机同一鸟友号读取。退出账号或发布后仍保留，卸载时清除。',
+    btn('so:copySave','保存到本机','primary top save-copy','storage'));
+   return;
+  }
+  try{
+   if(cmd==='copySave'&&$('.save-copy')&&hasPost(postDraft)){
+    const {title,body,signed,images=[]}=postDraft;
+    const list=images.map(({kind,key,source,crop,shape,specs})=>({kind,key,source:source||'',crop,shape,specs}));
+    await localCopy('save',{title,body,signed:!!signed,images:list});
+    if(live()){closeSheet();toast('已保存副本 · 从草稿中的「本机存稿」打开');}
+   }else if(cmd==='copyList'||(cmd==='copyDelete'&&$('.copy-confirm'))){
+    const result=await localCopy(cmd==='copyList'?'list':'delete',{id});
+    if(live())copyList(result);
+   }else if(cmd==='copyOpen'&&item&&!item.broken){
+    const d=await localCopy('open',{id});
+    if(!live()){clearImages(d);return;}
+    for(const m of d.images)clipDetails(m);
+    if(hasPost(postDraft))parked.unshift(postDraft);
+    postDraft={title:d.title,body:d.body,signed:!!(d.signed&&me.profile),images:d.images};
+    closeSheet();render();toast('已打开副本 · 发布前请重新预览');
+   }
+  }catch(code){
+   if(!live())return;
+   toast(code===413?'本机存稿已满，请先删除不需要的副本':code===410?'有附件已失效，请检查后重试':
+     code===404?'副本已不存在，请重新打开存稿列表':'操作未完成，请检查设备空间和临时附件数量');
+  }
+ }
  function draftPicker(){
   deleting=null;
   const entries=hasPost(postDraft)?[postDraft,...parked]:parked.slice();
@@ -445,7 +585,8 @@ const SocialUI=(()=>{
   overlay.innerHTML='<div class="shade"><div role="dialog" aria-modal="true" aria-labelledby="draftHeading" class="sheet draft-picker">'+
    '<div class="draft-heading"><div class="draft-grab" aria-hidden="true"></div><div class="between"><h2 id="draftHeading">讨论草稿</h2>'+
    (hasPost(postDraft)?btn('so:newDraft','新建','','plus'):circle('close','cross','关闭草稿列表'))+
-   '</div><small>暂存于本次使用，关闭应用或退出账号后清空。</small></div>'+
+   '</div><small>'+(native.postShelf?'临时草稿在退出后清空。需要保留时，请保存副本。':'暂存于本次使用，关闭应用或退出账号后清空。')+'</small>'+
+   (native.postShelf?'<div class="copy-tools">'+btn('so:copyList','本机存稿','','storage')+(hasPost(postDraft)?btn('so:copyPrompt','保存到本机','','plus'):'')+'</div>':'')+'</div>'+
    '<div class="draft-roll">'+(items||'<p>还没有草稿，写下内容或添加附件后会在这里显示。</p>')+'</div>'+
    (hasPost(postDraft)?btn('close','返回编辑','resume-edit'):'')+'</div></div>';
   const box=overlay.querySelector('.draft-picker'),head=box.querySelector('.draft-heading');
@@ -476,7 +617,8 @@ const SocialUI=(()=>{
   const list='<button class="open-drafts" data-act="so:drafts">'+icon('draftPages',18)+'草稿<span id="postDraftCount">'+(draftCount()||'')+'</span></button>';
   return bar('发讨论',list)+'<div class="post-form"><label for="discussionTitle">标题 <small>选填</small></label>'+
    '<input id="discussionTitle" maxlength="100" placeholder="在哪里遇见了它？" value="'+esc(postDraft.title)+'">'+
-   '<label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
+   '<div class="draft-body-head"><label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
+   btn('so:writePost','AI 帮写','quill-link','quill')+'</div>'+
    '<textarea id="discussionText" rows="7" maxlength="2000" placeholder="分享你的观察，或向鸟友提问…">'+esc(postDraft.body)+'</textarea>'+
    strip(postDraft)+
    (me.profile?'<button role="switch" class="post-mode" data-act="so:byline" aria-checked="'+!!postDraft.signed+'">'+icon(postDraft.signed?'user':'lock',17)+
@@ -657,32 +799,54 @@ const SocialUI=(()=>{
   if(page==='post'&&$('.reply-dock')&&me)return replyDraft();
   if(page==='thread'&&active&&me)return draftFor();
  }
+ paths.assetFilm='M3 4h18v16H3zM7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4M11 9l3.5 3-3.5 3z';
+ paths.assetWave='M2 10v4M6 6v12M10 3v18M14 7v10M18 5v14M22 10v4';
  function mediaChoices(){
   const d=currentDraft();
   if(!d||selection||d.sending)return;
   if(!native.pickMedia)return attach('photo');
-  const many=(d.images||[]).length>=3;
-  if(many&&(d!==postDraft||mixed(d)))return toast('最多添加三份附件');
-  if(many)return attach('photo');
-  sheet('添加附件',d===postDraft?'最多九张照片。含音视频时合计最多三份。':'照片、视频和音频合计最多三份。可以只发附件。',
-   (native.stageLocal?row('asset:send','我的素材','从观察、手帐和笔记添加','storage'):'')+
-   '<div class="media-menu">'+btn('so:pick,photo','照片','secondary','image')+
-   '<small role="status">正在检查服务端音视频支持…</small></div>');
-  const area=$('.media-menu');
+  const count=(d.images||[]).length,many=count>=3,photoOnly=d===postDraft&&!mixed(d);
+  if(many&&!photoOnly)return toast('最多添加三份附件');
+  if(count>=9)return toast('最多添加九张照片');
+  const slot=(k,title,ico,record)=>btn('so:'+(record?'take':'pick')+','+k,title,'',ico);
+  const options=clips=>(native.captureMedia?slot('photo','拍照','camera',true)+
+    (clips?slot('video','录像','video',true)+slot('audio','录音','mic',true):''):'')+
+   slot('photo','照片','image')+(clips?slot('video','视频','assetFilm')+slot('audio','音频','assetWave'):'');
+  const desc=many?'还可添加 '+(9-count)+' 张照片':photoOnly?'最多 9 张照片 · 含音视频时共 3 份':'还可添加 '+(3-count)+' 份 · 可只发附件';
+  sheet('添加附件',desc,
+   '<div class="media-menu"><div class="media-grid">'+options(false)+'</div><div class="media-links">'+
+   (native.stageLocal?row('asset:send','我的素材','','storage'):'')+
+   (native.speech?row('writeCloud:'+(page==='thread'?'compose':page==='post'?'replyText':'discussionText'),'语音听写','','mic'):'')+
+   '</div><small role="status">'+(many?'当前草稿仅可继续添加照片':'正在检查音视频支持…')+'</small></div>');
+  const area=$('.media-menu'),panel=area.closest('.sheet'),grid=area.querySelector('.media-grid');
+  panel.classList.add('media-sheet');
+  panel.querySelector('button[data-act="close"]').outerHTML=circle('close','cross','关闭附件选择');
+  if(many)return;
+  // Keep photo actions in their final cells while checking capability.
+  grid.classList.toggle('pending',!!native.captureMedia);
+  const hint=area.querySelector('small');
   call('capabilities').then(c=>{
-   if(!area.isConnected||!me||c.owner!==me.id)return;
-   if(c.clipsEnabled)area.querySelector('small').outerHTML=btn('so:pick,video','视频 · 10 秒内','secondary','video')+
-    btn('so:pick,audio','音频 · 60 秒内','secondary','mic')+'<small>每份音视频上限 16 MiB，确认上传时将发送源文件供服务器转码。</small>';
-   else area.querySelector('small').textContent='当前服务未开启音视频，仍可添加照片。';
-  }).catch(()=>{if(area.isConnected)area.querySelector('small').textContent='无法确认音视频支持，请稍后重试。';});
+   if(!area.isConnected||!me||d!==currentDraft())return;
+   grid.classList.remove('pending');
+   if(c.owner!==me.id||!c.clipsEnabled){hint.textContent='当前服务未开启音视频，仍可添加照片。';return;}
+   // Do not move a photo button out from under a finger during a slow request.
+   if(native.captureMedia){
+    const photo=grid.lastElementChild;
+    photo.insertAdjacentHTML('beforebegin',slot('video','录像','video',true)+slot('audio','录音','mic',true));
+   }
+   grid.insertAdjacentHTML('beforeend',slot('video','视频','assetFilm')+slot('audio','音频','assetWave'));
+   grid.classList.add('all-media');
+   hint.textContent='视频 10 秒 · 音频 60 秒 · 每份不超过 16 MiB';
+  }).catch(()=>{if(area.isConnected){grid.classList.remove('pending');hint.textContent='无法确认音视频支持，请稍后重试。';}});
  }
- function attach(kind){
+ function attach(kind,capture=false){
   const d=currentDraft();
   if(!d||selection||d.sending||!kinds[kind])return;
   const max=d===postDraft&&!mixed(d)&&kind==='photo'?9:3;
   if((d.images||[]).length>=max)return toast('最多添加 '+max+' 份附件');
   closeSheet();selection=d;pickType=kind;
-  if(native.pickMedia)native.pickMedia(kind);
+  if(capture&&native.captureMedia)native.captureMedia(kind);
+  else if(native.pickMedia)native.pickMedia(kind);
   else if(kind==='photo'&&native.pickDiscussionPhoto)native.pickDiscussionPhoto();
   else{selection=null;toast('请更新安卓版本');}
  }
@@ -695,22 +859,33 @@ const SocialUI=(()=>{
   try{native.stageLocal(kind,item.src);}
   catch{selection=null;toast('无法读取这份素材');}
  }
+ function pickIdentity(handler){
+  if(selection||!me||!online||!native.pickMedia||!native.saveFrame)return toast('暂时无法选择图片');
+  pickType='photo';selection={identity:handler};
+  try{native.pickMedia('photo');}catch{selection=null;toast('无法打开系统相册');}
+ }
  function attached(key){
   const d=selection;selection=null;
   if(!key)return;
+  if(key==='denied')return toast((pickType==='audio'?'未授权麦克风':'未授权相机')+'，可改从文件添加');
+  if(key==='unavailable')return toast('无法打开拍摄或录音工具，请从文件添加');
   if(!/^[a-f0-9-]{36}$/.test(key))return toast(pickType==='photo'?'无法导入照片，请更换图片或移除部分草稿附件':'无法导入，请检查格式、时长和文件大小');
+  if(d&&d.identity)return d.identity(key);
   if(!d||d!==currentDraft()||d.sending){native.dropPhoto(key);return;}
   if(!d.images)d.images=[];
   const item={key,kind:pickType};
-  if(pickType!=='photo'&&native.clipPreview){
+  clipDetails(item);
+  d.images.push(item);d.ref=d.preview=null;updateStrip(d);
+ }
+ function clipDetails(item){
+  if(item.kind!=='photo'&&native.clipPreview){
    try{
-    const info=JSON.parse(native.clipPreview(key));
+    const info=JSON.parse(native.clipPreview(item.key));
     if(info&&info.ms>0&&info.ms<=60000)item.seconds=Math.ceil(info.ms/100)/10;
     if(info&&info.jpeg&&info.jpeg.length<=128000&&/^[a-z0-9+/]+=*$/i.test(info.jpeg))
      item.poster='data:image/jpeg;base64,'+info.jpeg;
    }catch(err){/* Playback stays available if Android cannot decode a cover. */}
   }
-  d.images.push(item);d.ref=d.preview=null;updateStrip(d);
  }
  function updateStrip(d){
   if(d===postDraft)render(window.scrollY);
@@ -828,6 +1003,16 @@ const SocialUI=(()=>{
  function redrawFaces(){
   if(['user','chat','inbox'].includes(page)&&!overlay.firstChild&&!$('#roomFind:focus'))render(window.scrollY);
  }
+ function manage(cmd){
+  if(!me)return connect();
+  return AccountDesk.act(cmd,me.profile||{},loginMethod!=='pair');
+ }
+ async function updated(target,message){
+  try{await syncProfile(false);}
+  catch(n){if(target&&target.isConnected)toast('已保存，请稍后刷新账号资料');return;}
+  if(target&&target.isConnected)closeSheet();
+  redrawFaces();toast(message);
+ }
  async function syncProfile(show){
   if(!me)return;
   const job=++profileJob;
@@ -879,8 +1064,9 @@ const SocialUI=(()=>{
    (waiting||problem?status():'<div class="room-search">'+icon('search',19)+'<input type="search" id="roomFind" aria-label="搜索会话" placeholder="搜索鸟友或群聊" maxlength="60" value="'+esc(searchText)+'"></div>'+
     tabs('rooms',[['all','全部'],['direct','私信'],['groups','群聊']],scope)+(me.profile&&!noteText?Flock.links():'')+'<div id="roomRows">'+roomRows()+'</div>');
  }
- async function loadRooms(){
-  const job=++seq;waiting=true;problem='';render();
+ async function loadRooms(quiet=false){
+  const job=++seq;
+  if(!quiet){waiting=true;problem='';render();}
   try{
    const [dm,group,friends]=await Promise.all([call('inbox'),call('groups'),me.profile?call('friends'):{items:[]}]);
    if(seq!==job)return;
@@ -892,8 +1078,11 @@ const SocialUI=(()=>{
    for(const p of friends.items)if(p.relationship==='friends'&&!rooms.some(r=>r.id===p.id))
     rooms.push({id:p.id,name:p.nickname,group:false,stamp:''});
    rooms.sort((a,b)=>String(b.stamp).localeCompare(String(a.stamp)));
-  }catch(n){if(seq===job)problem=errorText(n);}
-  if(seq===job){waiting=false;if(page==='inbox')render();}
+  }catch(n){if(quiet)return;if(seq===job)problem=errorText(n);}
+  if(seq===job&&quiet){
+   const list=$('#roomRows');
+   if(page==='inbox'&&list){problem='';list.innerHTML=roomRows();}
+  }else if(seq===job){waiting=false;if(page==='inbox')render();}
  }
  const draftFor=()=>drafts[active.id]||(drafts[active.id]={body:''});
  function quote(q,cmd){
@@ -968,7 +1157,14 @@ const SocialUI=(()=>{
    if(current()&&$('.stamp'))$('.stamp').textContent='自动更新暂停 · 可手动刷新';
   }finally{polling=false;}
  }
- setInterval(()=>{if(page==='thread'&&me)receiveNew();},12000);
+ // A missed event is recovered on ready or via periodic reconciliation.
+ function reconcile(up){
+  if(connected===up&&me&&!document.hidden&&['thread','inbox'].includes(page)){
+   dirty=true;schedule();
+  }
+ }
+ setInterval(()=>reconcile(false),12000);
+ setInterval(()=>reconcile(true),60000);
  async function loadThread(earlier=false){
   const task=++seq,r=active,args={id:r.id},s=$('.stream'),distance=s?s.scrollHeight-s.scrollTop:0;
   if(earlier&&lines.length){args.before=lines[0].created;args.before_id=lines[0].id;}
@@ -1143,7 +1339,14 @@ const SocialUI=(()=>{
    else dest.querySelectorAll('button').forEach(b=>b.disabled=true);
    try{
     if(local&&send&&q.day===localDay()&&!patch({practice:{day:q.day,choice:pick}})){show();return;}
-    const value=local?practice():await call(send?'answerDay':'quiz',send?{day:q.day,choice:pick}:{});
+    let value;
+    if(local)value=practice();
+    else if(send)value=await call('answerDay',{day:q.day,choice:pick});
+    else if(loginMethod==='pair')value=await call('quiz');
+    else{
+     try{value=await call('dailyPrompt',{owner:me.id});}
+     catch(n){if(![403,404,405].includes(n))throw n;value=await call('quiz');}
+    }
     if(!active())return;
     if(!value.question||!Array.isArray(value.options)||value.options.length!==4)throw Error();
     q=value;pick=q.choice;show();
@@ -1163,6 +1366,7 @@ const SocialUI=(()=>{
   const [cmd,i,k]=action.split(',');
   if(page==='composePost'&&Revision.active())return Revision.act(cmd,revised);
   switch(cmd){
+   case 'withdraw':return withdraw(i);
    case 'myMap':if(view==='mine'&&me)return CloudRecords.submission(locate(i));return;
    case 'revise':return once('revise',()=>revise(i));
    case 'compose':
@@ -1170,7 +1374,15 @@ const SocialUI=(()=>{
     go('composePost');
     if(!hasPost(postDraft)&&parked.length)draftPicker();
     return;
+   case 'copyList':case 'copyPrompt':case 'copySave':case 'copyOpen':case 'copyAsk':case 'copyDelete':
+    return once('postShelf',()=>copyAction(cmd,i));
    case 'drafts':case 'newDraft':case 'resumeDraft':case 'dropDraft':case 'discardDraft':return pickerAction(cmd,i);
+   case 'writePost':
+    if(page==='composePost'&&me&&!postDraft.sending&&!selection){
+     const draft=postDraft,stamp=epoch;
+     return Coauthor.forum(draft,()=>draft===postDraft&&!draft.sending&&stamp===epoch&&page==='composePost');
+    }
+    return;
    case 'preview':return once('preview',previewPost);
    case 'publish':return once('publish',publishPost);
    case 'replyLike':return once('replyLike'+i,()=>likeReply(i));
@@ -1211,6 +1423,7 @@ const SocialUI=(()=>{
    case 'submit':return confirmReply();
    case 'uploadReply':return once('submit',()=>submit(replyDraft()));
    case 'attach':return mediaChoices();
+   case 'take':return attach(i,true);
    case 'pick':return attach(i);
    case 'play':
     if(native.playDiscussion){native.playDiscussion(k,i==='video');toast('正在打开'+kinds[i]+'…');}
@@ -1226,7 +1439,19 @@ const SocialUI=(()=>{
    case 'remove':return remove(Number(i));
    case 'byline':postDraft.signed=!postDraft.signed;postDraft.preview=null;return render(window.scrollY);
    case 'sync':return once('sync',()=>syncProfile(true));
-   case 'appearance':return Portraits.chooser(me.profile);
+   case 'appearance':return Portraits.chooser(me.profile,loginMethod!=='pair');
+   case 'portraitPhoto':
+    if(!me||loginMethod==='pair'||!me.profile)return;
+    return IdentityPhoto.pick('portrait',async(key,valid)=>{
+     const owner=me.id,expectedAvatar=me.profile.avatar;
+     const upload=await call('upload',{key});
+     if(!valid())return;
+     const latest=await call('account');
+     if(!valid())return;
+     if(latest.id!==owner||latest.profile.avatar!==expectedAvatar)throw 409;
+     await call('editProfile',{owner,nickname:latest.profile.nickname,bio:latest.profile.bio||'',avatarMedia:upload.id,expectedAvatar});
+     await updated(overlay.querySelector('.identity-review'),'已同步公开头像');
+    });
    case 'portrait':case 'rim':return Portraits.choose(cmd,Number(i));
    case 'saveFace':return once('saveFace',saveFace);
    case 'send':return confirmSend();
@@ -1283,7 +1508,10 @@ const SocialUI=(()=>{
   leave();delete drafts[id];rooms=rooms.filter(r=>r.id!==id);active=null;lines=[];
   requestID++;network={};netPage='posts';pending=failed=false;fetchPublic('posts');
  }
+ function groupFace(id,avatarVersion){
+  for(const entry of [...rooms,active])if(entry&&entry.id===id)entry.avatarVersion=avatarVersion;
+ }
  function rename(id,name){if(active&&active.id===id)active.name=name;}
  function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
- return {nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {live,groupFace,pickIdentity,mineTools,manage,updated,endAll:()=>signOut('已退出全部独立登录设备'),nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

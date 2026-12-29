@@ -92,23 +92,152 @@ const Library=(()=>{
   const title=(d.videoFrame?'所选视频帧':'本次照片')+(rect?' · 目标 '+(i+1):'');
   return '<button class="compare-photo" data-act="lib:full" aria-label="放大'+title+'" aria-expanded="false"><span><img alt="" src="'+esc(d.photo)+'">'+rect+'</span><b>'+title+'</b>'+icon('expand')+'</button>';
  }
+ // Compare each species independently. Keep local photographs available if public
+ // lookup is declined, fails, or arrives after a card has been removed.
+ const rotations=new Map();
+ const galleries=new Map();
+ function mediaFor(i,subject){
+  const [name,latin,,,facts]=birds[i],local=birdPhoto(latin);
+  const photos=[],sounds=[],seen=new Set();
+  const add=(url,credit,source,license)=>{
+   if(url&&!seen.has(url)){seen.add(url);photos.push({url,credit,source,license});}
+  };
+  const info=facts.image||{};
+  const ref=info.credit?[info.credit,info.license].filter(Boolean).join(' · '):'图鉴照片';
+  const found=galleries.get(i);
+  if(online&&found&&found.photos)for(const item of found.photos)add(item.url,item.credit,item.source,item.license);
+  add(local,ref,info.sourceUrl,info.licenseUrl);
+  for(const r of records()){
+   const species=r.latin?r.latin===latin:r.name===name;
+   if(species&&r.photo&&(!subject||r.photo!==subject.photo))add(r.photo,'我的观察 · '+(r.date||'本机照片'));
+   const s=r.sound;
+   // A recording can be tagged with a species different from the one in the photograph.
+   if(!s||!s.src||!(s.bird?(s.bird.latin?s.bird.latin===latin:s.bird.name===name):species))continue;
+   sounds.push({s,date:r.date||'',label:s.bird?'已标注':'关联观察 · 未标注'});
+  }
+  const current=rotations.get(i);
+  const index=Math.max(0,photos.findIndex(p=>p.url===current));
+  return {photos,sounds,index};
+ }
+ function mediaHTML(i,subject){
+  const {photos,sounds,index}=mediaFor(i,subject),shot=photos[index],many=photos.length>1;
+  const name=birds[i][0],state=galleries.get(i);
+  const caption=shot?shot.credit.replace(/^https?:\/\/(?:www\.)?flickr\.com\/photos\/([^/?#]+)\/?/i,'Flickr · $1 '):'';
+  return (shot?'<button class="match-image reply-pic" data-act="pc:zoom" aria-label="放大'+esc(name)+'第 '+(index+1)+' 张照片"><img src="'+esc(shot.url)+'" alt="'+esc(name)+'"></button>':
+   '<div class="match-image"><small>'+(state&&state.busy?'正在读取…':'暂无照片')+'</small></div>')+
+   (many?'<div class="match-turn">'+circle('lib:before,'+i,'back','上一张'+name)+'<small aria-live="polite">'+(index+1)+' / '+photos.length+'</small>'+circle('lib:after,'+i,'right','下一张'+name)+'</div>':'')+
+   (shot?'<button class="match-credit" data-act="lib:by,'+i+'" aria-label="查看来源 '+esc(caption)+'"><span>'+esc(caption)+'</span></button>':'')+
+   (sounds.length?btn('lib:sounds,'+i,'录音 '+sounds.length,'match-sounds','mic'):'')+
+   (state&&state.error?btn('lib:retryBird,'+i,'重试','match-retry','refresh'):state&&state.empty?'<small class="match-empty">暂无更多参考图</small>':'');
+ }
+ function renderMedia(i){
+  const node=$('[data-gallery="'+i+'"]');
+  if(!node||page!=='compare'||!pair.includes(i))return;
+  node.innerHTML=mediaHTML(i,subject());
+  const img=node.querySelector('img');
+  if(img)img.onerror=()=>{
+   if(!img.isConnected)return;
+   const button=img.parentNode;
+   button.dataset.act='lib:retryImage,'+i;
+   button.setAttribute('aria-label','重试加载照片');
+   button.innerHTML=icon('refresh',18)+'重试';
+  };
+ }
+ function subject(){return historyStack.some(r=>r[0]==='identify')&&data.draft;}
+ function available(i){return native.fieldRead&&BirdIndex.remote(birds[i][4].id);}
+ function showLoad(){
+  const b=$('.match-fetch');if(!b)return;
+  const states=pair.filter(available).map(i=>galleries.get(i));
+  const waiting=states.some(s=>s&&s.busy);
+  b.disabled=waiting;
+  b.querySelector('span').textContent=waiting?'正在读取…':states.every(s=>s&&!s.error)?'更新参考图':'联网参考图';
+ }
+ async function readPhotos(i){
+  if(!online||!available(i)||!pair.includes(i))return;
+  const prev=galleries.get(i);
+  if(prev&&prev.busy)return;
+  const id=birds[i][4].id;
+  const progress={photos:prev&&prev.photos,busy:true};
+  galleries.set(i,progress);showLoad();renderMedia(i);
+  try{
+   const bird=await Atlas.read('bird',{id});
+   if(!online||galleries.get(i)!==progress)return;
+   if(!bird||bird.id!==id)throw Error();
+   const guide=bird.guide||{};
+   const list=Array.isArray(guide.photos)&&guide.photos.length?guide.photos:guide.photo?[guide.photo]:[];
+   const photos=list.filter(p=>p&&(!p.id||BirdIndex.remote(p.id))).slice(0,12).map(p=>({
+    url:'api/api/v1/species/'+id+(p.id?'/photos/'+p.id:'/photo'),
+    credit:[p.credit,p.license].filter(Boolean).join(' · ')||'公开图鉴',
+    source:p.sourceUrl||p.credit,license:p.licenseUrl
+   }));
+   if(photos.length)rotations.delete(i);
+   galleries.set(i,{photos,empty:!photos.length});
+  }catch(err){
+   if(galleries.get(i)===progress)galleries.set(i,{photos:progress.photos,error:true});
+  }finally{
+   if(!online&&galleries.get(i)===progress)galleries.delete(i);
+   showLoad();renderMedia(i);
+  }
+ }
+ function compareAction(k,i,j){
+  if(page!=='compare')return;
+  if(k==='gallery'){
+   if(!online)return sheet('查看联网参考图？','羽迹服务会收到所选鸟种的编号，不会上传你的照片、录音和地点。',btn('lib:readGallery','联网查看','primary accept-gallery'));
+   return pair.forEach(readPhotos);
+  }
+  if(k==='readGallery'){
+   if(!$('.accept-gallery'))return;
+   closeSheet();native.permission(true);online=true;return pair.forEach(readPhotos);
+  }
+  if(!pair.includes(i))return;
+  if(k==='retryBird')return readPhotos(i);
+  if(k==='retryImage')return renderMedia(i);
+  const {photos,index,sounds}=mediaFor(i,subject());
+  if(k==='sounds'){
+   sheet(birds[i][0]+' · 本机录音','播放保存的选段。关联录音可能还包含其他鸟类的声音。',
+    '<div class="compare-listen">'+sounds.map(({s,date,label},n)=>row('lib:listen,'+i+','+n,date||'录音 '+(n+1),
+     label+' · '+Math.max(0,((s.endMs||s.durationMs||0)-(s.startMs||0))/1000).toFixed(1)+' 秒','mic')).join('')+'</div>');
+   return;
+  }
+  if(k==='listen'){
+   if(!$('.compare-listen')||!sounds[j])return;
+   const s=sounds[j].s;
+   if(native.playSegment)native.playSegment(s.src,false,s.startMs||0,s.endMs||s.durationMs||0,false,false);
+   else toast('当前设备暂不支持片段播放');
+   return;
+  }
+  if(!photos.length)return;
+  const shot=photos[index];
+  if(k==='by'){
+   const link=(field,label)=>typeof shot[field]==='string'&&/^https?:\/\/[^\s]{1,1900}$/.test(shot[field])?
+    btn('lib:'+field+','+i,label,'secondary top','copy'):'';
+   return sheet('照片来源 · '+birds[i][0],shot.credit,link('source','复制照片来源')+link('license','复制许可链接'));
+  }
+  if(k==='source'||k==='license')return FieldPages.copy(shot[k]);
+  const next=(index+photos.length+(k==='before'?-1:1))%photos.length;
+  rotations.set(i,photos[next].url);
+  renderMedia(i);
+  const arrow=$('[data-gallery="'+i+'"] [data-act="lib:'+k+','+i+'"]');
+  if(arrow)arrow.focus({preventScroll:true});
+ }
  function compare(){
-  const d=historyStack.some(r=>r[0]==='identify')&&data.draft;
+  const d=subject();
+  if(!online)galleries.clear();
+  for(const map of [galleries,rotations])for(const i of map.keys())if(!pair.includes(i))map.delete(i);
   const details=pair.map(i=>{
    const [name,latin,en,family]=birds[i];
    const seen=records().filter(r=>r.name===name).sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-   const own=seen.find(r=>r.photo&&(!d||r.photo!==d.photo));
-   const image=birdPhoto(latin)||(own||{}).photo;
    const rank=d&&(d.ranks||[]).find(r=>r[0]===i);
-   return {i,name,latin,en,family,seen,image,rank,info:birds[i][4]};
+   return {i,name,latin,en,family,seen,rank,info:birds[i][4]};
   });
-  const cards=details.map(({i,name,latin,en,image,rank})=>{
+  const cards=details.map(({i,name,latin,en,rank})=>{
    const score=rank?Math.min(100,Math.max(0,rank[1]/256*100)).toFixed(1):'';
    const caption=d?(rank?'候选 '+(d.ranks.indexOf(rank)+1):'对照'):'鸟种 '+(pair.indexOf(i)+1);
    return '<div class="compare-card"><div class="between"><small>'+caption+'</small>'+
     circle('lib:drop,'+i,'cross','移出对比 · '+name)+'</div>'+
-    '<button class="compare-detail" data-act="bird:'+i+'">'+(image?'<img src="'+esc(image)+'" alt="'+(birdPhoto(latin)?'图鉴照片':'我的观察照片')+'">':'<span class="no-photo">'+icon('image',30)+'暂无照片</span>')+
-    '<b>'+esc(name)+'</b><em>'+esc(latin)+'</em><small>'+esc(en===name?'':en)+'</small></button>'+
+    '<button class="compare-detail" data-act="bird:'+i+'"><b>'+esc(name)+'</b>'+icon('right',16)+'</button>'+
+    '<div class="match-media" data-gallery="'+i+'"></div>'+
+    '<div class="match-names"><em>'+esc(latin)+'</em><small>'+esc(en===name?'':en)+'</small></div>'+
     (d?'<div class="match-score">'+(rank?'<b>'+score+'</b> 分<i><u style="width:'+score+'%"></u></i>':'仅供对照')+'</div>':'')+
     (rank?btn('pick:'+i,'选用','secondary','check'):'')+'</div>';
   }).join('');
@@ -120,7 +249,8 @@ const Library=(()=>{
   const table='<table class="match-rows" aria-label="鸟种资料对照"><thead><tr><th scope="col">鸟种</th>'+
    details.map(x=>'<th scope="col">'+esc(x.name)+(x.info&&x.info.inference==='YES'?' *':'')+'</th>').join('')+'</tr></thead><tbody>'+
    rows.map(([label,value])=>'<tr><th scope="row">'+label+'</th>'+details.map(x=>'<td>'+esc(value(x))+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+facts;
-  return bar('鸟种对比')+sourceFrame(d)+(pair.length?
+  return bar('鸟种对比')+sourceFrame(d)+(pair.some(available)?
+   '<div class="match-source"><small>最多对比 3 种</small>'+btn('lib:gallery','联网参考图','match-fetch','image')+'</div>':'')+(pair.length?
    '<div class="match-rail" role="region" aria-label="鸟种卡片"><div class="compare-grid match-'+pair.length+'">'+cards+'</div></div>'+
    (d?'<small class="score-help">本机模型分值仅供对照，不能作为鉴定结论。</small>':'')+table:
    '<p>添加鸟种后，可并排查看图鉴和本机记录。</p>')+
@@ -146,14 +276,15 @@ const Library=(()=>{
      '<div class="usage-row">'+icon(ico,18)+'<span>'+name+'</span><b>'+bytes(n)+'</b></div>').join('')+'<small>共用素材只计算一次。</small></div>'+
      (s.exports?btn('lib:tidy','清理分享临时图片','secondary top'):'<p class="top">当前没有待清理的分享图片。</p>'):
      '<p class="top">暂时无法读取文件大小。</p>')+
-    section('管理内容')+'<div class="box">'+row('asset:open','我的素材','复用照片、视频和录音','image')+row('vault:open','私人同步','原稿版本与地点备份','lock')+row('orig:bin','原稿回收站',Originals.bin().length+' 册 · 恢复或永久删除','bin')+row('shelf:panel','本机备份','补回缺少的内容 · 导出存档','storage')+row('shelf:scan','本机素材检查','补回观察照片 · 找回拍摄草稿','search')+row('enc:repair','相遇目录检查与修复','校验双槽目录 · 找回独立报告 · 清理未引用原件','storage')+row('shelf:forum','讨论附件检查','检查本次发帖、回复和消息草稿','chat')+row('journal','手帐和观察','查看、导出或删除','journal')+
+    section('管理内容')+'<div class="box">'+row('asset:open','我的素材','复用照片、视频和录音','image')+row('vault:open','私人同步','原稿版本与地点备份','lock')+row('orig:bin','原稿回收站',Originals.bin().length+' 册 · 恢复或永久删除','bin')+row('backup:open','账号备份','跨设备恢复 · 保留最近两版','lock')+row('shelf:panel','本机备份','补回缺少的内容 · 导出存档','storage')+row('shelf:scan','本机素材检查','补回观察照片 · 找回拍摄草稿','search')+row('enc:repair','相遇目录检查与修复','校验双槽目录 · 找回独立报告 · 清理未引用原件','storage')+row('shelf:forum','讨论附件检查','检查本次发帖、回复和消息草稿','chat')+row('journal','手帐和观察','查看、导出或删除','journal')+
     row('privacy','数据与隐私','查看保存范围','lock')+'</div>'+
     '<p class="top">卸载应用或清除系统应用数据会删除本机记录。请先导出重要手帐。</p>';
  }
  function help(){
-  return bar('操作指南',circle('lib:device','help','设备与版本'))+[
+  return bar('操作指南',circle('lib:device','help','设备与版本'))+Walk.entry()+[
     ['手帐','左右滑动封面切换手帐。长按后上滑打开分享，松手前下移可取消。下滑确认移入原稿回收站，可在本机存储中恢复。也能直接点分享。','journal','我的手帐'],
     ['编辑画纸','点选照片或文字，在元素栏调整。双指改变大小和角度。点「排版 · AI」预览本机版式。千问只在连接后点生成时接收所选缩图、排版参数和要求。','journal','去手帐'],
+    ['千问助手','逐图成页可按顺序选 1 至 4 张照片。已有手帐可在「排版 → 页面助手」中勾选要修改的内容，按需引用另外三页的文字。也能在笔记里问问题或让千问帮写帖子。生成后先核对数量、地点和不确定的鸟种。','ai:open','打开千问助手'],
     ['取景和留白','拖动和双指缩放照片，或用方向键和缩放滑块调整。保留全图可以看见整个画面，铺满画框会裁去边缘。手帐中可撤销修改。','journal','编辑手帐'],
     ['声音和视频','在手帐的页面栏选择音视频，导入后点设置片段。起止、循环和静音只控制播放。分享整本仍会带上完整原文件，包括声音。','journal','去手帐'],
     ['识别','实时取景会框出鸟儿。拍摄后轻点目标，核对离线候选。系统相机可使用手机本身支持的模式。','focus','去识别'],
@@ -175,11 +306,17 @@ const Library=(()=>{
    search.oninput=e=>{if(!e.isComposing)update();};
    search.oncompositionend=update;
   }
+  if(page==='compare'){
+   showLoad();
+   for(const i of pair)renderMedia(i);
+  }
   const input=$('#compareFind');
   if(input)input.oninput=()=>{query=input.value;$('#compareResults').innerHTML=matches();};
  }
  function act(code){
-  const [k,v]=code.split(',');
+  const [k,v,j]=code.split(',');
+  if(['gallery','readGallery','before','after','by','license','source','retryBird','retryImage','sounds','listen'].includes(k))
+   return compareAction(k,+v,+j);
   switch(k){
    case 'findList':{
     const s=$('#life-search');s.hidden=false;s.focus();return;

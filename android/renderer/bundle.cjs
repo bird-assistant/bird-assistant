@@ -3,8 +3,22 @@ const fs=require('node:fs'), {join}=require('node:path'), {createHash}=require('
 const [mp,out]=process.argv.slice(2), dir=join(out,'../shared'), src=join(mp,'miniprogram')
 const read=p=>fs.readFileSync(p,'utf8'), put=(p,v)=>fs.writeFileSync(join(dir,p+'.ts'),v)
 const sha=b=>createHash('sha256').update(b).digest('hex')
+// The application scripts are loaded as-is, independently from the two TS bundles.
+// Catch modern syntax before shipping a blank screen on Android 9's original WebView.
+const esbuild=require('esbuild')
+const web=join(__dirname,'../web')
+for(const name of fs.readdirSync(web).filter(n=>n.endsWith('.js'))){
+  const input=read(join(web,name))
+  const emit=target=>esbuild.transformSync(input,{sourcefile:name,target,charset:'utf8',legalComments:'none'}).code
+  const base=emit('esnext'), android=emit('chrome66')
+  if(base!==android){
+    const lines=android.split('\n')
+    const i=base.split('\n').findIndex((s,n)=>s!==lines[n])
+    throw Error(name+' needs syntax lowering for WebView 66 near '+base.split('\n')[i].slice(0,120))
+  }
+}
 fs.mkdirSync(dir,{recursive:true})
-const units='ai model appearance paper photo resize text background media-model metadata book ink playback font-catalog render'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
+const units='ai model appearance paper photo resize text background media-model metadata book ink playback font-catalog render thumbnail'.split(' ').map(x=>'journal-'+x).concat(['crop','numbers','paper-gesture','journal-workspace'])
 function cut(s,begin,end){
   let a=s.indexOf(begin),b=end?s.indexOf(end,a):s.length
   if(a<0||b<a)throw Error('Shared module changed near '+begin)
@@ -18,12 +32,17 @@ for(const id of units){
   if(id==='journal-render'){
     // Canvas uses Android WebView font faces instead of mini-program vector outlines.
     s=cut(s,'  const outlines=','  const ctx=')
+      .replace('import {loadCanvasImage}', 'import {loadCanvasImage,warmJournal}')
       .replace(/^import .*from '\.\/journal-(glyphs|art)';/gm,'')
       .replace(/^  if\(.*await prepareOrnaments\(\);/m,
-       "  const paint=null, fontJob=prepareJournalFonts(d), fontsReady=await fontJob;")
+       "  warmJournal(canvas,d); const paint=null, fontJob=prepareJournalFonts(d), fontsReady=await fontJob;")
   }
   put(id,s)
 }
+// Compile the mini-program's validation and application rules, without its wx transport.
+const editors=['assistant-goals','assistant-context','assistant-plan','assistant-layouts']
+for(const id of editors)put(id,read(join(src,'journal/services',id+'.ts')).replaceAll('../../services/','./'))
+put('post-writing',read(join(src,'services/post-writing.ts')))
 put('writing',read(join(src,'journal/services/journal-writing.ts')).replace(/\.\.\/\.\.\/services\//g,'./'))
 put('erase-part',read(join(src,'journal/services/erase-part.ts')).replace('../../services/journal-ink','./journal-ink'))
 put('map-model','export const clamp=(x:number,min:number,max:number)=>Math.min(max,Math.max(min,x));')
@@ -38,7 +57,7 @@ import {journalPages} from './journal-book'
 import {journalFonts,journalDecorations} from './journal-appearance'
 import {mediaElement,cleanJournalClip} from './journal-media-model'
 export `+projection.replace('function clean(', 'function portableJournal('))
-put('index',units.concat(['writing','portable','canvas' ,'presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
+put('index',units.concat(editors,['post-writing','writing','portable','canvas' ,'presets','erase-part']).map(x=>"export * from './"+x+"'").join('\n'))
 require('esbuild').buildSync({entryPoints:[join(dir,'index.ts')],bundle:true,globalName:'PaperKit',target:'chrome66',platform:'browser',outfile:join(out,'paper.js')})
 // Bundle the same projection, selection and evidence rules as the field map.
 // Keep WeChat page controllers, session management and storage out of the APK.
@@ -57,6 +76,7 @@ const sharedMap=[
   ['travel/services/trip-advice','adviceHeading,adviceSections,adviceParagraphs'],
   ['travel/services/trip-plan','presentTrip'],
   ['travel/services/nearby-watch','nearbyEvidence,departureScene'],
+  ['field/services/library-motion','activeAtlasOrder,libraryJelly,sampleLibraryJelly,LIBRARY_JELLY_MS,atlasRailScroll'],
   ['field/services/recorded-atlas','atlasView,orderName,familyName']
 ]
 put('recorded-atlas',read(join(src,'field/services/recorded-atlas.ts'))

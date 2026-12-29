@@ -11,6 +11,8 @@ final class Community {
     static final String ORIGIN="https://api.auroraliu.cn:8080";
     static final String ROOT="/api/v1/community/";
     static final String ID="(?:post|map)_[a-f0-9]{32}";
+    static final String SPECIES="[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}";
+    static final String GUIDE_PIC="/api/v1/species/"+SPECIES+"/(?:photo|photos/"+SPECIES+")";
     static final String PIC="/api/v1/community/publications/gbif_[0-9]{1,20}/photo|/api/v1/community/publications/"+ID+"/(?:photo|photos/[0-9]{1,2}|replies/reply_[0-9a-f]{32}/photos/[0-2])";
     static String route(String mode,int offset) throws IOException {
         if(offset<0 || offset>10000) throw new IOException();
@@ -39,7 +41,7 @@ final class Community {
     }
     static byte[] picture(String path,String token) throws IOException {
         if(token!=null&&path.matches("/api/v2/observations/obs_[0-9a-f]{32}/photo"))return get(path,6000000,token);
-        if(path.matches("/api/v1/species/[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}/(?:photo|photos/[A-Za-z0-9_][A-Za-z0-9_.-]{0,79})"))
+        if(path.matches(GUIDE_PIC))
             return get(path,6000000,null);
         if(token!=null&&path.matches(ROOT+"chat-media/"+Social.MSG))return get(path,6000000,token);
         if(token!=null&&path.matches(ROOT+MESSAGE))return get(path,6000000,token);
@@ -72,7 +74,6 @@ final class Community {
     static JSONObject observations(JSONObject input,boolean cells)throws Exception{
         return observations(input,cells,null);
     }
-    static final String SPECIES="[A-Za-z0-9_][A-Za-z0-9_.-]{0,79}";
     static String dates(JSONObject input)throws Exception{
         String params="";
         for(String key:new String[]{"startDate","endDate"}){

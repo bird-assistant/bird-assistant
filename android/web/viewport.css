@@ -1,7 +1,7 @@
 .measure-text{position:fixed;left:-200vw;top:0;visibility:hidden;white-space:pre-wrap;overflow-wrap:break-word;pointer-events:none;contain:layout style}
 textarea{resize:none;overflow-y:auto;overscroll-behavior:contain}
 body.typing nav{display:none}
-body.typing .reply-dock,.typing .shade,.typing .atlas{bottom:var(--covered,0px)}
+body.typing .reply-dock,.typing .shade,.typing .writing-shade,.typing .atlas{bottom:var(--covered,0px)}
 body.typing main[data-page=thread]{height:calc(100vh - var(--covered,0px))}
 body.typing .sheet{max-height:calc(100vh - var(--covered,0px) - 14px)}
 body.typing input,body.typing textarea{scroll-margin:12px 0}

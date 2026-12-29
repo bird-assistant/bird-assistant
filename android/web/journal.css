@@ -386,7 +386,7 @@ body.typing .plan-options{flex:1 1 auto}
  body.typing .plan-actions{display:none}
 }
 
-@media(max-height:740px){
+@media all{
  .plan-options.suggested{display:flex;flex-direction:column}
  .plan-options.suggested>*{flex:none}
  .suggested #planAnswer{order:-2}
@@ -510,3 +510,8 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 .recover-book .round{color:var(--red)}
 #toast .undo-book{color:inherit;min-height:44px;padding:0 6px;margin:-8px -4px -8px 12px;pointer-events:auto;text-decoration:underline}
 @media(max-width:355px){.originals .chip{font-size:13px}.originals .shape{margin-right:3px}.sheet.originals{padding:14px}}
+.book-split{display:flex;align-items:center;padding:10px 12px;margin:10px 0;background:var(--pale);border-radius:14px;line-height:1.5;font-size:14px}
+.book-split input{margin:0 12px 0 0;min-height:20px;width:20px;height:20px;accent-color:var(--action);flex:none}
+.kit-picks button[data-order]{position:relative}
+.kit-picks button[data-order]:after{content:attr(data-order);position:absolute;top:6px;right:6px;line-height:24px;width:24px;height:24px;display:block;background:var(--action);color:white;border-radius:50%;box-shadow:0 0 0 2px white}
+.book-split small{display:block;color:var(--sub);margin-top:3px}

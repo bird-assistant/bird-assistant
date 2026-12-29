@@ -104,3 +104,18 @@ input[type=color]::-moz-color-swatch{border:1px solid #85938355;border-radius:50
 .import-list strong{font-size:14px;color:var(--green)}
 .zip-note{padding:10px 13px;background:#faebc9;color:#70461d;border-radius:13px}
 .dark .zip-note{background:#463624;color:#f9dfaf}
+
+.cloud-shelf .copy-stats div{font-size:13px}
+.cloud-label,.cloud-row,.cloud-row button:first-child{display:flex;align-items:center;min-width:0}
+.cloud-label{justify-content:space-between;min-height:46px;font-size:14px;flex-wrap:wrap;color:var(--sub)}
+.cloud-label button{font-size:14px;color:var(--green);min-height:44px;padding:0 8px}
+.cloud-row{border-top:1px solid var(--line)}
+.cloud-row button:first-child{flex:1;padding:11px 0;gap:9px;text-align:left;justify-content:flex-start;font-size:15px}
+.cloud-row button:first-child span{margin-left:6px}
+.cloud-row small,.cloud-copy small{display:block;font-weight:400;color:var(--sub);margin-top:3px}
+.cloud-row .round{color:var(--sub)}
+.cloud-shelf p{font-size:14px;line-height:1.6;margin:10px 0 14px}
+.cloud-shelf progress{width:100%;height:8px;accent-color:var(--green)}
+.cloud-shelf .primary{margin-top:10px}
+.cloud-copy{margin-bottom:12px;justify-content:center;gap:10px;padding:10px;color:var(--green)}
+.cloud-copy[aria-pressed=true]{background:var(--pale);border-radius:16px}

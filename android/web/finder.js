@@ -26,7 +26,7 @@ const FieldForm=(()=>{
  }
  // Reuse one picker for map targets and trip targets. A late lookup may only
  // patch this exact panel, never a newly opened picker or a changed query.
- function pick(current,confirm,available=[]){
+ function pick(current,confirm,available=[],required=false){
   const picked=current.slice(),known=new Map();
   let serial=0,timer;
   const remember=b=>{if(b&&b.id&&!known.has(b.id))known.set(b.id,b);};
@@ -42,6 +42,7 @@ const FieldForm=(()=>{
    choices=items;
    list.innerHTML=choices.map((b,i)=>`<button data-option="${i}" aria-pressed="${picked.some(k=>k.id===b.id)}"><span>${esc(b.name)}<small>${esc(b.scientific||'')}</small></span>${icon(picked.some(k=>k.id===b.id)?'check':'plus',16)}</button>`).join('')||FieldPages.status('没有找到这个名字');
    chips.innerHTML=picked.map((b,i)=>`<button data-remove="${i}" aria-label="移除${esc(b.name)}">${esc(b.name)} ${icon('cross',13)}</button>`).join('');
+   $('#ft-apply').disabled=required&&!picked.length;
    $('#ft-apply').textContent='确定'+(picked.length?' · '+picked.length:'');
   }
   function search(){
@@ -54,7 +55,7 @@ const FieldForm=(()=>{
      const r=await Atlas.read('taxa',{q});
      if(ticket!==serial||!input.isConnected)return;
      const extra=BirdIndex.add(r.items||[]),seen=new Map();
-     for(const b of extra.concat(local))if(!seen.has(b.id))seen.set(b.id,b);
+     for(const b of local.concat(extra))if(!seen.has(b.id))seen.set(b.id,b);
      paint([...seen.values()]);
     }catch{}
    },260);
@@ -107,7 +108,7 @@ const BirdFinder=(()=>{
    if(options)Object.assign(state,{p:options.point,label:options.where,radius:options.radius,date:options.date,time:options.time,period:0});
    remount();query();
   }
-  if(options)start(options.birds);else if(b)start([b]);else FieldForm.pick([],start,available());
+  if(options)start(options.birds);else if(b)start([b]);else FieldForm.pick([],start,available(),true);
  }
  function reset(){epoch++;state=null;}
  function close(){
@@ -139,7 +140,7 @@ const BirdFinder=(()=>{
    if(s!==state)return;
    if(!birds.length)return close();
    s.birds=birds;s.only=s.priorityBird='';s.matchAll=false;query();
-  },available());
+  },available(),true);
  }
  function compare(){
   const s=state;
@@ -164,7 +165,7 @@ const BirdFinder=(()=>{
   s.rows=[];s.chosen='';s.compareLimit=12;s.fold=false;s.explored=false;s.loading=true;
   compare();paint();
   const spec={...FieldForm.point(s.p),...FieldKit.occurrenceDates(s.period,FieldKit.finderDates().today)};
-  await Promise.all(s.birds.map(async b=>{
+  const rows=await Promise.all(s.birds.map(async b=>{
    let row;
    if(!online||!native.fieldRead||!BirdIndex.remote(b.id))row=fallback(b,s);
    else try{
@@ -172,11 +173,10 @@ const BirdFinder=(()=>{
     if(!Array.isArray(r.items))throw Error();
     row={...b,places:r.items,limited:r.placeCount>r.items.length};
    }catch{row={...b,error:'读取失败',places:[]};}
-   if(!current(s,id))return;
-   s.rows.push(row);
+   return row;
   }));
   if(!current(s,id))return;
-  s.loading=false;compare();paint();
+  s.rows=rows;s.loading=false;compare();paint();
   if(!s.explored&&!s.chosen)recenter(s.p);
  }
  function recenter(p){
@@ -224,6 +224,10 @@ const BirdFinder=(()=>{
  function summary(s){
   if(s.candidate)return '候选地 · '+s.candidate.label;
   if(s.loading)return '正在查找公开出现地点…';
+  if(!s.areas.length&&s.rows.length){
+   if(s.rows.every(r=>r.offline))return '尚无可比较的本机鸟讯';
+   if(s.rows.every(r=>r.error))return '公开地点暂未载入';
+  }
   const n=s.comparison.total;
   return n+' 个区域 · '+s.areas.reduce((t,a)=>t+a.records,0)+' 条记录';
  }
@@ -237,10 +241,11 @@ const BirdFinder=(()=>{
   const busy=s.loading,failures=s.rows.filter(r=>r.error),offline=s.rows.some(r=>r.offline),limited=s.rows.some(r=>r.limited&&!r.offline);
   const a=s.areas.find(a=>a.id===s.chosen);
   const cards=s.comparison.sites.map((v,i)=>`<button class="bf-row" data-act="bf:site,${i}" aria-pressed="${v.id===s.chosen}">
-   <span><b>${esc(v.name)}</b><small>${v.details.filter(x=>/\d{4}-\d{2}-\d{2}|日期未注明/.test(x)).map(x=>x.replace(/ · \d{4}-/,' ')).map(x=>'<span>'+esc(x)+'</span>').join('')}</small></span><strong>${v.count}/${s.comparison.targets}<small>${esc(v.distance)}</small></strong></button>`).join('');
-  const msg=s.comparison.partial?'没有找齐所有目标的区域，最多覆盖 '+s.comparison.best+' 种。':'此范围内暂无匹配区域，试试扩大半径或更换观察日期。';
+   <span><b>${esc(v.name)}</b><small>${v.details.filter(x=>/\d{4}-\d{2}-\d{2}|日期未注明/.test(x)).map(x=>x.replace(/ · \d{4}-/,' ')).map(x=>'<span>'+esc(x)+'</span>').join('')}</small></span><strong>${s.comparison.targets===1?'1 种':v.count===s.comparison.targets?'全部 '+v.count+' 种':'命中 '+v.count+' 种'}<small>${esc(v.distance)}</small></strong></button>`).join('');
+  const emptyLocal=!s.areas.length&&s.rows.length&&s.rows.every(r=>r.offline);
+  const msg=emptyLocal?'联网后可按半径和日期查找公开地点。':failures.length===s.birds.length?'暂时无法比较，请重试。':s.comparison.partial?'没有找齐所有目标的区域，最多覆盖 '+s.comparison.best+' 种。':'此范围内暂无匹配区域，试试扩大半径或更换观察日期。';
   box.dataset.open=s.fold?'0':'2';
-  box.innerHTML=`<div class="bf-bar"><button class="bf-grip" aria-expanded="${!s.fold}" data-act="bf:fold"><b>${a?esc(a.name):summary(s)}</b><small>${a?esc(a.distance):s.nearFirst?'距离优先':'覆盖优先'}</small></button>${btn('bf:insight','AI 线索','','leaf')}</div>`+
+  box.innerHTML=`<div class="bf-bar"><button class="bf-grip" aria-expanded="${!s.fold}" data-act="bf:fold"><b>${a?esc(a.name):summary(s)}</b><small>${a?esc(a.distance):s.nearFirst?'距离优先':'覆盖优先'}</small></button>${circle('bf:legend','help','怎样看找鸟结果')+btn('bf:insight','AI 线索','','leaf')}</div>`+
    (s.fold?'':`<div class="bf-content">
     ${!online&&native.mapRequest?btn('geo:tiles','联网查看地图与公开出现地点','secondary','pin'):''}
     ${failures.length?btn('bf:retry',failures.map(tag).join('、')+' 未载入 · 重试','secondary'):''}
@@ -249,7 +254,7 @@ const BirdFinder=(()=>{
      <div class="bf-switches">${btn('bf:sort',s.nearFirst?'距离优先':'覆盖优先','')+btn('bf:allBirds',s.matchAll?'全部命中':'任一命中','')+btn('bf:trip','出行顾问','')}</div>
      ${busy?'':cards||FieldPages.status(msg)}
      ${s.comparison.total>s.compareLimit?btn('bf:more','继续查看','secondary'):''}`}
-     <p class="bf-note">${offline?'仅按已读取的公开鸟讯比较，结果可能不完整。':limited?'每种鸟最多比较距离最近的 50 处。':''}${s.density?'聚合网格约 '+s.cells.cellKm+' 公里。':''}公开记录反映历史观察，不代表遇见概率。</p></div>`);
+     <p class="bf-note">${emptyLocal?'':offline?'仅按已读取的公开鸟讯比较，结果可能不完整。':limited?'每种鸟最多比较距离最近的 50 处。':''}${s.density?'聚合网格约 '+s.cells.cellKm+' 公里。':''}公开记录反映历史观察，不代表遇见概率。</p></div>`);
   bindGrip(box);
   if(!Motion.less()&&box.animate&&Math.abs(before-box.getBoundingClientRect().top)>4)Motion.playEffect(box,[{transform:'translateY('+(before-box.getBoundingClientRect().top)+'px)'},{transform:'none'}],{duration:210,easing:'ease-out'});
   Atlas.finderRefresh();
@@ -272,7 +277,14 @@ const BirdFinder=(()=>{
    <label>观察日期<select id="bf-days">${FieldForm.options(days,s.period)}</select></label></div>
    <div class="ft-two"><label>只看一种<select id="bf-only">${FieldForm.options(items,s.only)}</select></label>
    <label>优先鸟种<select id="bf-first">${FieldForm.options([['','不指定'],...items.slice(1)],s.priorityBird)}</select></label></div>
+   <details class="bf-schedule"><summary>出行时间 · ${esc(s.date)} ${esc(s.time)}</summary>
+    ${FieldForm.timeFields(s)}<small>用于 AI 线索和出行顾问，不改变公开记录的观察日期。</small></details>
    ${btn('bf:apply','查看结果','primary top')}</div>`);
+  const schedule=$('.bf-schedule');
+  schedule.onchange=()=>{
+   schedule.dataset.edited='1';
+   schedule.querySelector('summary').textContent='出行时间 · '+$('#ft-date').value+' '+$('#ft-time').value;
+  };
  }
  function origin(){
   const s=state,loc=Atlas.origin();
@@ -305,6 +317,11 @@ const BirdFinder=(()=>{
    case 'exit':return close();
    case 'select':return picker();
    case 'options':return options();
+   case 'legend':return sheet('怎样看找鸟结果',
+    '地图上的数字是观察记录数。列表里的「命中」是该区域有记录的目标鸟种数。本次比较 '+s.comparison.targets+' 种。距离从'+s.label+'算起。',
+    '<p>按覆盖排序会优先显示目标鸟种较多的区域。点位图显示公开区域，密度图把相邻记录合并。没有记录不代表没有这种鸟。</p>'+
+    btn('bf:legendOptions','调整找鸟条件','secondary','tune'));
+   case 'legendOptions':closeSheet();return options();
    case 'origin':return origin();
    case 'here':closeSheet();return setOrigin(Atlas.origin().p,'地图中心');
    case 'locate':closeSheet();if(Atlas.origin().here)return setOrigin(Atlas.origin().here,'我的位置');return Atlas.act('refreshFix');
@@ -312,6 +329,11 @@ const BirdFinder=(()=>{
     const place=Atlas.origin().places[i];closeSheet();if(place)return setOrigin(place.p,place.name);return;
    }
    case 'apply':{
+    const block=$('.bf-schedule');
+    if(block.open||block.dataset.edited){
+     const schedule=FieldForm.timeValue(block);if(!schedule){block.open=true;return;}
+     Object.assign(s,schedule);
+    }
     const radius=+$('#bf-km').value,period=+$('#bf-days').value,only=$('#bf-only').value;
     const need=period!==s.period;
     Object.assign(s,{period,radius,only,priorityBird:only?'':$('#bf-first').value,chosen:'',fold:false,compareLimit:12});

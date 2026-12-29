@@ -16,6 +16,10 @@ from fixtures import assets, mock
 old=Path(sys.argv[1])
 digest=hashlib.sha256(old.read_bytes()).hexdigest()
 v50=digest in {
+    'ce0cabde0315de8a026877eb920fc004fe5b4948646bf0b0f6dc0f3b7ee24050',
+    '711c520205cd995ddf20ad964c38fec137b3b49b531265f57ab3f8f3b09216f4',
+    '2d2e9a12c5e637fb085ed9b8a0d9a72e48c51aadf9bcbdf660962f9677ad877d',
+    'c6496cdd2e0be96ac539cdb81c6fa150a4dc40908de8007ca2b9c98987532b58',
     'b8916d651fdd969312fffe94341e64afaac18db87ecb2ea3ff2eecef2832a85b',
     '33fc664a5c7840b83bee09c234acbd9c56f6063aa9a4b0f82fae90565f003ec8',
     'a9880e0bc52aedd2542406ffe2afef92e4e2bc282d59b780d78a043ef73d7946',
@@ -42,7 +46,7 @@ v41=v42 or digest=="d67c3b54d63378d99eb19d47e953868083bece316281bcb5e082ac0287e5
 v4=v41 or digest=='b3a61bc4d63489adb0d2321c867c4e00869393d28990e4cc3ba7fbca02b521bd'
 v3=v4 or digest=='05173d77c3f0479b418673dcf2ce7aabc212a875f0aadafd614ecf236a415ea2'
 assert v3 or digest=='728d642ff822bf666bae0f600593f1fc244ca289b02285d390b184dfd26cc7c7'
-new=assets.parent/'Yuji-0.5.18.apk'
+new=assets.parent/'Yuji-0.5.25.apk'
 url='https://appassets.androidplatform.net/index.html'
 with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     current=before
@@ -138,5 +142,5 @@ with sync_playwright() as engine,ZipFile(old) as before,ZipFile(new) as after:
     p.wait_for_selector('.hero')
     assert p.evaluate('records().length===2 && data.draft===null')
     assert not errors,errors
-    print(old.name,'-> 0.5.18 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
+    print(old.name,'-> 0.5.25 bundled UI passed. Old document unchanged until new save. New and old records reopened.')
     browser.close()

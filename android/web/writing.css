@@ -1,0 +1,30 @@
+body.writing-open{overflow:hidden}
+.writing-shade{position:fixed;top:0;right:0;bottom:0;left:0;z-index:2400;background:#031d19a1;display:flex;align-items:flex-end;justify-content:center}
+.writing{background:var(--bg);border-radius:23px 23px 0 0;max-height:94%;max-width:540px;width:100%;min-width:0;padding:12px 18px 20px;padding:12px 18px max(20px,env(safe-area-inset-bottom));display:flex;flex-direction:column;animation:up .24s ease-out}
+.writing-top,.writing-tools{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:none}
+.writing-top h2{font-size:19px}
+.writing-tools{justify-content:flex-start;flex-wrap:wrap;margin:0 0 6px}
+.writing-tools button,.writing .remove-note{min-height:44px;color:var(--green);padding:6px 10px;gap:6px;font-size:14px;border-radius:14px}
+.writing .remove-note{float:right;font-size:13px}
+.writing-content{overflow-y:auto;overscroll-behavior:contain;min-height:0;padding:3px}
+.writing-content label{font-size:14px;line-height:2;display:block;color:var(--text)}
+.writing textarea{display:block;margin-bottom:10px;max-height:26vh;min-height:64px}
+.writing select{margin:2px 0 10px}
+.writing-status:empty{display:none}
+.writing p,.writing blockquote{font-size:14px;line-height:1.55;overflow-wrap:anywhere;margin:5px 0 10px}
+.writing .writing-status{color:var(--red);margin-bottom:0}
+.writing blockquote{border-left:3px solid var(--green);color:var(--sub);padding:4px 10px}
+.writing .primary{gap:7px}
+@media(prefers-reduced-motion:reduce){.writing{animation:none}}
+.writing-options{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-bottom:8px}
+.writing-options label{min-width:0}
+.writing-ref{border:1px solid var(--line);border-radius:14px;background:var(--paper);padding:0 12px;margin:6px 0}
+.writing-ref summary{padding:12px 0;min-height:46px;font-size:14px;overflow-wrap:anywhere}
+.writing-ref p{white-space:pre-wrap;max-height:170px;overflow:auto}
+.writing-ref label{display:flex;align-items:center;gap:8px;padding-bottom:8px}
+.writing-ref input{width:20px;height:20px;min-height:20px;accent-color:var(--action)}
+.ask-starters,.ask-follow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:4px 0}
+.ask-starters button,.ask-follow button{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--green);font-size:14px;font-weight:600;padding:0 7px}
+.ask-starters button{background:var(--pale);border-radius:14px;margin:2px 0}
+.writing-ref mark{color:var(--green);background:var(--pale);font-weight:700;text-decoration:underline}
+@media(max-width:350px){.ask-starters button{font-size:13px;padding:0 5px}}

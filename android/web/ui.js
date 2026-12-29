@@ -1,5 +1,6 @@
 'use strict';
 const paths={
+ quill:'M3 21l12-12M6 18l1-7 7-7c2-2 5-2 7-1 1 3 0 6-2 8l-3 3h-4l1 2-2 1zM15 20h6',
  draftPages:'M3 7h13v14H3z M7 3h13v14 M6 11h7 M6 15h6',
  discard:'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',
  grid:"M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
@@ -50,8 +51,18 @@ function btn(action,label,cls='primary',ico){
 function circle(action,k,label,fill=false){
  return `<button aria-label="${label}" class="round" data-act="${esc(action)}">${icon(k,23,fill)}</button>`;
 }
+// Only list previews use reduced copies. Editors and exports always use the original.
+function tileSource(src){
+ return native.photoTiles&&/^local\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(src)?'tile/'+src.slice(6):src;
+}
+document.addEventListener('error',e=>{
+ const el=e.target;
+ if(el.tagName!=='IMG')return;
+ const src=el.getAttribute('src')||'';
+ if(/^tile\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(src))el.src='local/'+src.slice(5);
+},true);
 function row(action,title,small='',k='',photo='',saved=false){
- return `<button data-act="${esc(action)}" class="cell">${photo?`<img src="${esc(photo)}" loading="lazy" decoding="async" alt="">`:k?icon(k):''}<div class="body">${esc(title)}${small?`<small>${esc(small)}</small>`:''}</div>${saved?'<span class="saved" aria-label="已收藏">'+icon('mark',18,true)+'</span>':''}${icon('right',16)}</button>`;
+ return `<button data-act="${esc(action)}" class="cell">${photo?`<img src="${esc(tileSource(photo))}" loading="lazy" decoding="async" alt="">`:k?icon(k):''}<div class="body">${esc(title)}${small?`<small>${esc(small)}</small>`:''}</div>${saved?'<span class="saved" aria-label="已收藏">'+icon('mark',18,true)+'</span>':''}${icon('right',16)}</button>`;
 }
 function bar(title,extra=''){return `<div class="bar">${circle('back','back','返回')}<h2>${esc(title)}</h2><span>${extra}</span></div>`;}
 function section(title,extra=''){return `<div class="section"><h2>${esc(title)}</h2>${extra}</div>`;}
@@ -66,14 +77,19 @@ function toast(s){
  clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3000);
 }
 function sheet(title,desc,actions){
+ IdentityPhoto.clear();
  Motion.clearExit();
  document.body.classList.add('hasSheet');
  overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
  Typing.schedule();
 }
 function closeSheet(animate=false){
+ PhotoIntake.dismiss();
+ BookMix.close();
+ Film.close();
+ IdentityPhoto.clear();
  if(overlay.querySelector('.sign-in'))SocialUI.cancelAuth();
- Transfer.cancel();
+ Transfer.cancel();CloudShelf.closed();
  if(document.getElementById('look'))Look.release();
  if(document.getElementById('plan'))Layout.release();
  if(document.getElementById('bookTitle'))Studio.cancelPicks();
@@ -144,17 +160,33 @@ function paperBuffer(face){
 function paperJpeg(face,quality){
  return face.tagName==='IMG'?face.src:face.toDataURL('image/jpeg',quality);
 }
+// Give WebView a chance to handle touches while it encodes a proof or AI thumbnail.
+async function encodePaper(canvas,quality){
+ if(!canvas.toBlob||!window.FileReader)return canvas.toDataURL('image/jpeg',quality);
+ return new Promise((resolve,reject)=>{
+  const fail=()=>reject(Error('图片编码失败，请稍后重试'));
+  canvas.toBlob(blob=>{
+   if(!blob)return fail();
+   const reader=new FileReader();
+   reader.onerror=reader.onabort=fail;
+   reader.onload=()=>resolve(reader.result);
+   reader.readAsDataURL(blob);
+  },'image/jpeg',quality);
+ });
+}
 async function showPaper(face,buffer,quality=.95){
  if(face===buffer)return;
  if(face.tagName==='CANVAS'){
   face.getContext('2d').drawImage(buffer,0,0);
   return;
  }
- const url=buffer.toDataURL('image/jpeg',quality);
- if(!url.startsWith('data:image/jpeg;base64,'))throw Error('无法生成页面预览');
+
  // A layout proof is decoded offscreen, then swapped in after a revision check.
  // Skip a mounted face removed during decode, but allow a staged one to load.
  const staged=!face.isConnected,token=face.decodeToken=Symbol();
+ const url=await encodePaper(buffer,quality);
+ if(face.decodeToken!==token||!staged&&!face.isConnected)return;
+ if(!url.startsWith('data:image/jpeg;base64,'))throw Error('无法生成页面预览');
  const image=new Image();
  await new Promise((resolve,reject)=>{
   image.onload=resolve;image.onerror=reject;image.src=url;

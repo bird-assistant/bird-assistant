@@ -35,12 +35,17 @@ final class BookFile {
         write(file,payload,source,false);
     }
     static void write(File file,JSONObject payload,Source source,boolean original)throws Exception{
+        write(file,payload,source,original,false);
+    }
+    // Account archives share the framing, but have their own metadata and
+    // collection limits. A single journal must keep the original limits.
+    static void write(File file,JSONObject payload,Source source,boolean original,boolean account)throws Exception{
         boolean ok=false;
         try(DataOutputStream out=new DataOutputStream(new BufferedOutputStream(new FileOutputStream(file)))){
             JSONObject m=payload.getJSONObject("manifest");
             JSONArray paths=payload.getJSONArray("paths"),media=m.getJSONArray("media");
-            check(paths.length()==media.length()&&paths.length()<=128&&(original?ARCHIVE:KIND).equals(m.getString("kind")));
-            int remaining=MEDIA;
+            check(paths.length()==media.length()&&paths.length()<=(account?512:128)&&(original?ARCHIVE:KIND).equals(m.getString("kind")));
+            int remaining=account?2*MEDIA:MEDIA;
             for(int i=0;i<paths.length();i++){
                 try(InputStream in=source.open(paths.getString(i))){
                     byte[] buf=new byte[32768];int size=0;
@@ -49,7 +54,7 @@ final class BookFile {
                 }
             }
             byte[] b=m.toString().getBytes(StandardCharsets.UTF_8);
-            check(b.length>0&&b.length<=META);
+            check(b.length>0&&b.length<=(account?6*META:META));
             out.write(original?BACKUP:HEADER);u32(out,b.length);out.write(b);u32(out,(int)checksum(b));
             for(int i=0;i<paths.length();i++){
                 try(InputStream in=source.open(paths.getString(i))){
@@ -69,25 +74,28 @@ final class BookFile {
         return unpack(stream,target,false);
     }
     static JSONObject unpack(InputStream stream,File target,boolean original)throws Exception{
+        return unpack(stream,target,original,false);
+    }
+    static JSONObject unpack(InputStream stream,File target,boolean original,boolean account)throws Exception{
         check(target.mkdir());
         boolean ok=false;
         try(DataInputStream in=new DataInputStream(new BufferedInputStream(stream))){
             byte[] magic=new byte[8];in.readFully(magic);check(Arrays.equals(original?BACKUP:HEADER,magic));
-            int len=Integer.reverseBytes(in.readInt());check(len>0&&len<=META);
+            int len=Integer.reverseBytes(in.readInt());check(len>0&&len<=(account?6*META:META));
             byte[] b=new byte[len];in.readFully(b);check((int)checksum(b)==Integer.reverseBytes(in.readInt()));
             String raw=new String(b,StandardCharsets.UTF_8);
             check(Arrays.equals(raw.getBytes(StandardCharsets.UTF_8),b));
             JSONObject m=new JSONObject(raw);
-            check((original?ARCHIVE:KIND).equals(m.getString("kind"))&&m.getInt("version")>=1&&m.getInt("version")<=(original?5:3));
-            if(original)check(m.getJSONArray("journals").length()==1);
-            JSONArray media=m.getJSONArray("media");check(media.length()<=128);
+            check((original?ARCHIVE:KIND).equals(m.getString("kind"))&&m.getInt("version")>=1&&m.getInt("version")<=(account?7:original?5:3));
+            if(original&&!account)check(m.getJSONArray("journals").length()==1);
+            JSONArray media=m.getJSONArray("media");check(media.length()<=(account?4096:128));
             Set<String> ids=new HashSet<>();
-            int remaining=MEDIA;
+            int remaining=account?2*MEDIA:MEDIA;
             for(int i=0;i<media.length();i++){
                 JSONObject entry=media.getJSONObject(i);
                 String id=entry.getString("id"),name=id+entry.getString("extension");
                 int size=entry.getInt("size");
-                check(id.matches("media-[0-9]{1,3}")&&ids.add(id)&&name.matches(ITEM)&&size>0&&size<=remaining);
+                check(id.matches(account?"media-[0-9]{1,5}":"media-[0-9]{1,3}")&&ids.add(id)&&name.matches(account?ITEM.replace("{1,3}","{1,5}"):ITEM)&&size>0&&size<=remaining);
                 remaining-=size;
                 try(OutputStream out=new FileOutputStream(new File(target,name))){
                     check(copy(in,out,size)==Integer.reverseBytes(in.readInt()));

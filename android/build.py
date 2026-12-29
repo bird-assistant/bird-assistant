@@ -102,6 +102,8 @@ def stage():
     run("node","renderer/bundle.cjs",MP.resolve(),A.resolve())
     (B/"res/drawable-nodpi").mkdir(parents=True)
     (B/"res/values").mkdir()
+    (B/"res/drawable").mkdir()
+    shutil.copy("message_mark.xml",B/"res/drawable/message_mark.xml")
     shutil.copy("theme.xml", B/"res/values/theme.xml")
     icon = MP/"miniprogram/assets/brand/yuji.png"
     for dst in (A/"yuji.png", B/"res/drawable-nodpi/yuji.png"):
@@ -154,7 +156,10 @@ def build():
     # A preview signed by a different test key must not evict a user's installed pilot.
     manifest = Path("AndroidManifest.xml")
     sources = sorted(Path("src").glob("*.java"))
-    if os.environ.get("YUJI_PREVIEW") == "1":
+    variants = {"1": ("preview", "预览"), "lab": ("lab", "联调"), "field": ("field", "试用")}
+    variant = os.environ.get("YUJI_PREVIEW")
+    if variant in variants:
+        suffix, label = variants[variant]
         extra = B/"preview"
         extra.mkdir(exist_ok=True)
         for source in [manifest,Path("src/Transfers.java")]:
@@ -162,8 +167,8 @@ def build():
             if "cn.yuji.field.studio" not in text:
                 raise ValueError("Review the preview package and provider before building")
             target = extra/source.name
-            target.write_text(text.replace("cn.yuji.field.studio","cn.yuji.field.studio.preview")
-                              .replace("羽迹 · 手帐","羽迹 · 预览"),encoding="utf-8")
+            target.write_text(text.replace("cn.yuji.field.studio","cn.yuji.field.studio."+suffix)
+                              .replace("羽迹 · 手帐","羽迹 · "+label),encoding="utf-8")
         manifest=extra/manifest.name
         sources[sources.index(Path("src/Transfers.java"))]=extra/"Transfers.java"
     run(bt/"aapt2","compile","--dir",B/"res","-o",B/"res.zip")
@@ -187,7 +192,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.18.apk"
+    out = B/"Yuji-0.5.25.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

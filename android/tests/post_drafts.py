@@ -119,7 +119,9 @@ def review(browser,w,h,dark):
         write(*first)
         for n in range(1,10):
             tap('so:attach')
-            if n<=3:tap('so:pick,photo')
+            if n>3:
+                assert not p.locator('[data-act="so:pick,audio"]').count()
+            tap('so:pick,photo')
             wait('[data-act="so:specs,'+str(n-1)+'"]')
         assert p.locator('.compose-film .staged-photo').count()==9
         assert p.locator('.compose-film .attach-post').count()==0

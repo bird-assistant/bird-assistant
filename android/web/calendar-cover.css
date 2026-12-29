@@ -63,3 +63,21 @@
  .calendar-settings.sheet{grid-template-columns:110px minmax(0,1fr);padding:6px 9px;grid-column-gap:6px}
  .calendar-settings h2{font-size:15px}
 }
+.hero{cursor:pointer}
+.hero .leaving-cover{pointer-events:none}
+.hero .bird-label h1.long-name{font-size:20px;letter-spacing:.2px;line-height:1.16}
+.hero .bird-label .latin{overflow-wrap:anywhere}
+.calendar-settings .cover-search{display:flex;align-items:center;margin-top:10px}
+.calendar-settings .cover-search input{width:0;min-width:0;flex:1;min-height:44px;margin:0}
+.calendar-settings .cover-search button{margin-left:8px;font-size:13px;min-height:44px;padding:0 10px}
+.calendar-settings .cover-grid [hidden]{display:none}
+.calendar-settings .cover-grid span{display:block;text-align:center;padding:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-settings .cover-grid>small{grid-column:1/-1;padding:10px 0}
+@media(max-height:440px){
+ .calendar-settings .cover-search{grid-area:1/2/2/3;margin:0}
+ .calendar-settings .cover-grid{grid-area:2/2/3/3;margin-top:7px}
+}
+@media(max-height:440px) and (max-width:475px){
+ .calendar-settings .cover-search button{display:none}
+}
+.calendar-settings .cover-search button{width:auto;flex:none}

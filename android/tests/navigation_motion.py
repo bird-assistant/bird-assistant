@@ -71,9 +71,17 @@ def page(b,w,h):
     wait_until('sideMark().dataset.index==="2"')
     assert ev("""()=>{
      const a=sideMark().flight;if(!a)return false;
-     stepMotion(a,.34);const mark=sideMark().getBoundingClientRect(),target=side().querySelector('[aria-current=true]');
-     const ok=mark.height>target.offsetHeight+4&&mark.width<=side().clientWidth+1;
-     a.finish();return ok;
+     const mark=sideMark(),height=side().querySelector('button').offsetHeight;
+     let max=0;
+     for(let i=0;i<=16;i++){
+      stepMotion(a,i/16);
+      const frame=mark.getBoundingClientRect();
+      const sample=FieldKit.sampleLibraryJelly(mark.path,mark.path.at+FieldKit.LIBRARY_JELLY_MS*i/16);
+      if(Math.abs(frame.height-height*sample.span)>1.1||frame.width>side().clientWidth+1)return false;
+      if(Math.abs(frame.top-side().getBoundingClientRect().top+side().scrollTop-height*sample.position)>1.1)return false;
+      max=Math.max(frame.height,max);
+     }
+     a.finish();return max>height+4&&max<=height*1.5+1;
     }""")
     p.wait_for_timeout(100)
     assert ev('sideGap()')<1.1
@@ -84,7 +92,7 @@ def page(b,w,h):
     if w==360:shot('taxonomy')
     ev("scrollTo(0,document.documentElement.scrollHeight)")
     wait_until("side().querySelector('button:last-of-type').getAttribute('aria-current')==='true'")
-    p.wait_for_timeout(410)
+    wait_until('sideMark().flight.playState==="finished"')
     assert ev("sideGap()<1.1&&sideMark().getBoundingClientRect().bottom<=side().getBoundingClientRect().bottom+1")
     ev('scrollTo(0,0)')
     p.wait_for_timeout(150)

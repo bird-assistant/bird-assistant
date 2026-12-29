@@ -130,7 +130,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .place-row{display:flex;align-items:center}.place-row>.cell{flex:1;min-width:0}
 
 .atlas.low .atlas-tools button{width:44px;min-width:44px;min-height:44px;padding:6px}
-.atlas.low .atlas-tools .round[data-act="geo:places"]{display:none}
+.atlas.low .atlas-tools .round[data-act="geo:bookmarks"]{display:none}
 .atlas.low .atlas-tools .find-clue span{display:none}
 @media(max-width:355px){.atlas-query .round{width:44px;min-width:44px}.atlas-head{left:9px;right:9px;top:8px;padding:0 8px}.atlas-filters button{font-size:14px}.atlas-item img{width:57px;height:46px}.atlas-dock{padding-right:10px;padding-left:11px}}
 @media(min-width:760px),(max-height:480px) and (min-width:560px){.atlas-dock{border-radius:0}.atlas-item img{width:55px;height:46px;margin-right:6px}.atlas-head{max-width:540px;left:calc((100% - var(--geo-side))/2);right:auto;width:calc(100% - var(--geo-side) - 24px);transform:translateX(-50%)}.atlas-item .round{width:44px}.atlas-dock{padding-left:10px;padding-right:8px}}
@@ -172,7 +172,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 
 .atlas-dock.tracking{box-shadow:0 54px 0 var(--bg),0 0 14px #1a392329}
 .atlas.short-map .atlas-tools{display:grid;grid-template-columns:44px 44px;top:calc(var(--geo-top) + 1px);bottom:auto;margin-bottom:0}
-.atlas.short-map .atlas-tools .round[data-act="geo:places"]{display:none}
+.atlas.short-map .atlas-tools .round[data-act="geo:bookmarks"]{display:none}
 .atlas.short-map.tight .atlas-tools{display:none}
 .atlas .site-origin{font-style:normal}
 
@@ -225,7 +225,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-dock[data-open="2"]{height:53%;padding-bottom:6px}
 .atlas .atlas-dock[data-open="2"] .dock-grip,.atlas .atlas-dock[data-open="0"] .dock-grip{flex-direction:column;align-items:flex-start;justify-content:center}
 .atlas-dock:not([data-open="1"]) .dock-grip small{margin:1px 0 0;font-size:11px;max-width:100%}
-.atlas-list.updating{pointer-events:none;opacity:.54}
+.atlas-list.updating .atlas-item.out-of-area{opacity:.54}
 .atlas-dock .atlas-list .atlas-item{min-height:70px;padding:4px 0 4px 5px}
 .atlas-item .site-jump{flex:none;min-width:44px;min-height:50px;flex-direction:column;color:var(--green);padding:4px 5px;border-radius:12px}
 .atlas .atlas-item .site-jump small{margin:1px 0 0;font-size:11px;line-height:1.35;color:inherit}
@@ -249,7 +249,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas .atlas-dock.tracking{transition:none}
 .atlas .atlas-dock.map-moving{transform:translateY(var(--travel));pointer-events:none}
 .atlas-surface{will-change:transform}
-.atlas-tools [data-act="geo:places"]{touch-action:none}
+.atlas-tools [data-act="geo:bookmarks"]{touch-action:none}
 .pin-drop{position:absolute;inset:0;left:0;right:0;top:0;bottom:0;z-index:6;background:#07261a18;touch-action:none}
 .pin-drop .drop-target{position:absolute;transform:translate(-50%,-88%);padding:10px;color:#d99c16;filter:drop-shadow(0 3px 3px #33270c65)}
 .pin-drop>div:last-child{display:flex;align-items:center;position:absolute;bottom:17px;left:50%;transform:translateX(-50%);border-radius:24px;padding:5px;background:var(--paper);white-space:nowrap;box-shadow:0 4px 18px #03271929}
@@ -282,3 +282,59 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-dates label{min-width:0;margin:0;line-height:1.6;color:var(--sub);font-size:14px}
 .atlas-dates input{font-size:14px;min-width:0;max-width:100%;padding:7px 5px;margin-top:4px}
 @media(max-width:355px){.atlas-dates{grid-template-columns:1fr}.atlas-dates input{min-height:44px}}
+/* Let the list shrink below its cap. Keep the side inspector and the
+   route planner's separate drag surface independent of the map drawer. */
+@media(max-width:759px) and (min-height:481px),(max-width:559px){
+ .atlas .atlas-dock.record-drawer[data-open="2"]{height:auto;max-height:53%}
+ .atlas .record-drawer[data-open="2"] .atlas-list{flex:0 1 auto;min-height:0}
+ .atlas .record-drawer .atlas-foot:empty{display:none}
+ .atlas .record-drawer .no-sites{margin:0;min-height:54px;display:flex;align-items:center;justify-content:center}
+}
+@media(max-width:559px) and (max-height:665px){
+ .atlas .atlas-dock.record-drawer[data-open="2"]{max-height:50%}
+}
+@media(min-height:520px) and (max-width:559px){
+ .atlas .record-drawer .dock-links{display:flex}
+}
+.atlas .atlas-query .reset-taxon{width:40px;min-width:40px;min-height:44px;padding:0;flex:none;color:var(--sub)}
+.atlas .atlas-query .reset-taxon[hidden]{display:none}
+.atlas .atlas-query input::-webkit-search-cancel-button{display:none}
+.atlas .atlas-tools [aria-busy=true]{background:var(--pale);color:var(--green)}
+.atlas .atlas-tools [aria-busy=true] svg{animation:waitingGeo 1.15s ease-in-out infinite alternate}
+@keyframes waitingGeo{to{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.atlas .atlas-tools [aria-busy=true] svg{animation:none}}
+@media(max-width:559px) and (max-height:519px){
+ .atlas .atlas-dock.record-drawer[data-open="2"]{max-height:47%}
+}
+.atlas.short-map.shallow .atlas-tools{grid-template-columns:repeat(4,44px)}
+.atlas.short-map.shallow .atlas-no{top:var(--geo-top);max-width:calc(100% - var(--geo-side) - 198px);max-height:49px;overflow:auto}
+.geo-sources{display:flex;align-items:stretch;padding:3px;border-radius:15px;background:var(--pale);margin:7px 0 10px}
+.geo-sources button{flex:1;min-width:0;font-size:14px;min-height:44px;padding:4px 1px;color:var(--sub)}
+.geo-sources [aria-pressed=true]{background:var(--paper);box-shadow:0 1px 5px #132f2516;border-radius:12px;font-weight:650;color:var(--green)}
+#place-shelf{margin:9px 0 0}
+#place-shelf .place-options{flex:none;font-size:13px;letter-spacing:2px;min-width:45px;padding:0;color:var(--green)}
+#place-shelf>p{font-size:14px;color:var(--sub);margin:18px 0;text-align:center}
+.atlas-query [data-act="geo:filterFold"]{position:relative;width:44px;min-width:44px;color:var(--green)}
+.atlas-query .applied:after{content:'';position:absolute;top:6px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--green)}
+.atlas .atlas-query .geo-place{min-width:66px;padding:4px 6px}
+.atlas .atlas-query .geo-place svg{margin-right:3px}
+.atlas .atlas-head .atlas-filters{display:flex}
+.atlas.filters-folded .atlas-filters,.atlas.filters-folded .atlas-watch{display:none}
+.atlas-head{touch-action:pan-x}
+.taxon-results .taxon-footer small{display:block;padding:12px 0;text-align:center}
+.taxon-results .taxon-list>p{padding:0 5px}
+@media(max-width:355px){
+ .atlas .atlas-query .geo-place{min-width:44px;font-size:13px}
+ .atlas .atlas-query .geo-place svg{display:none}
+ .atlas .atlas-query label input{font-size:14px;padding-left:3px}
+}
+
+.atlas-item .map-thumb.waiting-thumb{background:linear-gradient(115deg,var(--pale),var(--line) 50%,var(--pale));background-size:240% 100%}
+.atlas .no-sites.waiting-area{color:var(--sub);justify-content:center}
+.atlas .no-sites.waiting-area::before{content:"";display:inline-block;width:13px;height:13px;border:2px solid var(--line);border-top-color:var(--green);border-radius:50%;margin-right:8px}
+@keyframes atlasReading{to{transform:rotate(360deg)}}
+@keyframes atlasThumbnail{to{background-position:-170% 0}}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.quiet) .atlas .no-sites.waiting-area::before{animation:atlasReading .95s linear infinite}
+ body:not(.quiet) .atlas-item .map-thumb.waiting-thumb:not([data-thumb]){animation:atlasThumbnail 1.9s ease-in-out 4}
+}

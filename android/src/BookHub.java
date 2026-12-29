@@ -35,7 +35,7 @@ final class BookHub {
         File d=dir(bits[1],true);
         return new File(d.exists()?d:dir(bits[1],false),bits[2]);
     }
-    private InputStream source(String path)throws Exception{
+    InputStream source(String path)throws Exception{
         if(path.matches("local/("+Main.PHOTO+"|"+Clips.NAME+")"))return new FileInputStream(new File(app.getFilesDir(),path.substring(6)));
         if(path.matches("/journal/assets/papers/[a-z-]+-(portrait|square|landscape)\\.jpg"))path="art-"+path.substring(path.lastIndexOf('/')+1);
         BookFile.check(path.matches("[a-z0-9-]+\\.(jpg|png)"));

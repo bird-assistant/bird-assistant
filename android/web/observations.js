@@ -5,6 +5,9 @@ const CloudRecords=(()=>{
  const enabled=()=>SocialUI.nativeAccount();
  const idOK=id=>/^obs_[a-f0-9]{32}$/.test(id);
  const activePage=FieldPages.current;
+ const versioned=r=>!!r&&/^[a-f0-9]{64}$/.test(r.editVersion);
+ const dated=r=>typeof r.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.date<=dateNow()&&
+  Number.isFinite(Date.parse(r.date))&&new Date(r.date).toISOString().slice(0,10)===r.date;
  const live=f=>f.el.isConnected&&activePage()===f&&f.owner===SocialUI.memberId();
  const localPhoto=r=>/^local\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(r.photo);
  const call=(f,op,args)=>SocialUI.call(op,{...args,owner:f.owner});
@@ -109,7 +112,10 @@ const CloudRecords=(()=>{
  function library(){
   const f=pageFor('云端观察');
   f.rows=[];f.offset=0;f.library=true;
-  paint(f,'<p>这些记录只有你能看到。点开一条，查看照片、位置或选择要公开的内容。</p><div class="obs-list field-lines"></div>'+control('more','读取记录','refresh',true));
+  paint(f,'<p>只有你能查看。点开一条可编辑、定位或选择公开内容。</p>'+
+   '<div class="obs-transfer">'+(records().length?control('batch','批量上传','share',true):'')+
+   control('pull','取回本机','toDevice',true)+'</div><div class="obs-list field-lines"></div>'+control('more','读取记录','refresh',true));
+  f.body.querySelector('[data-act="obs:pull"]').disabled=true;
   load(f);
  }
  function load(f){
@@ -127,6 +133,7 @@ const CloudRecords=(()=>{
     f.rows.push(r);
    }
    f.offset+=res.items.length;
+   f.body.querySelector('[data-act="obs:pull"]').disabled=!f.rows.length;
    if(html)list.insertAdjacentHTML('beforeend',html);
    next.hidden=res.items.length<40;
    next.querySelector('span').textContent='加载更多';
@@ -141,16 +148,239 @@ const CloudRecords=(()=>{
   if(!a.every(Number.isFinite))return null;
   return v.system==='GCJ-02'||!r.point?Atlas.inverse(a):a;
  }
- function view(r){
+ function batch(parent){
+  const f=pageFor('批量保存');
+  const rows=records().filter(r=>r.id&&r.date).map(r=>{
+   const b=species(r),known=b&&BirdIndex.remote(b.id);
+   const entry={localId:String(r.id),date:r.date};
+   if(known)entry.species=b.id;
+   return {entry,title:known?b.name:'待鉴定观察',local:r.name};
+  });
+  if(!rows.length){paint(f,empty('leaf','没有可保存的观察','请先添加有日期的本机记录。'));return;}
+  f.entries=rows;f.parent=parent;
+  paint(f,'<p>仅保存所选记录的日期和鸟种。照片、笔记和地点留在本机。每次最多 20 条。</p>'+
+   '<div class="obs-box obs-picker">'+rows.map((v,i)=>choice('r'+i,v.title,v.entry.date+(!v.entry.species&&v.local?' · 本机名称 '+v.local:''))).join('')+'</div>'+
+   '<small>同一批记录重复提交不会覆盖云端修改。单条另存的副本与批量保存分开保留。</small>'+
+   control('import','选择记录','lock')+control('stop','处理完当前一条后停止','cross',true));
+  const action=k=>f.body.querySelector('[data-act="obs:'+k+'"]');
+  const picks=[...f.body.querySelectorAll('input')];
+  const start=action('import'),stop=action('stop');
+  stop.hidden=true;
+  f.selection=()=>rows.filter((_,i)=>picks[i].checked);
+  f.body.onchange=()=>{
+   const n=f.selection().length;
+   start.disabled=!n||n>20;
+   start.querySelector('span').textContent=n>20?'最多选择 20 条':n?'保存 '+n+' 条私人观察':'请选择记录';
+   f.dirty=!!n;
+  };
+  f.body.onchange();
+  f.run=async()=>{
+   const list=f.selection();
+   if(!list.length||list.length>20||f.pending)return;
+   f.stopping=false;f.pending=true;
+   start.hidden=true;stop.hidden=false;stop.disabled=false;
+   picks.forEach(x=>x.disabled=true);
+   let ok=0,failed=0,explanation='';
+   try{
+    for(const item of list){
+     if(!live(f)||f.stopping)break;
+     message(f,'正在保存 '+(ok+failed+1)+' / '+list.length);
+     try{
+      const res=await call(f,'batchObservation',item.entry);
+      if(!live(f))return;
+      if(!idOK(res.id))throw 422;
+      ok++;
+      const pick=picks[rows.indexOf(item)];
+      pick.checked=false;pick.closest('label').hidden=true;item.done=true;
+     }catch(code){
+      failed++;
+      explanation=code===409?'记录已在云端修改，请打开云端观察核对。':SocialUI.errorText(code);
+      if(![409,422].includes(code))break;
+     }
+    }
+   }finally{
+    f.pending=false;
+    if(live(f)){
+     picks.forEach((x,i)=>x.disabled=!!rows[i].done);
+     if(ok)parent.resume=()=>{parent.resume=null;reload(parent);};
+     if(ok===list.length){
+      f.dirty=false;FieldPages.pop();toast('已保存 '+ok+' 条私人观察');
+     }else{
+      start.hidden=false;stop.hidden=true;f.body.onchange();
+      message(f,'已保存 '+ok+' 条，余下 '+(list.length-ok)+' 条仍选中。'+explanation);
+     }
+    }
+   }
+  };
+ }
+ function reload(f){
+  f.body.querySelector('[data-act="obs:pull"]').disabled=true;
+  f.rows=[];f.offset=0;
+  f.body.querySelector('.obs-list').replaceChildren();
+  f.body.querySelector('[data-act="obs:more"]').hidden=false;
+  f.body.scrollTop=0;load(f);
+ }
+ function revise(parent){
+  const r=parent.record,f=pageFor('编辑私人观察');
+  paint(f,summary(label(r),r.date,photoURL(r))+
+   '<label class="obs-copy">地点名称<input name="place" maxlength="100" placeholder="选填"></label>'+
+   '<label class="obs-copy">观察笔记<textarea name="note" rows="4" maxlength="2000" placeholder="写下观察到的细节"></textarea></label>'+
+   '<small class="obs-count"></small><p>仅修改此私人副本的文字。照片与坐标保留，本机记录和已发布的内容保持原样。</p>'+
+   control('update','保存修改','lock'));
+  const place=f.body.querySelector('input'),note=f.body.querySelector('textarea'),submit=f.body.querySelector('[data-act="obs:update"]');
+  place.value=r.place||'';note.value=r.note||'';
+  f.body.oninput=()=>{
+   f.dirty=place.value!==(r.place||'')||note.value!==(r.note||'');
+   submit.disabled=!f.dirty;f.body.querySelector('.obs-count').textContent=note.value.length+' / 2000';
+  };
+  f.body.oninput();
+  f.run=()=>job(f,'正在核对云端原稿…',async()=>{
+   const fields={note:note.value.trim(),place:place.value.trim()};
+   const args={...fields,id:r.id,reference:r.reference,offset:parent.offset,beforeNote:r.note||'',beforePlace:r.place||''};
+   if(versioned(r))args.editVersion=r.editVersion;
+   let result;
+   try{result=await call(f,'editObservation',args);}
+   catch(code){
+    if(code!==409)throw code;
+    if(live(f))message(f,'云端记录已变化。请先复制需要保留的文字，然后重新打开云端观察。');
+    return;
+   }
+   if(!live(f))return;
+   if(result.id!==r.id)throw 409;
+   if(versioned(r)){
+    if(!versioned(result))throw 409;
+    r.editVersion=result.editVersion;
+   }
+   Object.assign(r,fields);f.dirty=false;
+   FieldPages.pop();drawRecord(parent);
+   const hint=parent.origin.body.querySelector('[data-act="obs:view,'+parent.index+'"] small');
+   if(hint)hint.textContent=[r.date,r.place].filter(Boolean).join(' · ')||'私人观察';
+   toast('私人观察已更新');
+  });
+ }
+ function view(r,origin,index){
   if(!r||!idOK(r.id))return;
   const f=pageFor('私人观察');f.record=r;
-  const src=photoURL(r);
+  f.origin=origin;f.index=index;f.offset=40*Math.floor(index/40);drawRecord(f);
+ }
+ function drawRecord(f){
+  const r=f.record,src=photoURL(r);
   paint(f,summary(label(r),[r.date,r.time,r.place].filter(Boolean).join(' · '))+
    (src?'<img class="obs-image" alt="观察照片" src="'+src+'">':'')+
    (r.note?box('<div class="wrap">'+esc(r.note)+'</div>'):'')+
+   '<div class="obs-transfer">'+control('pull',byId(r.id)?'本机已有副本':'取回本机','toDevice',true)+
+   (versioned(r)?btn('obs:remove','移除云端','obs-remove','bin'):'')+'</div>'+
+   (versioned(r)||/^android-[a-f0-9]{32}$/.test(r.reference)?more('revise','编辑私人观察','修改地点名称与笔记','edit'):'')+
    (r.species?more('guide','查看鸟种图鉴',label(r),'leaf'):'')+
    (point(r)?more('map','定位这条观察',r.place||'私人位置','pin'):'')+
    control('publish','选择公开内容','share'));
+ }
+ // User-selected snapshots come back under their stable cloud IDs. A second
+ // transfer never overwrites an edited local copy. A failed image is retryable.
+ function pull(parent){
+  const single=!!parent.record,all=single?[parent.record]:parent.rows;
+  if(!all||!all.length)return;
+  const f=pageFor('取回本机'),known=new Set(records().map(r=>r.id));
+  const rows=all.filter(r=>idOK(r.id)&&dated(r)&&!known.has(r.id));
+  const old=all.filter(r=>known.has(r.id)).length,undated=all.length-old-rows.length;
+  const info=[old?'本机已有 '+old+' 条':'',undated?'日期缺失或无效 '+undated+' 条':''].filter(Boolean).join(' · ');
+  if(!rows.length){
+   paint(f,empty('toDevice','没有可新增的观察',info+'。本机修改会保留。'));return;
+  }
+  const options=(rows.some(r=>r.media)?choice('photos','附上照片','保存云端副本，可能使用移动流量',true):'')+
+    (rows.some(r=>r.place||r.point)?choice('locations','附上地点与坐标','可能包含精确位置，默认不保存'):'');
+  paint(f,'<p>保存为本机独立记录。退出账号后仍保留。不会覆盖同编号的记录。</p>'+
+   (info?'<small>'+esc(info)+'，已跳过</small>':'')+
+   (options?box(options):'')+
+   (single?summary(label(rows[0]),rows[0].date,photoURL(rows[0])):
+     '<div class="obs-picker obs-box obs-options">'+rows.map((r,i)=>choice('pull'+i,label(r),r.date+(r.media?' · 照片':''))).join('')+'</div>')+
+   '<small class="obs-count"></small>'+control('collect','保存到本机','toDevice')+
+   control('stop','完成当前一条后停止','cross',true));
+  const start=f.body.querySelector('[data-act="obs:collect"]'),stop=f.body.querySelector('[data-act="obs:stop"]');
+  const counter=f.body.querySelector('.obs-count');
+  stop.hidden=true;f.entries=rows;
+  const picks=rows.map((r,i)=>single?{checked:true}:f.body.querySelector('[name="pull'+i+'"]'));
+  const selected=()=>rows.map((r,i)=>i).filter(i=>picks[i].checked&&!picks[i].disabled);
+  function count(){
+   const n=selected().length;
+   counter.textContent=single?'仅保存上方选择的内容与观察文字':'已选 '+n+' 条 · 每次最多 20 条';
+   start.disabled=n<1||n>20;start.querySelector('span').textContent=single?'保存到本机':'取回所选观察';
+  }
+  f.body.onchange=count;count();
+  f.run=async()=>{
+   const todo=selected();
+   if(f.pending||!todo.length||todo.length>20||!live(f))return;
+   const places=checked(f,'locations'),photos=checked(f,'photos');
+   f.pending=true;f.stopping=false;
+   start.hidden=true;stop.hidden=false;stop.disabled=false;
+   const inputs=[...f.body.querySelectorAll('input:not(:disabled)')];inputs.forEach(b=>b.disabled=true);
+   let done=0,failures=0;
+   const completed=new Set();
+   try{
+    for(const i of todo){
+     if(!live(f)||f.stopping)break;
+     const r=rows[i];
+     message(f,'正在取回 '+(done+failures+1)+' / '+todo.length);
+     let media=null,stored=false;
+     try{
+      const entry=BirdIndex.find(r.species||'')||BirdIndex.find(r.speciesName||'');
+      const record={...fresh(),id:r.id,date:r.date,name:String(label(r)).slice(0,120),
+        latin:entry&&entry.scientific||'',note:String(r.note||'').slice(0,2000)};
+      if(places){
+       record.place=String(r.place||'').slice(0,100);
+       const a=r.point&&point(r);
+       if(a&&Math.abs(a[0])<=90&&Math.abs(a[1])<=180)record.point=a;
+      }
+      if(photos&&r.media){
+       media=await call(f,'downloadObservation',{id:r.id,media:r.media});
+       if(!localPhoto(media)||!Number.isInteger(media.width)||!Number.isInteger(media.height)||media.width<1||media.height<1)throw 422;
+       record.photo=media.photo;record.width=media.width;record.height=media.height;
+      }
+      if(!live(f))return;
+      if(byId(r.id)||!patch({records:[record,...records()]}))throw 409;
+      stored=true;done++;completed.add(i);picks[i].checked=false;
+     }catch(e){
+      failures++;
+      if(e===401||e===403||e===409)break;
+     }finally{if(!stored&&media&&localPhoto(media))native.remove(media.photo);}
+    }
+   }finally{
+    f.pending=false;
+    if(live(f)){
+     inputs.forEach(b=>b.disabled=false);
+     completed.forEach(i=>{picks[i].disabled=true;});
+     stop.hidden=true;start.hidden=false;count();
+     if(selected().length===0&&rows.every((r,i)=>picks[i].disabled)){
+      paint(f,empty('check','已取回本机','可在「我的观察」中查看。云端记录会保留。')+control('return','完成','back',true));
+      f.afterPull=parent;
+     }else message(f,'已取回 '+done+' 条'+(failures?' · '+failures+' 条未保存，请检查照片或刷新云端列表。':f.stopping?' · 已停止':''));
+    }
+   }
+  };
+ }
+ function requestRemove(f){
+  const r=f.record;
+  if(!versioned(r)||!f.origin)return;
+  sheet('移除这条云端观察？',label(r)+' · '+(r.date||'日期不详')+'。仅移除私人观察，无法撤销。已取回本机的副本不会更改。',
+   btn('obs:erase','确认移除','danger','bin'));
+  f.removeVersion=r.editVersion;
+ }
+ function erase(f){
+  const r=f.record;
+  if(!versioned(r)||f.removeVersion!==r.editVersion||!overlay.querySelector('[data-act="obs:erase"]'))return;
+  closeSheet();f.removeVersion=null;
+  return job(f,'正在移除…',async()=>{
+   try{
+    const result=await call(f,'removeObservation',{id:r.id,editVersion:r.editVersion});
+    if(!result.ok)throw 409;
+   }catch(err){
+    if(err!==409)throw err;
+    if(live(f))message(f,'记录已变化，或仍有关联的投稿或鉴定。请刷新列表或先处理关联内容。');
+    return;
+   }
+   if(!live(f))return;
+   FieldPages.pop();reload(f.origin);toast('已移除云端观察');
+  });
  }
  function publication(d){
   const f=pageFor(d.external?'引用鸟讯':d.species?'发起鸟种讨论':'选择公开内容');
@@ -258,7 +488,7 @@ const CloudRecords=(()=>{
  function mapCard(r,i){
   if(feedMode==='photos')return '';
   return '<article class="feed-entry obs-submission">'+row('so:myMap,'+i,r.title||r.speciesName||'地图鸟讯',
-   ['地图鸟讯',review(r),r.placeName].filter(Boolean).join(' · '),'pin')+'</article>';
+   ['地图鸟讯',review(r),r.placeName].filter(Boolean).join(' · '),'pin')+SocialUI.mineTools(r,i)+'</article>';
  }
  function submission(r){
   if(!r||r.channel!=='map')return;
@@ -277,6 +507,10 @@ const CloudRecords=(()=>{
   if(!enabled())return toast('请先使用账号登录');
   if(cmd==='library')return library();
   if(cmd==='save')return save(byId(current));
+  if(cmd==='stop'&&f&&f.entries&&live(f)&&f.pending){
+   f.stopping=true;f.body.querySelector('[data-act="obs:stop"]').disabled=true;
+   return message(f,'处理完当前记录后停止');
+  }
   if(!f||f.pending)return;
   if(cmd==='fromMap'&&f.v&&f.v.cloud){
    const v=f.v,r=v.r;
@@ -287,7 +521,15 @@ const CloudRecords=(()=>{
   if(!live(f))return;
   switch(cmd){
    case 'more':return load(f);
-   case 'view':return view(f.rows[+i]);
+   case 'view':return view(f.rows[+i],f,+i);
+   case 'revise':return revise(f);
+   case 'batch':return batch(f);
+   case 'pull':return pull(f);
+   case 'collect':return f.run();
+   case 'return':FieldPages.pop();if(f.afterPull&&f.afterPull.record)drawRecord(f.afterPull);return;
+   case 'remove':return requestRemove(f);
+   case 'erase':return erase(f);
+   case 'import':case 'update':return f.run();
    case 'confirmSave':return confirmSave(f);
    case 'publish':return publication({record:f.record});
    case 'guide':return FieldPages.bird(BirdIndex.find(f.record.species)||{name:label(f.record),id:f.record.species});

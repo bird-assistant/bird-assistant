@@ -63,3 +63,17 @@
 .ad-actions svg,.ad-stop-bird svg{width:17px;height:17px;margin-right:4px}
 .ad-prompts button{min-height:44px}
 @media(max-width:355px){.ad-stop-bird button svg{display:none}.ad-stop-bird button{min-width:48px}.ad-actions button{font-size:13px}}
+.route-paper{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0}
+.route-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.route-title h3{font:700 22px/1.45 serif}
+.route-title b{border-radius:20px;padding:5px 12px;background:var(--pale);color:var(--green);white-space:nowrap}
+.route-paper label{display:flex;align-items:flex-start;min-height:48px;margin:10px 0 0;border-top:1px solid var(--line);padding:10px 0 0;line-height:1.55}
+.route-paper input{flex:none;min-height:20px;width:20px;height:20px;margin:3px 12px 0 0;accent-color:var(--action)}
+.route-paper input:checked+span{color:var(--sub);text-decoration:line-through}
+.route-paper time{display:block;font-size:13px;color:var(--green);font-weight:bold;font-variant-numeric:tabular-nums}
+.route-paper p,.trip-change{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--pale)}
+.ad-turn .ad-keep{display:flex;width:100%;margin:12px 0 6px}
+.ad-wait{display:flex;align-items:center;background:var(--pale);padding:12px;border-radius:16px;margin:10px 0}
+.ad-wait svg{margin-right:10px;color:var(--green)}
+@media(prefers-reduced-motion:no-preference){body:not(.quiet) .ad-wait svg{animation:ad-pulse 1.6s ease-in-out infinite}}
+@keyframes ad-pulse{50%{opacity:.45;transform:translateY(-2px)}}

@@ -14,10 +14,11 @@ public final class Transfers extends ContentProvider {
         return Uri.parse("content://"+AUTH+"/"+name);
     }
     public boolean onCreate() {return true;}
+    static final String CAPTURE_VIDEO="capture-[a-f0-9-]{36}\\.mp4";
     static final String ENCOUNTER_EXPORT="enc-[a-f0-9-]{36}\\.(json|jpg|png|webp|wav|mp3|m4a|aac)";
     private File checked(Uri u) throws FileNotFoundException {
         String name=u.getLastPathSegment();
-        if(name==null || !name.matches(BookFile.NAME) && !name.matches("(capture|yuji)-[a-f0-9-]{36}\\.jpg") && !name.matches(ENCOUNTER_EXPORT) || !uri(name).equals(u))
+        if(name==null || !name.matches(BookFile.NAME) && !name.matches("(capture|yuji)-[a-f0-9-]{36}\\.jpg") && !name.matches(CAPTURE_VIDEO) && !name.matches(ENCOUNTER_EXPORT) || !uri(name).equals(u))
             throw new FileNotFoundException();
         File f=new File(getContext().getCacheDir(),name);
         if(!f.isFile()) throw new FileNotFoundException();
@@ -25,6 +26,7 @@ public final class Transfers extends ContentProvider {
     }
     public String getType(Uri u) {
         String s=u.toString();
+        if(s.endsWith(".mp4"))return "video/mp4";
         if(s.endsWith(".birdjournal"))return "application/octet-stream";
         if(s.endsWith(".json"))return "application/json";
         if(s.endsWith(".png"))return "image/png";
@@ -45,7 +47,7 @@ public final class Transfers extends ContentProvider {
             File f=checked(u);
             String name=f.getName();
             String ext=name.substring(name.lastIndexOf('.'));
-            String label=name.startsWith("enc-")
+            String label=name.startsWith("capture-")?"羽迹拍摄-"+name.substring(8,16)+ext:name.startsWith("enc-")
                 ?(".json".equals(ext)?"羽迹相遇对照报告.json":"羽迹相遇原件-"+name.substring(4,12)+ext)
                 :"羽迹手帐-"+name.substring(5,13)+(name.endsWith(".birdjournal")?".birdjournal":".jpg");
             MatrixCursor c=new MatrixCursor(columns==null?new String[]{OpenableColumns.DISPLAY_NAME,OpenableColumns.SIZE}:columns);

@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>羽迹 · 0.5.25 界面对照</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f5f4ed;color:#17382d;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}
+header{background:#123f33;color:#fffbea;padding:22px max(18px,calc((100% - 1090px)/2));display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+h1{font-size:24px;letter-spacing:.04em;line-height:1.3;margin:0}header span{font-size:14px;color:#d1e6d8}
+main,nav{margin:auto;max-width:1126px;padding:16px 18px}nav{display:flex;gap:8px;flex-wrap:wrap;padding-bottom:3px}
+button,select{font:inherit;font-size:15px;min-height:43px;border:1px solid #cdd8cc;background:#fff;color:#144333;padding:7px 13px;border-radius:14px;cursor:pointer}
+button:hover{border-color:#08624c}button[aria-pressed=true]{background:#085a43;color:#fff;border-color:transparent}
+#controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#controls select{max-width:100%;min-width:160px;flex:1}
+p{font-size:15px;color:#495f53;max-width:72ch;margin:12px 0 20px}
+#shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:20px;align-items:start}
+figure{margin:0;min-width:0;text-align:center}figcaption{font-weight:600;margin-bottom:8px}figure button{display:block;background:#fff;padding:0;margin:auto;overflow:hidden;width:100%;max-width:393px;box-shadow:0 6px 16px #2746380a;cursor:zoom-in}
+img{display:block;width:100%;height:auto}dialog{border:0;background:none;padding:0;max-width:98vw;max-height:98vh;overflow:auto}
+dialog::backdrop{background:#071d18dd}dialog img{width:auto;max-width:95vw;cursor:zoom-out}dialog button{position:fixed;right:8px;top:8px;z-index:1}
+details{padding:12px 0}summary{cursor:pointer}li{margin-bottom:8px}li small{display:block;color:#466356}
+@media(max-width:610px){nav{flex-wrap:nowrap;overflow:auto;position:sticky;top:0;background:#f5f4ed;padding:10px 12px;z-index:1}nav button{white-space:nowrap}header{gap:4px}main{padding:9px 12px}#controls select{flex-basis:100%}}
+</style>
+<header><h1>羽迹　0.5.25</h1><span>安卓界面复核　·　点击截图放大</span></header>
+<nav aria-label="功能"></nav><main>
+<div id="controls"></div><p id="note"></p><div id="shots"></div>
+<details id="sources" hidden><summary>对应的小程序入口与复测说明</summary><ol></ol></details>
+</main><dialog><button>关闭</button><img alt="放大截图"></dialog>
+<script>
+const data=/*CAPTURES*/;
+const {groups,images,names,paths}=data;
+const get=s=>document.querySelector(s),nav=get('nav'),box=get('#controls'),shots=get('#shots'),sources=get('#sources'),dialog=get('dialog');
+let mode='',idx=0,dark=false;
+const ordered=Object.keys(names),compare='41 个画面对照';
+function make(tag,label,host){
+ const el=document.createElement(tag);el.textContent=label;host.appendChild(el);return el;
+}
+function figure(title,key){
+ const f=make('figure','',shots);make('figcaption',title,f);
+ const btn=make('button','',f),im=make('img','',btn);
+ im.alt=title;im.src='data:image/webp;base64,'+images[key];
+ btn.onclick=()=>{get('dialog img').src=im.src;dialog.showModal();dialog.scrollTop=0;};
+}
+dialog.onclick=()=>dialog.close();
+function update(){
+ const k=ordered[idx],pair=mode===compare;
+ shots.textContent='';sources.hidden=true;
+ if(!pair){
+  get('#note').textContent=mode==='Android 9'?'模拟器实装截图。系统图库与建册来自升级前的试用包，后三张来自 0.5.25 候选包。保留同一份原稿，全程未请求千问。':'浏览器运行安卓安装包的网页资源，使用测试数据与模拟服务。图中文字仅用于检验交互、引用与预览，不代表线上推理结果。';
+  groups[mode].forEach(row=>figure(...row));return;
+ }
+ const theme=dark?'dark':'light';
+ box.querySelector('select').selectedIndex=idx;
+ get('#note').textContent='同为 360 × 696 的测试视口。两版使用相同测试流程，含 36 个安卓页面及 5 个附加状态。小程序的 41 个入口单独映射，部分共用同一页面。';
+ for(const v of ['0.5.22','0.5.25'])figure(v+'　'+names[k],v+theme+k);
+ const list=get('ol');list.textContent='';
+ for(const [route,[page,,action,detail]] of Object.entries(paths)){
+  if(page!==k)continue;
+  const li=make('li',action,list);make('small',route+'　'+detail,li);
+ }
+ sources.hidden=!list.children.length;sources.open=!sources.hidden;
+}
+function activate(key){
+ mode=key;box.textContent='';
+ for(const e of nav.children)e.setAttribute('aria-pressed',String(e.textContent===key));
+ if(key===compare){
+  const pick=make('select','',box);pick.setAttribute('aria-label','选择画面');
+  for(const [i,k] of ordered.entries())make('option',String(i+1).padStart(2,'0')+'　'+names[k],pick);
+  pick.onchange=()=>{idx=pick.selectedIndex;update()};
+  for(const [label,d] of [['上一张',-1],['下一张',1]])make('button',label,box).onclick=()=>{idx=(idx+41+d)%41;update()};
+  const theme=make('button',dark?'切至浅色':'切至深色',box);
+  theme.onclick=()=>{dark=!dark;theme.textContent=dark?'切至浅色':'切至深色';update()};
+ }
+ update();window.scrollTo(0,0);
+}
+for(const name of [...Object.keys(groups),compare]){
+ const b=make('button',name,nav);b.onclick=()=>{activate(name);b.scrollIntoView({inline:'nearest',block:'nearest'})};
+}
+activate('逐图成页');
+</script></html>

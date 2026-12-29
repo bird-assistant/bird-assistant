@@ -10,7 +10,10 @@
 .ft-options button{width:100%;justify-content:space-between;text-align:left;padding:7px 10px}
 .ft-options small{font-weight:400;font-size:12px}
 .ft-options [aria-pressed=true]{color:var(--green);background:var(--pale)}
-.seeking .atlas-query,.seeking .atlas-filters,.seeking .atlas-watch,.seeking .atlas-tools .find-clue,.seeking .atlas-tools [data-act="geo:places"]{display:none}
+.seeking .atlas-query,.atlas.seeking .atlas-head .atlas-filters,.seeking .atlas-watch,.seeking .atlas-tools .find-clue,.seeking .atlas-tools [data-act="geo:places"]{display:none}
+/* In compact Find Birds both bookmark and finder shortcuts are absent. */
+.atlas.short-map.seeking .atlas-tools{grid-template-columns:repeat(3,44px)}
+.atlas.short-map.seeking .atlas-tools button{height:44px;border-top:0}
 .bf-head>div,.bf-bar,.bf-row,.bf-detail,.bf-switches{display:flex;align-items:center}
 .bf-head>div{justify-content:space-between}
 .bf-head>div+div{border-top:1px solid var(--line)}
@@ -42,6 +45,18 @@
 .bf-dot.heat-1:after{background:#e1be4c88;box-shadow:0 0 18px 9px #e1be4c88}
 .bf-dot.heat-2:after{background:#ec893988;box-shadow:0 0 19px 11px #ec893977}
 .bf-dot.heat-3:after{background:#d9523188;box-shadow:0 0 20px 13px #d9523188}
-@media (orientation:portrait){.seeking .atlas-dock.bf-dock[data-open="2"]{height:43%;max-height:43%}.seeking .bf-dock[data-open="0"]{height:auto}}
+@media (orientation:portrait){.seeking .atlas-dock.bf-dock[data-open="2"]{height:auto;max-height:46%}.seeking .bf-dock[data-open="0"]{height:auto}}
 @media (max-height:470px){.ft-pick{max-height:none}.ft-options{max-height:34vh}.ft-pick .pairs{position:sticky;bottom:0;background:var(--paper);padding:4px 0}}
 .bf-row small span{display:inline-block;max-width:100%;margin:3px 9px 0 0;white-space:normal}
+
+.bf-bar [data-act="bf:legend"]{width:42px;height:44px;min-width:42px;padding:0;background:none;color:var(--sub)}
+.bf-bar [data-act="bf:legend"] svg{width:18px;height:18px}
+.bf-schedule{margin:12px 0 7px;border-top:1px solid var(--line);font-size:14px}
+.bf-schedule summary{padding:13px 0;color:var(--green)}
+.bf-schedule small{display:block;font-size:12px;margin:5px 0 12px;color:var(--sub)}
+.bf-row>span{min-width:0;overflow-wrap:anywhere}
+.bf-row strong{font-size:13px}
+.bf-row strong small{margin-top:4px}
+.bf-note{margin:9px 2px 3px;line-height:1.6}
+.bf-head [data-act="bf:heat"]{min-height:38px}
+.ft-pick button:disabled{opacity:.48}

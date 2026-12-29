@@ -34,6 +34,12 @@ sample=r"""
    const k=(++pick).toString(16).repeat(36);
    files[k]=kind;setTimeout(()=>receive('attachment',k),8);
  };
+ Field.captureMedia=kind=>{
+   window.captured=kind;
+   if(window.denyCapture)return receive('attachment','denied');
+   if(window.cancelCapture)return receive('attachment','');
+   Field.pickMedia(kind);
+ };
  Field.clipPreview=k=>JSON.stringify({ms:files[k]==='audio'?4315:5700,jpeg:files[k]==='video'?window.fixtureJpeg:null});
  Field.playDiscussion=(key,v)=>window.played=[key,v];
  Field.dropPhoto=k=>dropped.push(k);
@@ -205,14 +211,27 @@ with sync_playwright() as engine:
         tap('so:submit,');tap('so:uploadReply')
         p.wait_for_selector('.film img',state='detached')
         assert ev("ops[ops.length-1][1].body===''")
+        ev("Field.stageLocal=()=>{};Field.speech=()=>{};window.denyCapture=true")
+        tap('so:attach');wait('[data-act="so:take,audio"]');capture('capture')
+        assert ev("""()=>{
+            const items=[...document.querySelectorAll(".media-grid button")].map(b=>b.getBoundingClientRect());
+            return items.length===6&&items.every(r=>r.height>=44&&r.width>=44&&r.left>=0&&r.right<=innerWidth)
+              &&items.slice(0,3).every((r,i)=>Math.abs(r.x-items[i+3].x)<1);
+        }""")
+        tap("so:take,audio")
+        assert ev("captured==='audio'&&!document.querySelector('.film .play-clip')")
+        ev("window.denyCapture=false;window.cancelCapture=true")
+        tap('so:attach');tap('so:take,photo')
+        assert ev("captured==='photo'&&!document.querySelector('.film img')")
+        ev("window.cancelCapture=false")
         if w in (393,412):
             ev("window.noClips=true");tap('so:attach');wait('text=当前服务未开启音视频')
             assert not p.locator('[data-act="so:pick,video"]').count()
             tap('close');ev("window.noClips=false")
             tap('so:attach');wait('[data-act="so:pick,video"]');capture('options')
             ev("window.fixtureJpeg='"+__import__('base64').b64encode((fixtures.assets/'summer-palace.jpg').read_bytes()).decode()+"'")
-            tap('so:pick,audio');wait('.film .play-clip')
-            tap('so:attach');tap('so:pick,video')
+            tap('so:take,audio');wait('.film .play-clip')
+            tap('so:attach');tap('so:take,video')
             p.locator('.film .play-clip').nth(1).wait_for()
             tap('so:attach');tap('so:pick,photo');wait('.film img')
             assert p.locator('.film .with-frame img').count()==1
@@ -255,7 +274,7 @@ with sync_playwright() as engine:
             crop_attachment()
             assert p.locator('#compose').input_value()=='留一张照片'
             tap('so:remove,0')
-            tap('so:attach');tap('so:pick,audio');wait('.film .play-clip')
+            tap('so:attach');tap('so:take,audio');wait('.film .play-clip')
             p.fill('#compose','听听这段鸟鸣')
             ev('window.streamBefore=$(".stream")')
             tap('look:chat');tap('look:chat,2');tap('look:apply')

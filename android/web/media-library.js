@@ -29,7 +29,9 @@ const LocalMedia=(()=>{
    for(const a of n.attachments||[])collect(a,'笔记',n.title||String(n.body||'').slice(0,25));
   }
   for(const book of data.books||[]){
-   for(const p of PaperKit.journalPages(book)){
+   // Stored books are synced by Studio.updateBook. No need to clone every
+   // page and brush stroke just to index the source paths.
+   for(const p of book.version===2?book.pages:[book]){
     for(const item of p.elements)if(['photo','audio','video'].includes(item.type))collect(item,'手帐',book.title);
     if(p.backgroundImage)collect({src:p.backgroundImage.src},'手帐',book.title);
    }
@@ -52,7 +54,7 @@ const LocalMedia=(()=>{
   return '<div class="asset-grid">'+list.slice(0,s.size).map(([x,i])=>{
    const poster=x.media&&x.media.poster,src=x.type==='photo'?x.src:local.test(poster)?poster:'';
    return '<button data-act="asset:select,'+i+'" aria-pressed="'+(s.selected===i)+'"><span class="asset-art">'+
-    (src?'<img loading="lazy" decoding="async" alt="" src="'+src+'">':icon(icons[x.type],32))+
+    (src?'<img loading="lazy" decoding="async" alt="" src="'+tileSource(src)+'">':icon(icons[x.type],32))+
     '<small>'+esc(x.media?duration(x.media):'照片')+'</small></span><span class="asset-title">'+icon(icons[x.type],17)+'<b>'+esc(x.title)+'</b></span></button>';
   }).join('')+'</div>'+(list.length>s.size?btn('asset:more','再看 '+Math.min(24,list.length-s.size)+' 份','secondary top'):'');
  }
@@ -64,11 +66,11 @@ const LocalMedia=(()=>{
  function screen(){
   if(!view||view.target!=='browse')view=init('browse',available());
   else view.items=scan();
-  return bar('我的素材')+panel();
+  return bar('我的素材')+SentMedia.entry()+panel();
  }
  function launch(target,types=available()){
+  if(target==='browse'){view=null;return go('media');}
   view=init(target,types);
-  if(target==='browse')return go('media');
   sheet('复用本机素材',target==='send'?'只加入草稿。确认发送或发布时才上传。':'仅引用本机文件，不重复占用存储空间。',panel());
   $('.sheet').classList.add('asset-picker');bind();
  }
@@ -94,7 +96,7 @@ const LocalMedia=(()=>{
     (s.target==='send'&&m?'<p class="asset-warning">'+(canSend?'将添加完整原文件，包含原声及所选片段以外的内容。':'超出发送限制，视频最长 10 秒，音频最长 60 秒。')+'</p>':'')+
     '<p class="asset-owners">'+x.owners.map(esc).join('<br>')+'</p>'+
     (action?(canSend?btn('asset:use',action):''):btn('asset:note','用它写随手记','primary','edit')+
-     (photo?btn('asset:observe',data.draft?'已有观察草稿':'用它记录观察','secondary top','focus'):''));
+     (photo?btn('asset:observe',data.draft?'已有观察草稿':'用它记录观察', 'secondary top','focus'):'')+btn('asset:export','另存原文件','secondary top','toDevice'));
   if(s.target==='browse')sheet(x.title,labels[x.type]+' · 仅本机',inner);
   else{
    s.scroll=$('.sheet').scrollTop;
@@ -133,6 +135,13 @@ const LocalMedia=(()=>{
   if(k==='select')return details(+a);
   if(k==='return')return back();
   const x=s.items[s.selected];if(!x)return;
+  if(k==='export'&&s.target==='browse'){
+   return sheet('另存原文件？',x.type==='photo'?'将保存本机素材原件，可能包含拍摄时间与位置。':'将保存完整文件，包括原声和剪辑区间以外的内容。',
+    btn('asset:confirmExport','选择保存位置','primary','toDevice'));
+  }
+  if(k==='confirmExport'&&s.target==='browse'&&overlay.querySelector('[data-act="asset:confirmExport"]')){
+   closeSheet();return SentMedia.saveLocal(x.src);
+  }
   if(k==='play')return native.play(x.src,x.type==='video');
   const item={src:x.src,type:x.type};
   if(x.type==='photo'){

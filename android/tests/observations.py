@@ -23,7 +23,29 @@ bridge="""
   if(op==='observationPhoto'){photos++;return send({id:'1'.repeat(64)});}
   if(op==='saveObservation'){
    const id='obs_'+String(db.length+1).repeat(32);
-   db.unshift({...v,point:v.point?{latitude:v.point[0],longitude:v.point[1],system:'WGS84'}:null,id,speciesName:'鸳鸯'});
+   db.unshift({...v,editVersion:'e'.repeat(64),reference:'android-'+v.reference,point:v.point?{latitude:v.point[0],longitude:v.point[1],system:'WGS84'}:null,id,speciesName:'鸳鸯'});
+   return send({id});
+  }
+  if(op==='downloadObservation'){
+    if(window.photoFailed)return setTimeout(()=>receive('account'+t,'{"error":409}'),10);
+    return send({photo:'local/'+'8'.repeat(36)+'.jpg',width:1000,height:800});
+  }
+  if(op==='removeObservation'){
+    const index=db.findIndex(r=>r.id===v.id);
+    if(window.conflict||index<0||db[index].editVersion!==v.editVersion)return setTimeout(()=>receive('account'+t,'{"error":409}'),10);
+    db.splice(index,1);
+    return send({ok:true});
+  }
+  if(op==='editObservation'){
+   const row=db.find(x=>x.id===v.id&&x.reference===v.reference);
+   if(!row||row.note!==v.beforeNote||row.place!==v.beforePlace)throw Error("bad update");
+   if(v.editVersion!==row.editVersion)throw Error('version missing');
+   Object.assign(row,{note:v.note,place:v.place,editVersion:'f'.repeat(64)});
+   return send({id:row.id,editVersion:row.editVersion});
+  }
+  if(op==='batchObservation'){
+   const id='obs_'+String(db.length+1).repeat(32);
+   db.unshift({id,date:v.date,species:v.species,speciesName:'鸳鸯',reference:'android-'+String(db.length+1).repeat(32)});
    return send({id});
   }
   if(op==='observationLibrary')return send({items:db.slice(v.offset,v.offset+40)});
@@ -40,7 +62,7 @@ bridge="""
  };
  const r={...fresh(),id:'r1',name:'鸳鸯',latin:'Aix galericulata',date:'2026-12-20',point:[39.98765,116.34567],place:'西岸木栈道',
    note:'私人记录，不公开',photo:'local/'+'1'.repeat(36)+'.jpg',width:1200,height:800};
- patch({records:[r]});
+ patch({records:[r,{...r,id:'r2',date:'2026-12-19'}]});
 }
 """
 def intercept(route):
@@ -83,6 +105,16 @@ def run(p,w,h,dark):
     assert 'note' in calls('saveObservation')[-1] and 'media' in calls('saveObservation')[-1]
     obs('library');p.wait_for_selector('.obs-list .cell');shot('library');obs('view,0');shot('record')
     assert_uncropped(p, ".obs-image", .42)
+    obs('revise')
+    assert p.locator('[data-act="obs:update"]').is_disabled()
+    p.fill('.obs-copy input','清晨的西岸')
+    p.fill('.obs-copy textarea','私人记录 · 西岸有两只。')
+    shot('revise');obs('update')
+    p.locator('.obs-page:visible .wrap').filter(has_text='私人记录 · 西岸').wait_for()
+    assert len(calls('editObservation'))==1 and ev("byId('r1').place==='西岸木栈道'&&db[0].point&&!!db[0].media")
+    tap('fp:back')
+    assert '清晨的西岸' in p.locator('.obs-list .cell').first.inner_text()
+    obs('view,0')
     obs('publish');shot('options')
     check('map');check('exact')
     p.locator('[name=map]').uncheck()
@@ -113,7 +145,41 @@ def run(p,w,h,dark):
     assert len(calls('publishObservation'))==1
     obs('mine');p.wait_for_selector('.obs-submission');shot('mine')
     tap('so:myMap,0');shot('status');tap('fp:back')
-    tap('user');obs('library');obs('view,0');obs('publish')
+    tap('user');obs('library');p.wait_for_selector('.obs-list .cell')
+    obs('batch')
+    assert p.locator('[data-act="obs:import"]').is_disabled()
+    check('r0');check('r1');shot('batch')
+    ev('window.delay=660')
+    obs('import');obs('stop')
+    p.locator('.obs-state:visible').filter(has_text='仍选中').wait_for()
+    assert len(calls('batchObservation'))==1 and p.locator('.obs-picker input:checked').count()==1
+    ev('window.delay=25')
+    obs('import');p.wait_for_selector('.obs-list .cell:visible')
+    ops=calls('batchObservation')
+    assert len(ops)==2 and {v['localId'] for v in ops}=={'r1','r2'}
+    assert all(set(v)=={'owner','localId','species','date'} for v in ops)
+    assert p.locator('.obs-list .cell').count()==4
+    obs('pull');check('pull0');check('pull1');shot('take-home')
+    obs('collect');p.wait_for_selector('text=已取回 2 条');tap('fp:back')
+    assert ev('db.slice(0,2).every(r=>byId(r.id)&&!byId(r.id).photo)')
+    obs('view,2');obs('pull')
+    assert not p.locator('[name=locations]:visible').is_checked()
+    ev("window.photoFailed=true");obs('collect')
+    p.locator('.obs-state:visible').filter(has_text='未保存').wait_for()
+    assert ev('!byId(db[2].id)')
+    ev("window.photoFailed=false");obs('collect');obs('return')
+    assert ev('byId(db[2].id).photo.startsWith("local/")&&!byId(db[2].id).point&&!byId(db[2].id).place')
+    obs('pull');p.locator('text=没有可新增的观察').wait_for();tap('fp:back')
+    assert len(calls('downloadObservation'))==1
+    obs('remove');shot('remove');tap('close')
+    assert not calls('removeObservation')
+    ev("window.conflict=true");obs('remove');obs('erase')
+    p.locator('.obs-state:visible').filter(has_text='记录已变化').wait_for()
+    assert ev("db.length===4")
+    ev("window.conflict=false;window.keepID=db[2].id");obs('remove');obs('erase')
+    p.wait_for_selector('.obs-list .cell:visible')
+    assert ev('db.length===3&&!!byId(keepID)')
+    obs('view,0');obs('publish')
     ev("SocialUI.reset()")
     assert not ev('FieldPages.active()') and not p.locator('.obs-page').count()
     assert not errors,errors

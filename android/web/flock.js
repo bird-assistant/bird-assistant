@@ -166,7 +166,7 @@ const Flock=(()=>{
  function settings(){
   const s=v,g=s.room,own=g&&g.owner===member();
   sheet(g?g.name:s.card.profile.nickname,'',
-   (g?(own?row('fl:rename','修改群名','','edit'):row('fl:ask,membership,'+s.id+',leave','退出群聊','','group')):
+   (g?(own?row('fl:rename','修改群名','','edit')+row('fl:avatar','更换群头像','裁剪后同步给群成员','image'):row('fl:ask,membership,'+s.id+',leave','退出群聊','','group')):
     (s.card.relationship==='friends'?row('fl:ask,friend,'+s.id+',remove','解除鸟友关系','','user'):'')+row('fl:ask,block,'+s.id,'屏蔽这位鸟友','','lock'))+
     '<div id="fl-mute"></div>');
   const slot=$('#fl-mute');
@@ -191,8 +191,8 @@ const Flock=(()=>{
   const opt=(key,on,text)=>'<option value="'+esc(key)+'"'+(on?' selected':'')+'>'+esc(text)+'</option>';
   const candidates=c.posts.concat(b.items.filter(x=>!c.posts.some(y=>y.id===x.id)));
   const choices=(name,all,checked)=>'<div class="fl-choices">'+all.map(([id,text])=>'<label><input type="checkbox" name="'+name+'" value="'+esc(id)+'"'+(checked.includes(id)?' checked':'')+'><span>'+esc(text)+'</span></label>').join('')+'</div>';
-  sheet('布置鸟友主页','保存后公开显示。仅使用已经公开的署名作品。',
-   '<img class="fl-preview" alt="当前封面"><label>主页封面<select id="fl-cover">'+opt('',true,'保留当前封面')+
+  sheet('布置鸟友主页','保存后公开显示。可选预设、署名作品或从相册裁剪。',
+   '<img class="fl-preview" alt="当前封面">'+btn('fl:cover','从相册裁剪封面','secondary','image')+'<label>主页封面<select id="fl-cover">'+opt('',true,'保留当前封面')+
     (c.coverPresets||[]).map(x=>opt(x.id,false,x.name)).join('')+candidates.filter(x=>preview(x.image)).map(x=>opt(x.id,false,x.title||'照片作品')).join('')+
    '</select></label><label>当前状态 · 24 小时<select id="fl-status">'+['','正在观鸟','整理手帐','等待鉴定'].map(x=>opt(x,l.status===x,x||'不显示')).join('')+'</select></label>'+
     '<p>兴趣标签 · 最多 3 项</p>'+choices('tag',['湿地观鸟','林间漫步','城市观鸟','鸟类摄影','手帐记录','观鸟新手'].map(x=>[x,x]),l.tags)+
@@ -275,6 +275,31 @@ const Flock=(()=>{
   if(k==='settings')return settings();
   if(k==='new'||k==='rename')return nameRoom(k==='rename');
   if(k==='edit')return edit();
+  if(k==='cover'&&v.card&&v.id===member()){
+   const s=v,owner=member(),layout={...design(s),cover:null,coverPhoto:null,focus:50};
+   if(layout.tags.length>3||layout.works.length>3)return toast('标签与精选作品各限三项');
+   return IdentityPhoto.pick('cover',async(key,valid)=>{
+    const result=await call('coverPhoto',{owner,layout,key});
+    if(v!==s)return;
+    s.card.showcase=result;mark();
+    if(valid())closeSheet();
+    if(page==='flock')render();
+    toast('已更新主页封面与布置');
+   });
+  }
+  if(k==='avatar'&&v.room&&v.room.owner===member()){
+   const s=v,room=v.id,owner=member(),expectedVersion=v.room.avatarVersion||'';
+   return IdentityPhoto.pick('group',async(key,valid)=>{
+    const upload=await call('upload',{key});
+    if(!valid()||v!==s)return;
+    const result=await call('groupPhoto',{owner,room,media:upload.id,expectedVersion});
+    if(v!==s)return;
+    s.room.avatarVersion=result.avatarVersion;SocialUI.groupFace(room,result.avatarVersion);mark();
+    if(valid())closeSheet();
+    if(page==='flock')render();
+    toast('已更新群头像');
+   });
+  }
   if(k==='ask')return ask(a,b,c);
   if(k==='do')return submit(a,b,c);
   if(k==='post'&&/^post_[a-f0-9]{32}$/.test(a))return SocialUI.visitPost(a);

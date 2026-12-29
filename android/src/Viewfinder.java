@@ -16,7 +16,7 @@ import java.io.*;
 import java.nio.*;
 import java.util.*;
 
-/** Camera2 lenses exposed to this app. No Google services, video, or camera upload. */
+/** Camera2 lenses exposed to this app. Local by default. Cloud review requires separate per-visit consent. */
 public final class Viewfinder extends Activity {
     static final int SYSTEM=RESULT_FIRST_USER, PICKER=RESULT_FIRST_USER+1, SAVE=12;
     static final int INK=0xff0c1d1b, SOFT=0xff203632, GOLD=0xffffd57d, WHITE=0xfff9faf3;
@@ -30,9 +30,12 @@ public final class Viewfinder extends Activity {
     Surface surface;
     TextureView preview;
     LiveOverlay overlay;
+    private boolean attachment;
+    LiveReview assist;
     boolean live, roi;
     TextView toggle, regionBtn;
     void liveButton(){
+        assist.reset();
         toggle.setText(live?"实时 · 开":"实时 · 关");
         toggle.setTextColor(live?GOLD:WHITE);
         toggle.setContentDescription(live?"关闭实时识别":"打开实时识别");
@@ -95,6 +98,7 @@ public final class Viewfinder extends Activity {
         super.onCreate(state);
         manager=getSystemService(CameraManager.class);
         thread=new HandlerThread("yuji-jpeg");thread.start();io=new Handler(thread.getLooper());
+        attachment=getIntent().getBooleanExtra("attachment",false);
         photo=new File(getCacheDir(),getIntent().getStringExtra("dest"));
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setStatusBarColor(INK);getWindow().setNavigationBarColor(INK);
@@ -115,6 +119,7 @@ public final class Viewfinder extends Activity {
         GradientDrawable ring=new GradientDrawable();ring.setStroke(dp(2),GOLD);
         ring.setCornerRadius(dp(14));reticle.setBackground(ring);
         frame.addView(reticle,new FrameLayout.LayoutParams(dp(62),dp(62)));
+        assist=new LiveReview(this);
         review=new ImageView(this);review.setBackgroundColor(INK);review.setScaleType(ImageView.ScaleType.FIT_CENTER);
         review.setVisibility(View.GONE);host.addView(review);
         toolbar=line();toolbar.setOrientation(LinearLayout.VERTICAL);toolbar.setPadding(dp(9),dp(6),dp(9),dp(8));
@@ -169,7 +174,7 @@ public final class Viewfinder extends Activity {
             if(live)overlay.reset();
             else overlay.release();
             liveButton();
-            message(live?"实时识别中 · 靠近鸟儿，稍作停留":"轻点画面对焦，拍照后识别");
+            message(live?"实时识别中 · 靠近鸟儿，稍作停留":attachment?"轻点画面对焦，拍照后可预览":"轻点画面对焦，拍照后识别");
         });
         regionBtn=button("",v->{
             if(shooting||!live)return;
@@ -208,7 +213,7 @@ public final class Viewfinder extends Activity {
         }
         LinearLayout bottom=line();bottom.setPadding(0,dp(7),0,dp(4));
         spread(bottom,button("返回",v->finish()));
-        shutter=button("",v->shoot());shutter.setContentDescription("拍照识别");
+        shutter=button("",v->shoot());shutter.setContentDescription(attachment?"拍照添加到草稿":"拍照识别");
         GradientDrawable d=new GradientDrawable();d.setShape(GradientDrawable.OVAL);
         d.setStroke(dp(4),0xff8aab9f);d.setColor(WHITE);shutter.setBackground(d);shutter.setEnabled(false);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(dp(66),dp(66));lp.setMargins(dp(12),0,dp(12),0);
@@ -250,8 +255,9 @@ public final class Viewfinder extends Activity {
             restart();
         else fit();
     }
-    @Override protected void onDestroy(){if(overlay!=null)overlay.destroy();if(thumb!=null){thumb.recycle();thumb=null;}thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
+    @Override protected void onDestroy(){if(assist!=null)assist.destroy();if(overlay!=null)overlay.destroy();if(thumb!=null){thumb.recycle();thumb=null;}thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
     void closeCamera(){
+        if(assist!=null)assist.stop();
         if(overlay!=null)overlay.release();
         ++generation;shooting=false;waiting=false;focused=false;region=null;
         main.removeCallbacks(timedOut);main.removeCallbacks(captureNow);
@@ -523,7 +529,7 @@ public final class Viewfinder extends Activity {
                         review.setVisibility(View.GONE);photo.delete();restart();
                     }));
                     spread(actions,button("保存原图",v->saveOriginal()));
-                    TextView use=button("识别这张",v->leave(RESULT_OK));
+                    TextView use=button(attachment?"加入草稿":"识别这张",v->leave(RESULT_OK));
                     use.setTextColor(INK);pill(use,GOLD);spread(actions,use);
                 });
             }catch(Exception|OutOfMemoryError e){main.post(()->{

@@ -16,6 +16,7 @@ const Advisor=(()=>{
   const s=f.s={...base,hours:2,where:opts.where||'当前地图中心',point:opts.point,goal:opts.goal||'',birds:opts.birds||[],turns:[],id:'',ticket:0,cond:true};
   if(opts.date&&FieldKit.finderDate(opts.date))s.date=opts.date;
   if(opts.time)s.time=opts.time;
+  if(opts.hours)s.hours=opts.hours;
   if(opts.radius)s.radius=opts.radius;
   if(!s.birds.length)s.birds=s.goal.split(/[、,，\s和]+/).map(v=>BirdIndex.find(v)).filter(Boolean).slice(0,5);
   s.goal=excerpt(s.goal||s.birds.map(b=>b.name).join('、'));
@@ -174,7 +175,7 @@ const Advisor=(()=>{
   }catch{if(FieldPages.current()===f)toast('这条鸟讯已不可用');}
   finally{f.fetching=false;}
  }
- function answer(f,t){
+ function answer(f,t,index){
   const raw=t.answer;
   const r=FieldKit.presentTrip({...raw,answer:String(raw.answer||'')},t.origin||null);
   const brief=r.brief,heading=FieldKit.adviceHeading(brief&&brief.headline);
@@ -209,12 +210,13 @@ const Advisor=(()=>{
    ${sources.length?`<details><summary>依据与来源 · ${sources.length}</summary>${sources.map(k=>'<div>'+esc(k.label)+FieldPages.link(f,k.url)+'</div>').join('')}</details>`:''}
    ${sections.length&&r.answer?'<details><summary>展开完整回答</summary><p class="wrap">'+esc(r.answer)+'</p></details>':''}
    ${r.stageLabel?'<small>'+esc(r.stageLabel)+'</small>':''}
+   ${btn('ad:keep,'+index,'将这次建议带入清单','secondary ad-keep','list')}
    </article>`;
  }
  function paint(f){
   const s=f.s;
   f.links=[];f.sites=[];f.guides=[];f.records=[];
-  f.get('.ad-stream').innerHTML=s.turns.map(t=>answer(f,t)).join('');
+  f.get('.ad-stream').innerHTML=s.turns.map((t,i)=>answer(f,t,i)).join('');
   f.get('.ad-prompts').innerHTML=prompts.map((q,i)=>btn('ad:prompt,'+i,q,'')).join('');
   f.get('.ad-state').innerHTML=SocialUI.own()?'':note('登录后可咨询。未登录时也能制定本机出行清单。')+btn('ad:signin','登录羽迹','secondary');
   f.input.placeholder=s.turns.length?'继续追问这条路线…':'输入问题或点选上方示例';
@@ -227,12 +229,14 @@ const Advisor=(()=>{
   send.dataset.act=on?'ad:stop':'ad:ask';send.innerHTML=icon(on?'cross':'plane',22);
   send.setAttribute('aria-label',on?'停止等待':'发送问题');
   f.get('.ad-prompts').hidden=on;
-  if(on)f.get('.ad-state').innerHTML=note('正在查询公开鸟讯和天气，可停止等待。');
+  if(on)f.get('.ad-state').innerHTML='<div class="ad-question">'+esc(f.input.value)+'</div>'+
+   '<div class="ad-wait">'+icon('leaf')+'<div>正在查询鸟讯和天气<small>可点右下角停止等待，问题会保留。</small></div></div>';
  }
  function save(f){
   const s=f.s;if(!me()||s.owner!==me())return;
   const item={owner:s.owner,id:s.id,where:s.where,goal:s.goal,birds:s.birds.map(b=>({id:b.id,name:b.name})),hours:s.hours,time:s.time,date:s.date,radius:s.radius,
-   point:FieldForm.point(s.point,1),turns:s.turns.slice(-6),signature:s.signature};
+   // The exact origin is needed only to restore a live turn to the local form.
+   point:FieldForm.point(s.point,1),turns:s.turns.slice(-6).map(({conditions,...rest})=>rest),signature:s.signature};
   const keep=[item,...(data.fieldTrips||[]).filter(r=>r.id!==s.id)].slice(0,20);
   // Bound this optional device history independently of journal and media data.
   let size=0;
@@ -273,7 +277,8 @@ const Advisor=(()=>{
    if(ticket!==s.ticket||!f.el.isConnected||me()!==s.owner)return;
    if(!r||!r.turn||!r.answer&&!r.brief)throw Error();
    if(r.start&&r.start.slice(11,16)!==s.time)throw 422;
-   s.turns.push({question,answer:r,origin:FieldForm.point(s.point,1),saved:Date.now(),condition:description(s)});s.turns=s.turns.slice(-6);
+   s.applied={where:s.where,goal:s.goal,point:s.point.slice(),date:s.date,time:s.time,radius:s.radius,hours:s.hours};
+   s.turns.push({question,answer:r,conditions:s.applied,origin:FieldForm.point(s.point,1),saved:Date.now(),condition:description(s)});s.turns=s.turns.slice(-6);
    s.retry='';f.input.value='';f.input.oninput();save(f);paint(f);
    const last=f.get('.ad-turn:last-child');
    if(last){f.body.scrollTop+=last.getBoundingClientRect().top-f.body.getBoundingClientRect().top-8;FieldPages.motion(last,1);}
@@ -326,6 +331,7 @@ const Advisor=(()=>{
    case 'load':{
     const r=sessions()[i];if(!r)return;
     closeSheet();Object.assign(s,r,{point:FieldPages.coord(r.point),cond:false,turns:r.turns.slice()});
+    s.applied={...Itinerary.options(r),where:r.where,goal:r.goal,point:s.point,date:r.date};
     f.input.value='';f.input.oninput();header(f);form(f);paint(f);f.body.scrollTop=0;return;
    }
    case 'pick':sync(f);return FieldForm.pick(s.birds,items=>{
@@ -341,7 +347,20 @@ const Advisor=(()=>{
     const site=f.sites[i];FieldPages.pop(true);return Atlas.browse(site.p,null);
    }
    case 'guide':return FieldPages.bird(BirdIndex.find(f.guides[i].id)||f.guides[i]);
-   case 'save':sync(f);FieldPages.pop(true);return Atlas.mapPlan({p:s.point,place:s.where,name:s.goal,date:s.date});
+   case 'keep':case 'save':{
+    sync(f);
+    if(cmd==='save'&&!FieldForm.timeValue(f.body)){s.cond=true;header(f);f.body.scrollTop=0;return;}
+    const turn=cmd==='keep'&&s.turns[i];
+    if(cmd==='keep'&&(!turn||s.owner!==me()))return;
+    // Conditions can be edited while an older answer is still on screen.
+    // A route belongs to the conditions under which it was requested.
+    const o=turn?turn.conditions||s.applied:s;
+    if(!o)return toast('请按当前条件重新咨询后再带入清单');
+    const route=turn?Itinerary.project(FieldKit.presentTrip(turn.answer,turn.origin)):null;
+    FieldPages.pop(true);
+    Atlas.mapPlan({...Itinerary.options({...o,route}),p:o.point,place:o.where,name:o.goal,date:o.date});
+    return toast(turn?'已带入行程，请核对后保存清单':'已带入出行条件，请核对后保存');
+   }
   }
  }
  return {open,act,forecast};

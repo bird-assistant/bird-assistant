@@ -30,14 +30,15 @@ const SoundEvidence=(()=>{
    range(s)+tag,'mic');
  }
  function cloudSection(s){
-  if(sameSpan(audioJob,s))return '<div class="rec-cloud"><small>BirdNET 在线识别</small><p>正在上传所选片段…</p></div>';
+  if(sameSpan(audioJob,s))return '<div class="rec-cloud"><small>BirdNET 在线识别</small><p>正在上传所选片段…</p>'+btn('aud:stop','停止等待','secondary')+'</div>';
   const res=s.online;
   if(!res)return audioError?'<small class="rec-err">'+esc(audioError)+'</small>':'';
   const list=Array.isArray(res.candidates)?res.candidates.slice(0,3):[];
   const dur=typeof res.durationSeconds==='number'?' · '+res.durationSeconds.toFixed(1)+' 秒':'';
   const rows=list.length?list.map((c,idx)=>row('aud:cloudPick,'+idx,c.name,formatCandidate(c))).join(''):
    '<small>BirdNET 未在所选片段中给出可靠候选，可调整选段或手动标注。</small>';
-  return `<div class="rec-cloud"><small>声音 · ${esc(res.model||'BirdNET')}${dur}</small>${rows}<small>仅反映声音模型偏好，不与画面分数合并。</small></div>`;
+  const group=res.state!=='candidate'&&list.length?'<details class="rec-weak"><summary>暂无可靠结果 · 人工复核</summary>'+rows+'</details>':rows;
+  return `<div class="rec-cloud"><small>声音 · ${esc(res.model||'BirdNET')}${dur}</small>${group}${audioError?'<small class="rec-err">'+esc(audioError)+'</small>':''}<small>仅反映声音模型偏好，不与画面分数合并。</small></div>`;
  }
  function open(){
   const d=data.draft,s=d.sound;
@@ -91,8 +92,9 @@ const SoundEvidence=(()=>{
   audioJob={ticket:id,src:s.src,startMs:s.startMs,endMs:s.endMs};
   audioError='';
   toast('正在上传选段至 BirdNET…');
-  native.recognizeOnline('audio',JSON.stringify({src:s.src,startMs:s.startMs,endMs:s.endMs}),id);
   open();
+  try{native.recognizeOnline('audio',JSON.stringify({src:s.src,startMs:s.startMs,endMs:s.endMs}),id);}
+  catch{onlineResult('onlineRec'+id,'{}');}
  }
  function onlineResult(type,value){
   if(!audioJob||type!=='onlineRec'+audioJob.ticket)return false;
@@ -124,8 +126,12 @@ const SoundEvidence=(()=>{
   audioError='';
   const nextSound=Object.assign({},s,{online:onlineData});
   if(draft({sound:nextSound})){
-   toast(onlineData.candidates.length?'BirdNET 已返回候选，请核对':'BirdNET 未给出可靠候选');
-   if(page==='identify'||page==='edit'){render();open();}
+   toast(onlineData.state==='candidate'&&onlineData.candidates.length?'BirdNET 已返回候选，请核对':'BirdNET 未给出可靠候选');
+   // A late reply must not reopen a dismissed sheet, replace a new dialog,
+   // or destroy edits still waiting on the form's autosave timer.
+   if(overlay.querySelector('.rec-proof'))open();
+   const label=root.querySelector('[data-act="aud:open"].cell');
+   if(label)label.outerHTML=summary(data.draft);
   }
   return true;
  }
@@ -193,6 +199,7 @@ const SoundEvidence=(()=>{
   if(key==='name')return lookup();
   if(key==='cloud')return askCloud();
   if(key==='cloudGo')return startCloud();
+  if(key==='stop'){cancelOnline();open();return toast('已停止等待。已上传的选段可能仍会被处理。');}
   if(key==='cloudPick'){
    const list=d&&d.sound&&d.sound.online&&d.sound.online.candidates;
    const c=Array.isArray(list)?list[Number(id)]:null;

@@ -6,7 +6,7 @@ const CloudShelf=(()=>{
  const valid=v=>v&&/^arc_[0-9a-f]{32}$/.test(v.id)&&Number.isInteger(v.bytes)&&v.bytes>=16&&
   v.bytes<=73465856&&/^[0-9a-f]{64}$/.test(v.sha256)&&Number.isFinite(Date.parse(v.created));
  const action=(key,label,style='primary',glyph)=>btn('backup:'+key,label,style,glyph);
- let catalog=[],identity=null,job=null,proposed=null,auto=null,timer=0;
+ let receiving=false,catalog=[],identity=null,job=null,proposed=null,auto=null,timer=0;
  const counts=s=>[s.records,s.books,s.memos,s.places].map(a=>a.length);
  const signature=s=>JSON.stringify({...s,time:''});
  function membership(s){
@@ -33,6 +33,13 @@ const CloudShelf=(()=>{
   return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes());
  }
  function list(message){
+  if(receiving){
+   const items=catalog.map((v,i)=>'<div class="cloud-row"><button data-act="backup:read,'+i+'">'+
+    icon('toDevice',20)+'<span><b>'+(i?'上一版':'最新版')+' · '+short(v.bytes)+'</b><small>'+date(v)+'</small></span></button></div>').join('');
+   return panel('取回私人备份','这里只读取当前鸟友号的备份。选一版核对内容，确认后才会写入本机。',
+    (items||'<p>尚无备份。请在小程序「我的 → 迁移到安卓」中先创建私人备份，或用文件迁移。</p>')+
+    action('receive','重新读取','secondary top','refresh'));
+  }
   const s=Shelf.snapshot();
   const info=counts(s).map((n,i)=>'<div><b>'+n+'</b>'+['观察','手帐','笔记','地点'][i]+'</div>').join('');
   const rows=catalog.map((v,i)=>'<div class="cloud-row">'+
@@ -75,7 +82,7 @@ const CloudShelf=(()=>{
     if(!v.stage)throw Error();
     job=null;auto=null;clearInterval(timer);
     $('.cloud-shelf').id='await-zip';
-    return Transfer.ready(v.stage,Shelf.diff);
+    return Transfer.ready(v.stage,Shelf.diff,task.user);
    }
    if(op==='Upload'){
     if(!valid(v))throw Error();
@@ -98,7 +105,7 @@ const CloudShelf=(()=>{
   }catch(e){
    if(!current()||e===499)return;
    if(background){if(auto)auto.issue=message(e);return;}
-   panel('未能完成',message(e),action('open','重新读取','secondary','refresh'));
+   panel('未能完成',receiving&&e===403?'需要私人同步权限。请断开当前连接，使用小程序的私人同步码重新连接，或选择备份文件。':message(e),action(receiving?'receive':'open','重新读取','secondary','refresh'));
   }finally{if(job===task)job=null;}
  }
  function begin(s,enable,background){
@@ -124,12 +131,14 @@ const CloudShelf=(()=>{
   const [op,k]=arg.split(',');
   if(op==='copies')return Transfer.review(k==='1');
   if(job)return toast('备份任务正在进行');
-  if(op==='open'){
+  if(op==='open'||op==='receive'){
+   receiving=op==='receive';
    if(!online||!owner())return panel('账号备份','登录后可在两台设备之间恢复资料。本机内容不会自动上传。',action('login','登录鸟友号','primary','lock'));
    identity=owner();catalog=[];return run('List',{});
   }
   if(op==='login'){closeSheet();return SocialUI.act('account');}
   if(!identity||owner()!==identity)return closeSheet();
+  if(receiving&&op!=='read')return;
   const v=catalog[Number(k)];
   if(op==='confirm'||op==='auto'){
    const s=Shelf.snapshot();

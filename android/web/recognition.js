@@ -33,10 +33,19 @@ const Recognition=(()=>{
     results:ranks(t).map(([id,score])=>({name:birds[id][0],latin:birds[id][1],score}))
    }))};
  }
+ function imported(a){
+  if(!a)return '';
+  const scales={relative_similarity:'相似度',dongniao_confidence:'懂鸟',birdnet_confidence:'BirdNET',mock:'示例'};
+  const group=(title,rows)=>'<div><b>'+title+'</b>'+(rows.length?rows.map(c=>
+   '<p><span>'+esc(c.name)+'<small>'+esc(c.scientificName)+'</small></span><b>'+scales[c.scoreType]+' '+(c.score*100).toFixed(1)+'%</b></p>').join(''):'<p>未提供候选</p>')+'</div>';
+  return '<details class="rec-saved"><summary>微信识别记录 · '+(a.kind==='audio'?'鸟鸣':'照片')+(a.example?' · 示例':'')+'</summary>'+
+   '<small>'+esc([a.model.name,a.model.revision].filter(Boolean).join(' · '))+'。保留当时的候选分值，不能视作识别准确率。</small>'+
+   group('整条观察',a.candidates)+a.subjects.map((s,i)=>group('区域 '+(i+1),s.candidates)).join('')+'</details>';
+ }
  function saved(record){
-  const ev=record.identification;
-  if(!ev||!ev.groups)return '';
-  return '<details class="rec-saved"><summary>回看本机识别 · '+ev.groups.length+' 个区域</summary>'+
+  const ev=record.identification,history=imported(record.wechatResult);
+  if(!ev||!ev.groups)return history;
+  return history+'<details class="rec-saved"><summary>回看本机识别 · '+ev.groups.length+' 个区域</summary>'+
    '<small>记录时的候选与当时选择。分值表示模型偏好，不代表准确率。手动修改鸟名不会更改这份记录。</small>'+
    ev.groups.map((g,i)=>'<div><b>'+(i+1)+' · '+esc(g.kind)+'</b><small>'+esc(g.name?'当时选择 · '+g.name:'当时未选择')+'</small>'+
    (g.results.length?g.results.map(x=>'<p><span>'+esc(x.name)+'<small>'+esc(x.latin)+'</small></span><b>'+(100*x.score/256).toFixed(1)+' 分</b></p>').join(''):'<p>没有可用候选</p>')+

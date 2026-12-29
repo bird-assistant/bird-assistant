@@ -208,17 +208,19 @@ const SocialUI=(()=>{
    return;
   }
   const create=mode==='register'||mode==='adopt',link=mode==='adopt',wechat=mode==='pair';
-  const code='<label for="pairCode">一次性连接码</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false" enterkeyhint="done">';
+  const code='<label for="pairCode">'+(link?'独立登录绑定码':'一次性连接码')+'</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false" enterkeyhint="done">';
   const fields='<label for="loginID">'+(create?'用户名':'用户名或邮箱')+'</label><input id="loginID" type="text" maxlength="'+(create?32:254)+'" placeholder="'+(create?'3–32 位字母、数字或 . _ -':'输入用户名或邮箱')+'" autocomplete="username" enterkeyhint="next" autocapitalize="none" spellcheck="false">'+
    (create?'<label for="loginEmail">邮箱（选填）</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" placeholder="可用于登录" enterkeyhint="next">':'')+
    '<label for="loginPass">密码</label><div class="secret-field"><input id="loginPass" type="password" placeholder="'+(create?'8–128 位':'输入密码')+'" autocomplete="'+(create?'new-password':'current-password')+'" enterkeyhint="'+(link?'next':'done')+'"><button aria-label="显示密码" aria-pressed="false" data-act="so:reveal"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4 L20 20"/></svg></button></div>';
-  const help='<div class="code-help"><b>微信小程序 · 我的 → 设置与缓存</b><span>点「连接羽迹安卓端」→「生成连接码」，两分钟内输入。旧版小程序没有此入口。</span></div>';
+  const help='<div class="code-help"><b>微信小程序 · 我的 → 迁移到安卓</b><span>'+
+   (link?'点「为原鸟友号设置独立登录」，两分钟内输入绑定码。仅用于首次设置密码。':
+    '两分钟内输入临时连接码。要取回云端备份，请选择「连接安卓并允许私人同步」。')+'</span></div>';
   sheet(wechat?'微信小程序连接':create?(link?'绑定鸟友号':'注册羽迹'):'登录羽迹','', '<div class="sign-in" data-mode="'+mode+'">'+
    '<div class="auth-modes">'+[['login','登录'],['register','注册'],['pair','微信连接']].map(([key,label])=>'<button data-act="so:auth,'+key+'" aria-pressed="'+(key===(link?'register':mode))+'">'+label+'</button>').join('')+'</div>'+
    (wechat?help+code:(create?'<button class="bind-id" data-act="so:auth,'+(link?'register':'adopt')+'" role="switch" aria-checked="'+link+'"><span>沿用微信小程序的鸟友号</span><span class="toggle"><i></i></span></button>':'')+fields+(link?help+code:''))+
    (wechat?'':'<button class="bind-id keep-login" data-act="so:keepLogin" role="switch" aria-checked="'+keep+'"><span>保持登录</span><span class="toggle"><i></i></span></button>')+
    '<small class="pair-note" role="status"></small>'+btn('so:pair',wechat?'连接一小时':link?'绑定并登录':create?'创建新账号':'登录','primary')+
-   '<small class="signin-policy">'+(wechat?'仅临时连接。想沿用原鸟友号但找不到入口时，请等小程序更新。':
+   '<small class="signin-policy">'+(wechat?'临时连接一小时。本机照片与手帐另用备份迁移。':
     (link?'为原鸟友号添加密码。':create?'新账号不含微信资料。':'')+
     '<span id="keepHint">'+keepLabel(keep)+'</span>')+'</small>'+btn('policy','在线隐私政策','policy-link')+'</div>');
   const panel=$('.sign-in'),box=panel.closest('.sheet');
@@ -273,7 +275,8 @@ const SocialUI=(()=>{
 
    closeSheet();reset();me=result;loginMethod=op;Portraits.remember(me.profile,me.id);
    arm(result);requestID++;network={};pending=failed=false;feedMode='list';
-   if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');
+   if(panel.dataset.destination==='receive')Migration.act('cloud');
+   else if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');
    else if(page==='user')render(window.scrollY);
    else if(page==='post'&&publicID(netPage)){jumpReplies=true;fetchPublic(netPage);render();}
    else{fetchPublic('posts');go('chat',true);}
@@ -1513,5 +1516,9 @@ const SocialUI=(()=>{
  }
  function rename(id,name){if(active&&active.id===id)active.name=name;}
  function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
- return {live,groupFace,pickIdentity,mineTools,manage,updated,endAll:()=>signOut('已退出全部独立登录设备'),nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {migrationLogin(mode,receive){
+  connect(mode);
+  const form=$('.sign-in');
+  if(receive&&form)form.dataset.destination='receive';
+ },live,groupFace,pickIdentity,mineTools,manage,updated,endAll:()=>signOut('已退出全部独立登录设备'),nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

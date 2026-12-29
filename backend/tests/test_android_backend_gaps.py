@@ -151,7 +151,18 @@ def test_adopt_wechat_preserves_existing_member_identity(client_env):
     ).raise_for_status()
     original_id = client.get(ROOT + "account", headers=wechat_headers).json()["id"]
 
-    code = client.post(ROOT + "android/link", headers=wechat_headers).json()["code"]
+    issue = ROOT + "android/binding-code"
+    pair = ROOT + "android/link"
+    credentials = {"username": "oldbird99", "password": "MigratedPassword9!"}
+    for scope in [None, {"journals": True, "privateData": True}]:
+        temp = client.post(pair, headers=wechat_headers, json=scope).json()["code"]
+        assert client.post(AUTH + "/adopt-wechat", json={**credentials, "code": temp}).status_code == 401
+    issued = client.post(issue, headers=wechat_headers)
+    assert issued.headers["Cache-Control"] == "no-store"
+    assert issued.json()["purpose"] == "bind"
+    code = issued.json()["code"]
+    for wrong in (temp, code):
+        assert client.post(ROOT + "android/session", json={"code": wrong}).status_code == 401
     adopted = client.post(
         AUTH + "/adopt-wechat",
         json={"code": code, "username": "oldbird99", "password": "MigratedPassword9!"},
@@ -164,7 +175,7 @@ def test_adopt_wechat_preserves_existing_member_identity(client_env):
     acct = client.get(ROOT + "account", headers=native_headers).json()
     assert acct["id"] == original_id and acct["profile"]["nickname"] == "老鸟友"
 
-    # Reusing the same code fails (401) and re-adopting with a new code fails (409)
+    # A used grant cannot create another session or be reissued to a bound account.
     assert (
         client.post(
             AUTH + "/adopt-wechat",
@@ -172,14 +183,34 @@ def test_adopt_wechat_preserves_existing_member_identity(client_env):
         ).status_code
         == 401
     )
-    code2 = client.post(ROOT + "android/link", headers=wechat_headers).json()["code"]
-    assert (
-        client.post(
+    assert client.post(issue, headers=wechat_headers).status_code == 409
+
+
+def test_binding_revocation_expiry_and_replacement(client_env):
+    client, wx, app = client_env
+    owner = wx("private-android-test")
+    issue, pair = ROOT + "android/binding-code", ROOT + "android/link"
+
+    def rejected(code):
+        res = client.post(
             AUTH + "/adopt-wechat",
-            json={"code": code2, "username": "other99", "password": "MigratedPassword9!"},
-        ).status_code
-        == 409
-    )
+            json={"code": code, "username": "binddemo", "password": "MigratedPassword9!"},
+        )
+        assert res.status_code == 401
+
+    assert client.post(issue).status_code in (401, 403)
+    old = client.post(issue, headers=owner).json()["code"]
+    fresh = client.post(issue, headers=owner).json()["code"]
+    rejected(old)
+    client.delete(pair, headers=owner).raise_for_status()
+    rejected(fresh)
+    expired = client.post(issue, headers=owner).json()["code"]
+    with app.state.community.transaction() as db:
+        db.execute("UPDATE android_binding SET until=0")
+    rejected(expired)
+    old = client.post(issue, headers=owner).json()["code"]
+    client.post(pair, headers=owner).raise_for_status()
+    rejected(old)
 
 
 def test_expanded_paired_android_access_keeps_consent_and_security_guards(client_env):

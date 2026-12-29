@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "迁移到安卓",
+  "navigationStyle": "custom",
+  "usingComponents": {
+    "app-header": "/components/app-header/index",
+    "art-icon": "/components/art-icon/index"
+  }
+}

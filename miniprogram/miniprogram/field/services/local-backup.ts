@@ -14,7 +14,7 @@ const MAGIC='BIRDBK01',CHUNK=256*1024,MAX_MEDIA=64*1024*1024,MAX_METADATA=6*1024
 type Media={id:string;size:number;extension?:string};
 interface Manifest {kind:'bird-assistant-local-backup';version:1|2|3|4|5|6|7;posts?:PostDraft[];observations?:Observation[];created:string;places:SavedPlace[];journals:JournalDocument[];media:Media[];notes?:NotesArchive['notes'];folders?:NotesArchive['folders'];}
 export type BackupInfo={posts?:number;observations?:number;places:number;journals:number;notes:number;folders:number;photos:number;bytes:number;created:string;};
-type Work={includePosts?:boolean;restorePosts?:boolean;observationIds?:string[];restoreObservations?:boolean;current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean;includePlaces?:boolean;prepareJournals?:(incoming:JournalDocument[])=>Promise<void>;applyJournals?:(incoming:JournalDocument[],existing:JournalDocument[])=>JournalDocument[]};
+type Work={android?:boolean;includePosts?:boolean;restorePosts?:boolean;observationIds?:string[];restoreObservations?:boolean;current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean;includePlaces?:boolean;prepareJournals?:(incoming:JournalDocument[])=>Promise<void>;applyJournals?:(incoming:JournalDocument[],existing:JournalDocument[])=>JournalDocument[]};
 const running=(work:Work)=>{if(work.current&&!work.current())throw new Error('备份操作已暂停。');};
 const pause=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
 const localPath=(path:string)=>path.startsWith(wx.env.USER_DATA_PATH+'/')||/^wxfile:\/\//.test(path);
@@ -104,7 +104,9 @@ export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path
   const journals=copy(all.filter(j=>selected.has(j.id))),places=work.includePlaces===false?[]:readSavedPlaces(),sources=new Map<string,Media>();
   const chosen=new Set(work.observationIds||[]),observations=chosen.size?localRepository().list().filter(o=>!isSampleObservation(o)&&chosen.has(o.id)).map(o=>portableRecord(o,true)):[];
   if(observations.length!==chosen.size)throw Error('观察列表已变化，请重新打开备份。');
-  const keep=(src:string)=>{if(!localPath(src))throw new Error('含未保存的素材，请先打开并保存这份手帐，再重试备份。');
+  const keep=(src:string)=>{
+    if(work.android&&/\.(gif|bmp|heic|heif)$/i.test(src))throw Error('安卓暂不支持部分图片格式。请取消对应手帐后分批导出，另用普通备份保留原件。');
+    if(!localPath(src))throw new Error('含未保存的素材，请先打开并保存这份手帐，再重试备份。');
     if(!sources.has(src)){let bytes=0;try{bytes=size(fs,src);}catch{throw new Error('有素材读取失败，无法生成备份。');}
       if(!bytes)throw new Error('有素材文件为空，无法生成备份。');sources.set(src,{id:'media-'+sources.size,size:bytes,extension:/\.(png|webp|gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/i.exec(src)?.[0].toLowerCase()||'.jpg'});}return token(sources.get(src)!.id);};
   const posts=work.includePosts?readPostDrafts().map(d=>postCopy(d,keep)):[];
@@ -112,7 +114,9 @@ export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path
   const complete=posts.length>0||observations.some(o=>!!o.analysis);
   remap(journals,keep);for(const o of observations)o.imagePath=keep(o.imagePath);
   if(Array.from(sources.values()).reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw new Error('素材超过 64 MB，请减少勾选后分批导出。');
-  const notes=work.includeNotes===false?{notes:[],folders:[]}:notesArchive(),hasNotes=!!(notes.notes.length||notes.folders.length);
+  const archive=work.includeNotes===false?{notes:[],folders:[]}:notesArchive();
+  const notes=work.android?{...archive,notes:archive.notes.filter(n=>!n.deletedAt)}:archive,hasNotes=!!(notes.notes.length||notes.folders.length);
+  if(work.android&&!observations.length&&!journals.length&&!places.length&&!notes.notes.length)throw Error('没有可迁移的项目，请选择观察、手帐、笔记或收藏地点。');
   const manifest:Manifest={kind:'bird-assistant-local-backup',...(complete?{posts,observations}:observations.length?{observations}:{}),version:complete?7:observations.length?6:journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type)))))?5:hasNotes?4:journals.some(j=>documents(j).some(d=>d.version===2))?3:journals.some(j=>documents(j).some(d=>d.backgroundImage))?2:1,created:new Date().toISOString(),places,journals,media:Array.from(sources.values()),...((complete||observations.length||hasNotes||journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type))))))?notes:{})},text=JSON.stringify(manifest),length=utf8Bytes(text);
   if(length>MAX_METADATA)throw new Error('所选手帐目录过大，请分批导出。');
   const folder=protectedDirectory()+'/exports',path=folder+'/bird-assistant-'+uid()+'.birdbackup';try{fs.mkdirSync(folder,true);}catch{}

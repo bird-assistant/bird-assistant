@@ -41,7 +41,7 @@ with sync_playwright() as pw:
         tap('so:auth,register')
         assert ev("$('.keep-login').getAttribute('aria-checked')==='false'")
         tap('so:keepLogin');tap('so:auth,pair');shot('code')
-        assert ev("$('.code-help').textContent.includes('旧版小程序没有此入口')&&!$('.keep-login')")
+        assert ev("$('.code-help').textContent.includes('连接安卓并允许私人同步')&&!$('.keep-login')")
         assert ev('!online&&!granted')
         tap('so:auth,register');shot('register')
         p.fill('#loginID','xy')

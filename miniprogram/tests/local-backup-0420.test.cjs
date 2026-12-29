@@ -150,3 +150,42 @@ test('0.4.126 • missing storage mirror, damaged archive and interrupted observ
  await assert.rejects(backup.restoreLocalBackup(out.path,{restoreObservations:true}),/校验/);
  e.failDisk();assert.throws(()=>r.update(row.id,{birdName:'修改'}));assert.equal(localRepository().list()[0].birdName,'白鹭');
 });
+
+test('0.4.157 • migrate real photo, editable journal, linked note and GCJ place without a login',async()=>{
+ const e=environment(),{doc}=fixture(e);
+ const fs=require('node:fs'),path=require('node:path');
+ const original=fs.readFileSync(path.resolve(__dirname,'../miniprogram/travel/assets/trip-dawn.jpg'));
+ for(const key of ['/user/original.jpg','/user/undo-only.jpg'])e.files.set(key,original);
+ const repo=require('../.test-build/services/repository.js').localRepository();
+ const analysis={analysisId:'fixture-only',kind:'photo',model:{name:'现场识别',backend:'test',revision:'v2'},state:'candidate',reason:'sample',
+  candidates:[{rank:1,speciesId:'egret',scientificName:'Egretta garzetta',name:'白鹭',score:0.876,scoreType:'relative_similarity',mapped:true}],subjects:[]};
+ const row=repo.save({source:'album',imagePath:'/user/original.jpg',birdName:'白鹭',notes:'湖岸',observedDate:'2026-12-25',placeName:'西岸',analysis});
+ repo.save({source:'album',imagePath:'/user/other.heic',mediaKind:'photo',birdName:'树麻雀',notes:'跳过'});
+ for(const [key,mediaKind] of [['voice.wav','audio'],['flight.mp4','video']]){
+  const imagePath='/user/'+key;
+  e.files.set(imagePath,process.env.YUJI_TEST_MEDIA?fs.readFileSync(path.join(process.env.YUJI_TEST_MEDIA,key)):Buffer.from('fixture '+key));
+  repo.save({source:'album',imagePath,mediaKind,birdName:'灰喜鹊',notes:'原件'});
+ }
+ const notes=require('../.test-build/services/field-notes.js');
+ notes.saveFieldNote(notes.blankFieldNote().id,{title:'晨雾',body:'两只白鹭',tags:['湿地'],observationId:row.id,pinned:true,folderId:''},0);
+ let page;
+ global.Page=p=>page=p;
+ require('../.test-build/field/backup/index.js');
+ page.setData=v=>Object.assign(page.data,v);
+ page.refresh();
+ assert.equal(page.data.selectedObservations,0);
+ assert.equal(page.data.observations.length,4);
+ page.data.androidMode=true;page._visible=true;page.refresh();
+ assert.equal(page.data.omitted,1);assert.equal(page.data.selectedObservations,3);
+ assert.ok(page.data.observations.some(o=>o.id===row.id));assert.equal(page.data.rows[0].id,doc.id);
+ page.togglePlaces();await page.generate();
+ assert.equal(backup.inspectLocalBackup(page.data.readyPath).places,0);
+ page.togglePlaces();assert.equal(page.data.readyPath,'');await page.generate();
+ assert.equal(page.data.error,'');
+ const file=page.data.readyPath,info=backup.inspectLocalBackup(file);
+ assert.deepEqual([info.journals,info.notes,info.observations,info.places,info.photos],[1,1,3,1,4]);
+ assert.equal(e.files.get(file).indexOf(Buffer.from('other.heic')),-1);
+ assert.deepEqual(e.files.get('/user/original.jpg'),original);
+ if(process.env.YUJI_TEST_BACKUP)fs.writeFileSync(process.env.YUJI_TEST_BACKUP,e.files.get(file),{flag:'wx'});
+ await assert.rejects(backup.exportLocalBackup([],{android:true,includePlaces:false,includeNotes:false}),/没有可迁移/);
+});

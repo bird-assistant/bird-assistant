@@ -18,17 +18,21 @@ import {beijingDateTime} from '../../services/observation-context';
 type Tap=WechatMiniprogram.TouchEvent;
 const explain=(e:unknown)=>e instanceof Error?e.message:'备份失败。';
 Page({
-  data:{...themeData(),postCount:0,includePosts:false,automatic:false,cloudStatus:'',cloudOwner:'',cloudRows:[] as Array<{id:string;date:string;size:string}>,observations:[] as Array<{id:string;title:string;chosen:boolean}>,selectedObservations:0,listHeight:68,rows:[] as Array<{id:string;title:string;chosen:boolean}>,placeCount:0,noteCount:0,folderCount:0,includeNotes:true,selected:0,working:false,picking:false,sharing:false,status:'',error:'',
+  data:{...themeData(),androidMode:false,includePlaces:true,omitted:0,postCount:0,includePosts:false,automatic:false,cloudStatus:'',cloudOwner:'',cloudRows:[] as Array<{id:string;date:string;size:string}>,observations:[] as Array<{id:string;title:string;chosen:boolean}>,selectedObservations:0,listHeight:68,rows:[] as Array<{id:string;title:string;chosen:boolean}>,placeCount:0,noteCount:0,folderCount:0,includeNotes:true,selected:0,working:false,picking:false,sharing:false,status:'',error:'',
     readyPath:'',readySize:'',readyPhotos:0,importInfo:null as (BackupInfo&{date:string;size:string})|null},
   _directory:null as Awaited<ReturnType<typeof account.directory>>|null,
   _cloudImport:null as SyncScope|null,
   _visible:false,_disposed:false,_native:false,_generation:0,_importPath:'',
-  onLoad(){bindTheme(this,true);},onReady(){if(!this._disposed)this.refresh();},onShow(){this._visible=true;this.cloudState();},
+  onLoad(query?:{target?:string}){bindTheme(this,true);if(query?.target==='android')this.setData({androidMode:true});},onReady(){if(!this._disposed)this.refresh();},onShow(){this._visible=true;this.cloudState();},
   onHide(){this._visible=false;this._directory=null;this.setData({cloudRows:[],cloudOwner:''});if(!this._native){if(this._cloudImport)this.clearImport();this._generation++;if(this.data.working||this.data.picking||this.data.sharing)this.setData({working:false,picking:false,sharing:false,status:'操作已暂停。'});}},onUnload(){this.clearImport();unbindTheme(this);this._disposed=true;this.cancel();},
-  refresh(){try{const journals=readJournalShelf(),places=readSavedPlaces();const observations=localRepository().list().filter(o=>!isSampleObservation(o)).map(o=>({id:o.id,title:(o.observedDate||'日期未知')+' · '+o.birdName,chosen:false}));
+  refresh(){try{const journals=readJournalShelf(),places=readSavedPlaces();const android=this.data.androidMode;
+    const all=localRepository().list().filter(o=>!isSampleObservation(o));
+    const observations=all.filter(o=>!android||o.imagePath&&(o.mediaKind==='audio'?/\.(mp3|m4a|aac|wav|ogg|mp4)$/i.test(o.imagePath):
+      o.mediaKind==='video'?/\.(mp4|mov)$/i.test(o.imagePath):!/\.(gif|bmp|heic|heif|mp4|mov|mp3|m4a|aac|wav|ogg)$/i.test(o.imagePath)))
+      .map(o=>({id:o.id,title:(android?(o.mediaKind==='audio'?'录音 · ':o.mediaKind==='video'?'视频 · ':'照片 · '):'')+(o.observedDate||'日期未知')+' · '+o.birdName,chosen:android}));
     let postCount=0,postError='';
-    try{postCount=readPostDrafts().length;}catch{postError='帖子草稿暂不可读，可先分开导出其他资料。';}
-    this.setData({postCount,observations,selectedObservations:0,listHeight:Math.min(210,journals.length*68),rows:journals.map(j=>({id:j.id,title:j.title,chosen:true})),selected:journals.length,placeCount:places.length,noteCount:readFieldNotes().length,folderCount:readNoteFolders().length,error:postError});}catch(e){this.setData({error:explain(e)});}},
+    try{if(!android)postCount=readPostDrafts().length;}catch{postError='帖子草稿暂不可读，可先分开导出其他资料。';}
+    this.setData({postCount,observations,omitted:all.length-observations.length,selectedObservations:android?observations.length:0,listHeight:Math.min(210,journals.length*68),rows:journals.map(j=>({id:j.id,title:j.title,chosen:true})),selected:journals.length,placeCount:places.length,noteCount:readFieldNotes().filter(n=>!android||!n.deletedAt).length,folderCount:readNoteFolders().length,error:postError});}catch(e){this.setData({error:explain(e)});}},
   chooseObservation(event:Tap){
     if(this.data.working||this.data.picking||this.data.sharing)return;
     const id=event.currentTarget.dataset.id,all=this.data.selectedObservations!==this.data.observations.length;
@@ -39,6 +43,7 @@ Page({
   observationCloud(){hub(sessionState()==='active'?'observations':'account');},
   choose(event:Tap){if(this.data.working)return;const rows=this.data.rows.map(r=>r.id===event.currentTarget.dataset.id?{...r,chosen:!r.chosen}:r);this.setData({readyPath:'',rows,selected:rows.filter(r=>r.chosen).length});},
   all(){if(this.data.working)return;const chosen=this.data.selected!==this.data.rows.length;this.setData({readyPath:'',rows:this.data.rows.map(r=>({...r,chosen})),selected:chosen?this.data.rows.length:0});},
+  togglePlaces(){if(this.data.androidMode&&!this.data.working&&!this.data.sharing&&!this.data.picking)this.setData({readyPath:'',status:'',includePlaces:!this.data.includePlaces});},
   togglePosts(){if(!this.data.working)this.setData({readyPath:'',includePosts:!this.data.includePosts});},
   clearImport(){
     if(this._cloudImport)account.removeTransfer(this._importPath);
@@ -102,7 +107,7 @@ Page({
   toggleNotes(){if(!this.data.working)this.setData({readyPath:'',includeNotes:!this.data.includeNotes});},
   cancel(){this._generation++;this._native=false;if(!this._disposed)this.setData({working:false,picking:false,sharing:false,status:'操作已暂停。'});},
   async generate(){if(this.data.working||this.data.picking||this.data.sharing||!this._visible)return;const generation=++this._generation;this.setData({working:true,error:'',status:'正在读取收藏与手帐…',readyPath:''});
-    try{if(this.data.includeNotes&&!flushFloatingNote())throw Error('浮窗笔记尚未保存，请先保留文字或另存一份。');const result=await exportLocalBackup(this.data.rows.filter(r=>r.chosen).map(r=>r.id),{observationIds:this.data.observations.filter(o=>o.chosen).map(o=>o.id),includeNotes:this.data.includeNotes,includePosts:this.data.includePosts,current:()=>!this._disposed&&generation===this._generation,progress:status=>{if(generation===this._generation)this.setData({status});}});
+    try{if(this.data.includeNotes&&!flushFloatingNote())throw Error('浮窗笔记尚未保存，请先保留文字或另存一份。');const result=await exportLocalBackup(this.data.rows.filter(r=>r.chosen).map(r=>r.id),{observationIds:this.data.observations.filter(o=>o.chosen).map(o=>o.id),includeNotes:this.data.includeNotes,android:this.data.androidMode,includePlaces:!this.data.androidMode||this.data.includePlaces,includePosts:!this.data.androidMode&&this.data.includePosts,current:()=>!this._disposed&&generation===this._generation,progress:status=>{if(generation===this._generation)this.setData({status});}});
       if(this._disposed||generation!==this._generation)return;this.setData({readyPath:result.path,readySize:(result.info.bytes/1024/1024).toFixed(2)+' MiB',readyPhotos:result.info.photos,status:'备份文件已生成。请继续发送或另存到微信之外。'});
     }catch(e){if(generation===this._generation)this.setData({error:explain(e),status:''});}finally{if(generation===this._generation)this.setData({working:false});}
   },

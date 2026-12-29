@@ -981,7 +981,7 @@ public final class Main extends Activity {
             runOnUiThread(()->{
                 try{
                     startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*")
-                        .putExtra(Intent.EXTRA_MIME_TYPES,new String[]{"application/zip","application/x-zip-compressed","application/octet-stream"})
+                        // WeChat and OEM document providers may assign custom MIME types. The reader validates the bytes.
                         .addCategory(Intent.CATEGORY_OPENABLE),IMPORT_SHELF);
                 }catch(Exception ex){shelfBusy=false;event("archiveReady","failed");}
             });

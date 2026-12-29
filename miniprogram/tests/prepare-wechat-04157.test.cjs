@@ -1,0 +1,20 @@
+const {test}=require('node:test'),assert=require('node:assert/strict');
+const fs=require('node:fs'),os=require('node:os'),path=require('node:path');
+const prepare=require('../scripts/prepare-wechat.cjs');
+test('prepare a sibling DevTools project with the original ID only and refuse overwrite',t=>{
+ const base=fs.mkdtempSync(path.join(os.tmpdir(),'wechat-'));
+ t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
+ const old=path.join(base,'old'),next=path.join(base,'new');
+ const file=path.join(old,'project.config.json'),output=path.join(next,'project.config.json');
+ fs.mkdirSync(old);fs.mkdirSync(path.join(next,'miniprogram/personal/transfer'),{recursive:true});
+ fs.writeFileSync(path.join(next,'project.config.template.json'),'{"miniprogramRoot":"miniprogram/"}');
+ for(const script of ['app.js','personal/transfer/index.js'])fs.writeFileSync(path.join(next,'miniprogram',script),'');
+ fs.writeFileSync(file,'{"appid":"touristappid"}');
+ assert.throws(()=>prepare(old,next),/正式/);assert.equal(fs.existsSync(output),false);
+ const appid='wx'+'a'.repeat(16),value=JSON.stringify({appid,other:'private'});
+ fs.writeFileSync(file,value);
+ assert.equal(prepare(old,next),next);
+ assert.deepEqual(JSON.parse(fs.readFileSync(output)),{miniprogramRoot:'miniprogram/',appid});
+ assert.throws(()=>prepare(file,next),{code:'EEXIST'});
+ assert.equal(fs.readFileSync(file,'utf8'),value);
+});

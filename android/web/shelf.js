@@ -64,6 +64,7 @@ const Shelf=(()=>{
   const absent=new Set(missing);
   for(const n of data.memos||[])if((n.attachments||[]).some(a=>[a.src,a.original,a.media&&a.media.poster].some(p=>absent.has(p))))
    problems.push((n.removed?'笔记回收站':'随手记')+' · '+(n.title||n.date||'未命名'));
+  for(const r of records())if(r.clip&&absent.has(r.clip.src))problems.push('观察原件 · '+r.name);
   for(const r of records())if(r.sound&&absent.has(r.sound.src))problems.push('观察录音 · '+r.name);
   for(const b of data.books||[])if(PaperKit.journalMedia(b).some(e=>missing.includes(e.src)))problems.push('手帐 · '+b.title);
   for(const e of Originals.bin())if(PaperKit.journalMedia(e.book).some(m=>missing.includes(m.src)))problems.push('原稿回收站 · '+e.book.title);
@@ -75,6 +76,7 @@ const Shelf=(()=>{
  function actLocal(token){
   const [k,id]=token.split(',');
   switch(k){
+   case 'select':return Transfer.toggle(id);
    case 'forum':case 'prune':{
     const audit=SocialUI.inspectDrafts(k==='prune');
     if(!audit)return toast('暂时无法读取附件状态。');

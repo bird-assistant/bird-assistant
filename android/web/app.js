@@ -163,6 +163,7 @@ function detail(){
  return bar('手帐详情',circle('fav','mark',r.fav?'取消珍藏':'珍藏',r.fav))+
  `${paperFace('journal',1080,1440)}`+SoundEvidence.summary(r,true)+
  `<div class="pairs">${btn('export','导出与分享','primary','share')+btn('modify','编辑记录','secondary','edit')}</div>`+
+ (r.clip?btn('playArchiveClip',r.clip.type==='video'?'播放原视频':'播放原录音','secondary top',r.clip.type==='video'?'video':'mic'):'')+
  Recognition.saved(r)+
  btn('sd:record','用这条观察制作手帐','secondary top','journal')+
  CloudRecords.saveLink(r)+
@@ -218,7 +219,7 @@ function stats(preview=false){
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.24','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','备份文件 · 原鸟友号','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.26','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -652,6 +653,7 @@ function act(action){
  if(key==='trip')return TripPicker.act(arg);
  if(key==='ai')return AiTools.act(arg);
  if(key==='memo')return Notebook.act(arg);
+ if(key==='move')return Migration.act(arg);
  if(key==='backup')return CloudShelf.act(arg);
  if(key==='shelf')return Shelf.act(arg);
  if(key==='ins')return Insights.act(arg);
@@ -729,6 +731,12 @@ function act(action){
  case 'pick':return take(i);
  case 'unknown':return take(-1);
  case 'theme':if(saveForm()&&draft({theme:i}))render(window.scrollY);return;
+ case 'playArchiveClip':{
+  const r=page==='record'&&byId(current);
+  if(r&&r.clip&&native.play)native.play(r.clip.src,r.clip.type==='video');
+  else toast('此设备无法播放原件');
+  return;
+ }
  case 'addRecordPhoto':case 'resetRecord':case 'frameRecord':return RecordPhoto.act(key);
  case 'commit':return commit();
  case 'discard':return sheet('放弃这次更改？','本次未保存的文字和新导入的照片会被移除。',btn('drop','放弃更改','danger'));

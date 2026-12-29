@@ -93,6 +93,8 @@ final class BookFile {
             int remaining=account?2*MEDIA:MEDIA;
             for(int i=0;i<media.length();i++){
                 JSONObject entry=media.getJSONObject(i);
+                // Legacy WeChat photo-only archives omitted the suffix.
+                if(account&&m.getInt("version")<5&&!entry.has("extension"))entry.put("extension",".jpg");
                 String id=entry.getString("id"),name=id+entry.getString("extension");
                 int size=entry.getInt("size");
                 check(id.matches(account?"media-[0-9]{1,5}":"media-[0-9]{1,3}")&&ids.add(id)&&name.matches(account?ITEM.replace("{1,3}","{1,5}"):ITEM)&&size>0&&size<=remaining);

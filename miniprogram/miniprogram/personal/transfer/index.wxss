@@ -1,0 +1,10 @@
+.move-page{padding:18px 16px 42px;max-width:700px;margin:auto;color:var(--ui-ink,#1c3a32)}
+.move-ticket{background:linear-gradient(125deg,#12382f,#2c6757);color:#fcf8e7;padding:20px;border-radius:21px;line-height:1.5}
+.move-name{font-size:21px;font-weight:600}
+.move-hint{color:#e2efe7;font-size:13px;margin-top:7px}
+.move-card,.move-note{background:var(--ui-surface,#fff);padding:16px;border:1px solid var(--ui-line,#dae7de);border-radius:18px;margin:13px 0}
+.move-title{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:600}
+.move-body{font-size:14px;line-height:1.65;margin:7px 0 13px}
+.move-card button,.move-copy{min-height:46px;line-height:1.5;font-size:14px;padding:11px 8px;text-align:center}
+.move-code{font-family:monospace;font-size:clamp(20px,6vw,28px);letter-spacing:1px;font-weight:bold;margin:10px 0}
+.move-copy{border-radius:14px;background:#edf5de;color:#164733;margin:12px 0}

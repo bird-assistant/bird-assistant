@@ -24,10 +24,30 @@ const Transfer=(()=>{
    check((kind==='photo'?/\.(jpg|png|webp)$/:kind==='video'?/\.(mp4|mov)$/:/\.(mp4|mp3|m4a|aac|wav|ogg)$/).test(fresh));
    return fresh;
   }
+  // Keep the mini-program's score scale and provenance separate from local 8-bit ranks.
+  function wechatResult(a){
+   const label=x=>text(x).slice(0,200);
+   const candidates=rows=>{
+    check(Array.isArray(rows)&&rows.length<=50);
+    return rows.map(c=>{
+     check(['relative_similarity','dongniao_confidence','birdnet_confidence','mock'].includes(c.scoreType));
+     check(Number.isFinite(c.score)&&c.score>=0&&c.score<=1);
+     return {name:label(c.name),scientificName:label(c.scientificName),score:c.score,scoreType:c.scoreType};
+    });
+   };
+   check(['photo','audio'].includes(a.kind)&&Array.isArray(a.subjects)&&a.subjects.length<=32);
+   return {kind:a.kind,example:!!a.example,model:{name:label(a.model.name),revision:label(a.model.revision)},
+    candidates:candidates(a.candidates),subjects:a.subjects.map(s=>({candidates:candidates(s.candidates)}))};
+  }
   function record(r){
    const n={id:r.id,name:text(r.name)||'待辨认',latin:text(r.latin),date:text(r.date),place:text(r.place),
     note:text(r.note),fav:!!r.fav,photo:path(r.photo),point:point(r.point),theme:[0,1,2].includes(r.theme)?r.theme:0};
    if(r.sourcePhoto)n.sourcePhoto=path(r.sourcePhoto);
+   if(r.clip){
+    check(['audio','video'].includes(r.clip.type)&&r.clip.src);
+    n.clip={type:r.clip.type,src:path(r.clip.src,r.clip.type)};
+   }
+   if(r.wechatResult)n.wechatResult=wechatResult(r.wechatResult);
    for(const key of ['width','height','sourceWidth','sourceHeight'])if(Number.isInteger(r[key])&&r[key]>0&&r[key]<=50000)n[key]=r[key];
    if(r.identification){
     const ev=r.identification;
@@ -113,6 +133,9 @@ const Transfer=(()=>{
    out[key]=list.map(n=>{check(safeId(n.id)&&!ids.has(n.id));ids.add(n.id);return project(n);});
   }
   out.warning=bird?incoming.warning:'';
+  out.wechat=bird&&!raw.android;
+  if(out.wechat&&incoming.places.length>out.places.length)
+   out.warning+=(out.warning?'、':'')+(incoming.places.length-out.places.length)+' 个重复、无效或超出容量的地点';
   return out;
  }
 
@@ -121,17 +144,18 @@ const Transfer=(()=>{
   if(current)native.archiveCancel(current.token);
   current=null;
  }
- function ready(token,compare){
+ function ready(token,compare,owner=null){
   const waiting=$('#await-zip');
   if(!waiting||page!=='storage'){if(token)native.archiveCancel(token);return;}
   closeSheet();
   if(token==='cancel')return;
   try{
-   current={token,snapshot:data};
+   current={token,snapshot:data,owner,skip:new Set()};
    const book=read(token);
    current.book=book;current.compare=compare;
+   const local=new Map((data.memos||[]).map(n=>[n.id,n]));
    current.conflicts=book.memos.filter(m=>{
-    const existing=(data.memos||[]).find(n=>n.id===m.id);
+    const existing=local.get(m.id);
     return existing&&!existing.removed&&['body','title','folder','tags','link','pin','time','location'].some(k=>JSON.stringify(existing[k]||'')!==JSON.stringify(m[k]||''));
    });
    review(false);
@@ -140,11 +164,35 @@ const Transfer=(()=>{
    sheet('未导入','文件不完整、内容不受支持或超过容量限制。本机资料保持不变。','');
   }
  }
+ function valid(){
+  return current&&data===current.snapshot&&page==='storage'&&(!current.owner||current.owner===SocialUI.memberId());
+ }
+ function toggle(k){
+  if(!valid()||!current.book.wechat||!['books','records','memos','places'].includes(k))return;
+  const {skip}=current;
+  if(skip.has(k))skip.delete(k);else skip.add(k);
+  review(current.copies);
+  const button=overlay.querySelector('[data-act="shelf:select,'+k+'"]');
+  if(button)button.focus({preventScroll:true});
+ }
  function review(copies){
-   if(!current||data!==current.snapshot)return closeSheet();
-   const {book,compare,conflicts}=current;
-   const memos=copies?book.memos.concat(conflicts.map(m=>({...m,id:'n'+P.uid(),title:('恢复副本 · '+m.title).slice(0,64),rev:1}))):book.memos;
-   const {change,count}=compare({...book,memos});
+   if(!valid())return closeSheet();
+   const {book,compare,skip}=current;
+   const conflicts=skip.has('memos')?[]:current.conflicts;
+   current.copies=copies;
+   const selected={...book};
+   for(const k of skip)selected[k]=[];
+   if(copies&&conflicts.length)selected.memos=book.memos.concat(conflicts.map(m=>({...m,id:'n'+P.uid(),title:('恢复副本 · '+m.title).slice(0,64),rev:1})));
+   let detached=0;
+   if(book.wechat){
+    const known=new Set([...(data.records||[]),...selected.records].map(r=>r.id));
+    selected.memos=selected.memos.map(m=>{
+     if(!m.link||known.has(m.link))return m;
+     detached++;return {...m,link:''};
+    });
+   }
+   const {change,count}=compare(selected);
+   current.count=count;
    const report=[['records','观察','focus'],['books','手帐','journal'],['memos','笔记','edit'],['stars','收藏鸟种','mark'],['places','收藏地点','pin'],['trips','出行清单','calendar']];
    current.next=Object.assign({},data,change);
    let rows='';
@@ -152,18 +200,28 @@ const Transfer=(()=>{
     if(!book[k].length)continue;
     const n=(change[k]||[]).length-(k==='trips'&&change[k]?pastTrips().length:(data[k]||[]).length);
     const added=Math.max(0,n);
+    if(book.wechat){
+     const on=!skip.has(k);
+     rows+='<button data-act="shelf:select,'+k+'" aria-pressed="'+on+'">'+icon(on?'check':'plus',18)+
+      '<b>'+label+' · '+book[k].length+'</b><small>'+(on?'跳过 '+(book[k].length-added)+'　新增 '+added:'暂不导入')+'</small></button>';
+     continue;
+    }
     rows+='<div>'+icon(ico)+'<b>'+label+'</b><small>跳过 '+(book[k].length-added)+'</small><strong>新增 '+added+'</strong></div>';
    }
    if(change.plan)rows+='<div>'+icon('calendar')+'<b>当前出行计划</b><strong>新增 1</strong></div>';
-   sheet(count?'确认导入':'无需导入',count?'只补回本机缺少的内容。同编号的修改和回收站中的笔记都会保留。':'这份存档里没有可补回的项目。',
-    '<div class="import-list">'+rows+'</div>'+(book.warning?'<p>本次跳过'+esc(book.warning)+'。</p>':'')+
+   sheet(book.wechat?'核对微信备份':count?'确认导入':'无需导入',
+    book.wechat?'点选要导入的类别。保留本机已有资料和回收站内容。'+(count?'':'当前选择没有新增内容。'):
+     count?'只补回本机缺少的内容。同编号的修改和回收站中的笔记都会保留。':'这份存档里没有可补回的项目。',
+    '<div class="'+(book.wechat?'move-select':'import-list')+'">'+rows+'</div>'+
+    (detached?'<p>'+detached+' 篇笔记缺少对应观察，保留文字并移除失效链接。</p>':'')+(book.warning?'<p>本次跳过'+esc(book.warning)+'。</p>':'')+
     (conflicts.length?'<button class="cell cloud-copy" aria-pressed="'+copies+'" data-act="backup:copies,'+(copies?0:1)+'">'+icon(copies?'check':'plus')+'<span>'+conflicts.length+' 篇同编号笔记有差异<small>'+(copies?'将另存副本，点击改为跳过':'默认跳过，点击另存副本')+'</small></span></button>':'')+(count?'<p class="zip-note">存档可能包含照片、声音和精确地点。仅导入自己保存的可信文件。</p>'+
      '<div class="zip-actions">'+btn('close','取消','secondary')+btn('shelf:adopt','导入 '+count+' 项')+'</div>':''));
+   if(book.wechat)overlay.querySelector('.sheet').classList.add('move-review');
    if(count)overlay.querySelector('.sheet>button:last-child').remove();
-   else if(!conflicts.length)cancel();
+   else if(!conflicts.length&&!book.wechat)cancel();
  }
  function accept(){
-  if(!current||data!==current.snapshot||page!=='storage'){
+  if(!valid()||!current.count){
    closeSheet();toast('本机内容已变化，请重新选择文件。');return;
   }
   const {token,next}=current;
@@ -172,5 +230,5 @@ const Transfer=(()=>{
   }
   current=null;data=next;closeSheet();render();toast('已补回缺少的内容');
  }
- return {ready,cancel,accept,review};
+ return {ready,cancel,accept,review,toggle};
 })();

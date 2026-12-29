@@ -207,7 +207,7 @@ const Framing=(()=>{
 // The presentation image becomes the primary photo only when the user saves.
 const RecordPhoto=(()=>{
  let picking=false;
- const sources=d=>d?[d.photo,d.sourcePhoto,d.composition&&d.composition.src].filter(Boolean):[];
+ const sources=d=>d?[d.photo,d.sourcePhoto,d.composition&&d.composition.src,d.clip&&d.clip.src,d.sound&&d.sound.src].filter(Boolean):[];
  const source=d=>({src:d.sourcePhoto||d.photo,width:d.sourceWidth||d.width,height:d.sourceHeight||d.height});
  function view(d){
   const preview=d.composition&&d.composition.src||d.photo;

@@ -479,6 +479,9 @@ final class Social {
             case "movieCaps":case "movieList":case "movieStatus":case "movieRemove":case "movieRetry":
                 if(!member.equals(p.optString("owner")))throw new Failure(403);
                 return JournalMovie.manage(op,p,secret);
+            case "findCaps":case "tripCaps":
+                if(!member.equals(p.optString("owner")))throw new Failure(403);
+                return exchange("GET","/api/v1/map/"+(op.equals("findCaps")?"find-birds":"trip")+"-capabilities",secret,null,null);
             case "writingCaps":
                 if(!member.equals(p.optString("owner")))throw new Failure(403);
                 return exchange("GET","/api/v1/journal/capabilities",secret,null,null);

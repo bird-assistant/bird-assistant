@@ -90,6 +90,8 @@ def run(browser,legacy):
     assert p.locator('[data-act="sd:plan.apply"]').is_disabled()
     shot('edit')
     plan('proof');ready();shot('revised')
+    p.click('.story-tools .keep-answer')
+    assert ev("data.savedWriting[0].body.includes('细碎')&&!/不外发|[.]jpg|照片原名/.test(JSON.stringify(data.savedWriting))")
     for w,h in [(320,568),(812,375),(664,766)]:
         p.set_viewport_size({'width':w,'height':h})
         plan('jump2');ready();shot(str(w))

@@ -173,6 +173,9 @@ def run(b,w,h,dark):
     assert all(token in p.inner_text('#postChecks') for token in ['一只','两只','不确定性'])
     shot('proposal')
     p.fill('#suggestBody','疑似两只白鹭，能帮忙辨认吗？')
+    assert not ev('data.savedWriting')
+    p.click('.post-help .keep-answer')
+    assert ev("data.savedWriting.length===1&&data.savedWriting[0].body.startsWith('疑似两只')&&!/隐去此处|[.]jpg|data:image|staged/.test(JSON.stringify(data.savedWriting))")
     action('放入草稿')
     assert p.input_value('#discussionText')=='疑似两只白鹭，能帮忙辨认吗？'
     assert p.locator('.film img').count()==2

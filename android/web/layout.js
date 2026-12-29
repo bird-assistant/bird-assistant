@@ -164,10 +164,12 @@ const Layout=(()=>{
   const output=$('#planAnswer');
   output.innerHTML='<div class="story-mode">'+(s.photos.length?button('design','只排版'):'')+button('words','采用图文')+
    (expand?button('album','逐图成页'):'')+'</div><div id="storyExcerpt"></div>'+
-   '<button type="button" id="editStory" aria-controls="storyDraft" aria-expanded="false">'+icon('edit',16)+'修改建议</button>'+
+   '<div class="story-tools"><button type="button" id="editStory" aria-controls="storyDraft" aria-expanded="false">'+icon('edit',16)+'修改建议</button></div>'+
    '<div hidden id="storyDraft"><label>页首标题<input maxlength="40" value="'+esc(result.title)+'" id="storyTitle"></label>'+
    '<label>概述 · 最多 '+limit+' 字<textarea id="storyBody" rows="3" maxlength="'+limit+'">'+esc(result.body)+'</textarea></label>'+
    fields+button('proof','更新预览')+'</div>';
+  AiTools.button(output.querySelector('.story-tools'),'手帐图文',()=>[result.title,[result.body,
+   ...(result.captions||[]).map(c=>[c.text,c.note].filter(Boolean).join('\n'))].join('\n\n')]);
   const brief=$('#storyExcerpt');
   brief.innerHTML='<b>'+esc(result.title)+'</b>'+esc(result.body);
   const form=$('#storyDraft');

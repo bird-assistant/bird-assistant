@@ -207,7 +207,7 @@ function lifeList(){
 function stats(preview=false){
  const total=records().length;
  return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','journal'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
- ${(!preview&&SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+CloudRecords.entry()+row('lib:notes','随手记','','edit')+row('asset:open','我的素材','','image')+(SocialUI.own()?row('ac:days','观鸟足迹','签到与成就','calendar'):'')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
+ ${(!preview&&SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察')}<div class="box">${row('lib:calendar','观察日历','','calendar')+CloudRecords.entry()+row('lib:notes','随手记','','edit')+row('ai:open','千问助手','写作、找鸟与出行','quill')+row('asset:open','我的素材','','image')+(SocialUI.own()?row('ac:days','观鸟足迹','签到与成就','calendar'):'')+row('so:quiz','每日一题',SocialUI.own()?'同步鸟友号':'本机练习','help')}</div>
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
@@ -440,6 +440,7 @@ function privacy(){
   ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。可用用户名或邮箱和密码登录，也可使用微信小程序的一次性连接码。开启保持登录后，本机会加密保存登录凭证，下次打开时自动联网验证。连续 90 天未续期需重新登录。退出或停止联网会清除凭证。不会保存密码。账号资料、私信和临时草稿只在本次会话中保留。手动保存的讨论副本和原始附件在退出账号或发布后仍留在本机，同一账号可以打开或删除。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销微信连接。'],
   ['focus','识别、相机与麦克风','离线识别在本机完成，不读取 GPS。取景器须单独确认才会向识别服务发送鸟类目标裁剪图，最多每两秒一张，拍照或切到后台即停止。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。听写仅在你主动选择时上传录音进行转写。鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
+  ['quill','千问与听写','生成时按选择发送文字、缩图或录音。手帐页缩图会包含页面上可见的文字。页面助手只发送选定的参数、允许的文字和参考摘录。建议需自行核实，不会自动发布。主动保留的文字会进入本机存储及本机备份。'],
   ['journal','手帐素材','手帐和观察可共用照片，删除最后一份引用后才移除副本。导入的音视频原文件副本可能含有元数据。整页导出会包含页面上所有可见文字。'],
   ['lock','谁能看到手帐？','同一系统用户下，能打开羽迹的人都能查看手帐。卸载或清除应用数据会丢失本机记录，请提前导出重要内容。'],
   ['share','保存到其他位置的文件','另存的原始 JPEG 可能含有相机元数据。原图、导出的图片和发给其他应用的副本不会随手帐删除。']
@@ -639,6 +640,7 @@ function act(action){
  if(key==='bk')return Reading.act(arg);
  if(key==='netbook')return OnlineBooks.act(arg);
  if(key==='trip')return TripPicker.act(arg);
+ if(key==='ai')return AiTools.act(arg);
  if(key==='memo')return Notebook.act(arg);
  if(key==='backup')return CloudShelf.act(arg);
  if(key==='shelf')return Shelf.act(arg);

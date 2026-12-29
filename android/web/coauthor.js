@@ -182,6 +182,7 @@ const Coauthor=(()=>{
     '<p>AI 生成，可自行修改。使用后仍需预览和提交。</p>';
    const a=q('#suggestTitle'),b=q('#suggestBody');
    a.value=result.title;b.value=result.body;
+   AiTools.button(d.body,'帖子帮写',()=>[a.value,b.value]);
    const check=()=>q('#postChecks').innerHTML=warn(readings(original.join('\n'),a.value+'\n'+b.value));
    a.oninput=b.oninput=check;check();d.top();
    actions(['修改要求',()=>{

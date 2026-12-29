@@ -311,6 +311,10 @@ final class SocialSessionTest {
         String draft="{\"version\":3,\"requestId\":\"c94e917e2c88db4d26ab07b07585ef89\",\"includeText\":true,\"allowPageLayout\":false,\"instructions\":\"按观察顺序叙述。只修改正文，保留原文事实与不确定性。不要虚构鸟种、数量、地点或天气。\",\"page\":{\"style\":\"nature\",\"ratio\":\"3:4\",\"variant\":1,\"paper\":\"botanical\",\"background\":\"#f5efdf\"},\"goal\":{\"task\":\"story\",\"maxBodyChars\":240,\"keepTypography\":true},\"elements\":[{\"id\":\"passage\",\"type\":\"text\",\"role\":\"text\",\"text\":\"清晨，荷塘边两只白鹭在吃东西。\",\"titleStyle\":{\"font\":\"hand\",\"fontSize\":47},\"bodyStyle\":{\"font\":\"hand\",\"fontSize\":36}}],\"context\":{\"notes\":\"\",\"pages\":[{\"id\":\"page-1\",\"number\":1,\"text\":\"先见到两只白鹭。\"}]}}";
         check(client.call("prose",draft,gen).getJSONArray("changes").getJSONObject(0).getString("body").equals("两只白鹭觅食。"),"text proposal");
         JSONObject payload=new JSONObject().put("owner",client.member());
+        for(String checkOp:new String[]{"tripCaps","findCaps"}){
+            JSONObject info=client.call(checkOp,payload.toString(),gen);
+            check(info.getInt("version")==1&&info.getBoolean("configured")&&!info.getString("model").isEmpty(),"read "+checkOp);
+        }
         JSONObject caps=client.call("writingCaps",payload.toString(),gen);
         check(caps.getBoolean("configured") && caps.getInt("editorGoalVersion")==1,"writing capability check");
         JSONObject page=new JSONObject(draft).put("requestId","edit-12345678-abcdef12");

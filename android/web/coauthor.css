@@ -114,3 +114,21 @@
 #plan .plan-preview>span{display:none;filter:none}
 #plan:not(.enlarged) .plan-preview>span{top:auto;left:auto;position:absolute;right:9px;bottom:8px;font-size:19px;color:#fff;line-height:1;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#12342dcf}
 #plan .plan-preview{position:relative}
+.ai-land{display:flex;width:100%;align-items:center;justify-content:space-between;text-align:left;padding:18px 18px 36px;margin:13px 0 15px;border-radius:20px;background:linear-gradient(95deg,#f9f6eda8,transparent),#f4f2e7 url(reeds.jpg) center bottom/cover no-repeat;color:#143e31}
+.ai-land span{display:block;min-width:0}
+.ai-land svg{flex:none}
+.ai-land strong,.ai-land small{display:block;color:#143e31}
+.ai-land strong{font-size:23px;line-height:1.35;margin:0;text-shadow:0 1px 6px #fff}
+.ai-land small{font-size:14px;margin:4px 0;line-height:1.45;text-shadow:0 1px 6px white}
+.ai-hub .box{margin:0}
+.ai-hub .cell{min-height:64px}
+.ai-hub .cell small{font-size:13px;line-height:1.45;white-space:normal}
+.ai-note{font-size:14px;color:var(--sub);line-height:1.65;margin:14px 3px}
+.ai-check{background:var(--paper);border:1px solid var(--line);padding:15px;border-radius:18px;margin:14px 0;overflow-wrap:anywhere}
+.ai-check h3{font-size:17px;margin:0 0 7px}
+.ai-config{display:flex;align-items:center;justify-content:space-between;font-size:14px;padding:8px 0;border-top:1px solid var(--line)}
+.ai-config b{margin-left:12px;max-width:58%;text-align:right;color:var(--green);font-size:14px}
+.ai-check p{margin:8px 0 2px;line-height:1.7}
+.keep-answer{min-height:44px;color:var(--green);font-size:14px;display:flex;align-items:center;justify-content:center;background:none}
+.keep-answer svg{margin-right:5px}
+.story-tools{display:flex;align-items:center;justify-content:space-between}

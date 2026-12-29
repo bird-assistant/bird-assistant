@@ -134,7 +134,7 @@ const AiTools=(()=>{
   if(key==='forum')return SocialUI.act('compose');
   if(key==='journal'||key==='story'){
    go('journal');
-   if(key==='story')return Studio.act('new');
+   if(key==='story')return Studio.act('new.story');
    return;
   }
   if(key==='trip'||key==='find'){Atlas.enter();return Atlas.act(key==='trip'?'advisor':'finder');}

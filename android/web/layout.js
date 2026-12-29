@@ -6,7 +6,7 @@ const Layout=(()=>{
  let current;
  function release(){current=null;}
  const button=(id,label,css='secondary')=>btn('sd:plan.'+id,label,css);
- function open(book,commit,ratios){
+ function open(book,commit,ratios,story=false){
   const leaf=P.journalPageDocument(book),photos=leaf.elements.filter(e=>e.type==='photo');
   const state={book,leaf,photos,commit,pending:0,run:0,choice:null,answer:null,ratios,ratio:book.ratio};
   current=state;
@@ -52,6 +52,10 @@ const Layout=(()=>{
     note('发送封面全部缩图和要求。每张照片各写一页，应用前可预览。');
    }else note('仅生成当前页面的建议，发送所选缩图与要求。');
   };
+  if(story&&$('#expandStory')){
+   $('#expandStory').checked=true;
+   $('#expandStory').dispatchEvent(new Event('change'));
+  }
   preview(state,leaf);
  }
  const live=s=>current===s&&s.root.isConnected;

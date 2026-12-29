@@ -81,7 +81,18 @@ def run(browser,w,h,dark):
             tap('ai:'+act)
             p.wait_for_selector(target)
             assert not p.locator('.ai-hub').count() and not errors,errors
-            if act in ('story','find'):tap('close')
+            if act=='story':
+                tap('sd:create')
+                assert p.locator('#bookTitle').count()
+                ev("patch({records:['mandarin-water.jpg','common-kingfisher.jpg'].map((photo,i)=>({photo,id:'d'+i,name:'鸟种'+i,date:'2026-09-27',width:900,height:600}))})")
+                tap('close');tap('user');tap('ai:open');tap('ai:story')
+                tap('sd:check.1');tap('sd:check.0');shot('selection')
+                assert p.inner_text('#kit-count')=='2 / 4'
+                tap('sd:create');p.wait_for_selector('#proof[data-ready=yes]')
+                assert p.is_checked('#expandStory') and ev("!logOps.some(([op])=>op==='journalAI')")
+                assert 'kingfisher' in p.locator('.plan-photos img').first.get_attribute('src')
+                shot('start');tap('close')
+            if act=='find':tap('close')
             if act=='trip':ev('FieldPages.pop(true,true)')
             ev("go('user',true)")
             tap('ai:open')

@@ -32,9 +32,10 @@ for(const id of units){
   if(id==='journal-render'){
     // Canvas uses Android WebView font faces instead of mini-program vector outlines.
     s=cut(s,'  const outlines=','  const ctx=')
+      .replace('import {loadCanvasImage}', 'import {loadCanvasImage,warmJournal}')
       .replace(/^import .*from '\.\/journal-(glyphs|art)';/gm,'')
       .replace(/^  if\(.*await prepareOrnaments\(\);/m,
-       "  const paint=null, fontJob=prepareJournalFonts(d), fontsReady=await fontJob;")
+       "  warmJournal(canvas,d); const paint=null, fontJob=prepareJournalFonts(d), fontsReady=await fontJob;")
   }
   put(id,s)
 }

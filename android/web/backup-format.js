@@ -35,6 +35,7 @@ const BackupFormat=(()=>{
    const item={id:r.id,name:r.name,latin:r.latin,date:r.date,place:r.place,note:r.note,
     fav:!!r.fav,photo:asset(r.photo),theme:r.theme,point:r.point,width:r.width,height:r.height,
     sourceWidth:r.sourceWidth,sourceHeight:r.sourceHeight,sourcePhoto:asset(r.sourcePhoto)};
+   if(r.identification)item.identification=r.identification;
    if(r.sound){
     const {src,startMs,endMs,durationMs,bird}=r.sound;
     item.sound={src:asset(src),startMs,endMs,durationMs,bird};item.adoptedSound=!!r.adoptedSound;

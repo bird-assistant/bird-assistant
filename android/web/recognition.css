@@ -55,3 +55,37 @@
 .rec-weak summary{min-height:46px;padding:12px 2px;color:var(--green);font-size:15px;line-height:1.45;cursor:pointer}
 .rec-weak summary:focus-visible{outline:2px solid var(--green);outline-offset:-2px;border-radius:10px}
 .rec-weak>button:last-child:not(.cell){color:var(--green);font-weight:600;margin:auto}
+
+.rec-live{position:relative;display:flex;align-items:flex-start;justify-content:space-between;text-align:left;padding:20px 21px;width:100%;min-height:168px;overflow:hidden;background:linear-gradient(90deg,#0b2d25e8,#17392f80 36%,transparent 68%),url(common-kingfisher.jpg) center 36%/cover;color:white;border-radius:22px;box-shadow:0 6px 18px #122c2714}
+.rec-live small,.rec-live b,.rec-live em{display:block;color:white}
+.rec-live small{display:flex;align-items:center;font-size:13px;letter-spacing:.08em}
+.rec-live small svg{margin-right:7px;color:#ffe2a1}
+.rec-live b{font:700 26px/1.45 serif;margin:28px 0 3px}
+.rec-live em{font:400 13px/1.5 sans-serif}
+.rec-live i{display:grid;place-items:center;align-self:flex-end;width:42px;height:42px;color:#194035;background:#fff6db;border-radius:50%}
+[data-page=focus] .rec-inputs button{border:0;background:var(--pale);min-height:52px;font-size:14px}
+[data-page=focus] .rec-inputs{margin-top:10px;grid-gap:9px}
+[data-page=focus] .enc-entry-card{margin-top:10px}
+[data-page=focus] .enc-entry-card .cell{border:1px solid var(--line)}
+.rec-stage{border-radius:16px;background:var(--pale);position:relative}
+.rec-stage.rec-loading:after{content:"正在读取照片…";position:absolute;pointer-events:none;color:var(--sub);font-size:14px}
+.rec-source{margin:4px 0;color:var(--green);font-size:13px}
+.rec-tools{margin:4px 0}
+.rec-tools button{min-height:44px}
+.rec-option{display:flex;align-items:center;background:var(--paper);margin-top:8px;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.rec-option button.cell{flex:1;min-width:0;margin:0;padding:10px 8px;box-shadow:none;border:0;font-size:16px}
+.rec-option .cell .body{min-width:0;line-height:1.36}
+.rec-option .cell small{line-height:1.42;font-size:12px}
+.rec-option .cell img,.rec-plain{flex:none;width:48px;height:52px;object-fit:cover;border-radius:10px;margin-right:10px}
+.rec-plain{display:grid;place-items:center;color:var(--green);background:var(--pale)}
+.rec-score{font-size:13px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--green)}
+.rec-option>button:last-child{border-left:1px solid var(--line);border-radius:0;min-width:46px;min-height:48px;flex:none;font-size:13px;padding:4px 8px;color:var(--green)}
+.rec-saved{margin-top:14px;border-radius:16px;padding:0 15px;background:var(--paper);border:1px solid var(--line)}
+.rec-saved summary{min-height:48px;padding:12px 0;color:var(--green);font-weight:bold}
+.rec-saved>div{padding:12px 0;border-top:1px solid var(--line);margin-top:12px}
+.rec-saved>small:last-child{margin-bottom:12px}
+.rec-saved p{display:flex;align-items:center;justify-content:space-between;margin-top:8px;color:var(--text)}
+.rec-saved p b{flex:none;color:var(--green)}
+@media(min-width:540px){.rec-live{min-height:218px;padding:28px}.rec-live b{margin-top:52px;font-size:30px}}
+@media(max-width:354px){.rec-live{min-height:150px;padding:15px}.rec-live b{font-size:23px}.rec-option .cell img,.rec-plain{width:38px;height:46px;margin-right:6px}}
+@media(orientation:landscape) and (min-width:560px){.rec-layout{column-gap:14px}.rec-visual{margin-right:6px}.rec-option button.cell{padding:8px}.rec-plain,.rec-option .cell img{width:40px;height:44px;margin-right:6px}}

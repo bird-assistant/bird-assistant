@@ -29,6 +29,17 @@ const Transfer=(()=>{
     note:text(r.note),fav:!!r.fav,photo:path(r.photo),point:point(r.point),theme:[0,1,2].includes(r.theme)?r.theme:0};
    if(r.sourcePhoto)n.sourcePhoto=path(r.sourcePhoto);
    for(const key of ['width','height','sourceWidth','sourceHeight'])if(Number.isInteger(r[key])&&r[key]>0&&r[key]<=50000)n[key]=r[key];
+   if(r.identification){
+    const ev=r.identification;
+    check(Array.isArray(ev.groups)&&ev.groups.length<=16);
+    n.identification={model:text(ev.model).slice(0,96),groups:ev.groups.map(g=>{
+     check(['自动定位','手动选框','画面中央'].includes(g.kind)&&Array.isArray(g.results)&&g.results.length<=3);
+     return {kind:g.kind,name:text(g.name).slice(0,100),results:g.results.map(x=>{
+      check(Number.isInteger(x.score)&&x.score>=0&&x.score<=255);
+      return {name:text(x.name).slice(0,100),latin:text(x.latin).slice(0,120),score:x.score};
+     })};
+    })};
+   }
    if(r.sound){
     const {src,startMs,endMs,durationMs,bird}=r.sound;
     check(src&&[startMs,endMs,durationMs].every(Number.isSafeInteger)&&startMs>=0&&endMs>startMs&&endMs<=durationMs);
@@ -90,7 +101,7 @@ const Transfer=(()=>{
   }
   function trip(t){
    check(t&&Array.isArray(t.done)&&t.done.length<100&&t.done.every(x=>typeof x==='boolean'));
-   return {where:text(t.where),date:text(t.date),point:point(t.point),goal:text(t.goal),done:t.done};
+   return {...Itinerary.options(t),where:text(t.where),date:text(t.date),point:point(t.point),goal:text(t.goal),done:t.done};
   }
   check(incoming.format===1&&Array.isArray(incoming.stars));
   const out={format:1,stars:incoming.stars.filter(i=>Number.isInteger(i)&&i>=0&&i<birds.length),

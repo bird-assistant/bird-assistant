@@ -192,7 +192,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.23.apk"
+    out = B/"Yuji-0.5.25.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

@@ -1495,7 +1495,7 @@ const Atlas=(()=>{
   const current=page==='plan'?planForm():null;
   const keep=current||data.plan;
   const same=!!(keep&&keep.point&&a.p&&distance(keep.point,a.p)<.01);
-  planDraft={date:a.date||(same&&keep.date)||dateNow(),where:(a.place||coords(a.p)).slice(0,60),
+  planDraft={...Itinerary.options(a),date:a.date||(same&&keep.date)||dateNow(),where:(a.place||coords(a.p)).slice(0,60),
    goal:(a.name||'').slice(0,80),point:a.p,done:current?current.done:same?keep.done:[]};
   if(current)planDraft.baseline=planBaseline;
   go('plan');
@@ -1739,7 +1739,7 @@ const Atlas=(()=>{
    }
    case 'markPlan':{
     const pl=places()[i];if(!pl)return;
-    planDraft={...(data.plan||{done:[]}),date:(data.plan&&data.plan.date)||dateNow(),where:pl.name.slice(0,60),goal:(data.plan&&data.plan.goal)||'',point:pl.p};
+    planDraft={done:data.plan?data.plan.done:[],date:(data.plan&&data.plan.date)||dateNow(),where:pl.name.slice(0,60),goal:(data.plan&&data.plan.goal)||'',point:pl.p};
     return go('plan');
    }
    case 'toggleBookmarks':if(patch({showBookmarks:!bookmarksOn()}))refresh();return;
@@ -1789,7 +1789,7 @@ const Atlas=(()=>{
     if(spot&&distance(p,spot.p)<.01&&spot.name)text=spot.name;
     if(mode==='memo'&&!Notebook.setPoint(p,text.slice(0,64)))return;
     if(mode==='edit'&&!draft({point:p,place:text.slice(0,64)}))return;
-    if(mode==='plan')Object.assign(planDraft,{point:p,where:text.slice(0,60),consult:planDraft.afterChoice});
+    if(mode==='plan')Object.assign(planDraft,{route:null,time:null,point:p,where:text.slice(0,60),consult:planDraft.afterChoice});
     mode='';return back();
    }
    case 'locate':if(waiting){

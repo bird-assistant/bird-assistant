@@ -165,8 +165,13 @@ with sync_playwright() as engine:
     assert ev("!!$('#folio.down')&&!$('#folio.bin-ready')")
     touch('Move',(x,y+210));shot('down')
     assert ev("!!$('#folio.bin-ready')&&$('.catcher').dataset.frame==='6'")
-    touch('Move',(x,y+40));assert ev("!$('#folio.bin-ready')&&$('.catcher').dataset.frame==='0'")
-    touch('Move',(x,y+210));touch('End')
+    # CDP acknowledges a dispatched touch before the next pointermove may run.
+    # Verify both the retracted pose and the new intent before lifting.
+    touch('Move',(x,y+40))
+    p.wait_for_function("()=>!$('#folio.bin-ready')&&$('.catcher').dataset.frame==='0'",timeout=800)
+    touch('Move',(x,y+210))
+    p.wait_for_function("()=>!!$('#folio.bin-ready')&&$('.catcher').dataset.frame==='6'",timeout=800)
+    touch('End')
     wait('[data-act="sd:dropBook"]');shot('delete')
     assert ev("!!$('.catch-review .perched')&&!$('.gulp')")
     assert ev("document.body.classList.contains('deck-away')")

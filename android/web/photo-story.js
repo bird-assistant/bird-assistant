@@ -4,7 +4,7 @@
 const PhotoStory=(()=>{
  const P=PaperKit;
  function canExpand(book,leaf,photos){
-  return P.journalPages(book).length===1&&photos.length>0&&photos.length<=4&&P.managedPage(leaf);
+  return photos.length>0&&photos.length<=4&&StoryBook.canExpand(book,leaf);
  }
  function brief(s,picks,prompt,expand){
   if(expand&&(!canExpand(s.book,s.leaf,s.photos)||picks.length!==s.photos.length))
@@ -65,19 +65,10 @@ const PhotoStory=(()=>{
   const source=P.copy(s.leaf);
   if(expand){
    if(!s.answer.expand||!canExpand(s.book,s.leaf,s.photos))throw Error('封面已变化，请重新生成。');
-   // Inner pages exist only in the detached proof. Use the original photos
-   // in source order, never the possibly different order in the reply.
-   const pages=P.journalPages(s.book);
-   for(const photo of s.photos){
-    const caption=result.captions.find(c=>c.id===photo.id);
-    if(!caption||!caption.text.trim())throw Error('请保留每张照片的图注。');
-    const inner=P.makeJournal([{src:photo.src,width:photo.iw,height:photo.ih,persisted:true,label:''}],
-     caption.text,s.leaf.ratio,result.design.style);
-    inner.elements=inner.elements.filter(e=>!e.photoId);
-    if(!P.composePage(inner,{},true))throw Error('这一页放不下，请缩短图注。');
-    pages.push(P.journalPages(inner)[0]);
-   }
-   Object.assign(source,{version:2,pages,activePageId:pages[0].id,coverPageId:pages[0].id});
+   // Only initialize new pages or fill untouched starter pages.
+   // Text fitting happens before the cover can be committed.
+   const {next}=StoryBook.expand(s.book,s.leaf,s.answer);
+   Object.assign(source,{version:2,pages:next.pages,activePageId:next.activePageId,coverPageId:next.coverPageId});
   }
   const context={docId:source.id,pageId:P.journalPageId(source),before:P.journalFingerprint(source),
    destination:'overview',placement:0,includeTitle:!!result.title.trim(),includeCaptions:true,

@@ -85,7 +85,7 @@ const Studio=(()=>{
   createForm();
  }
  function remember(){
-  startForm={story:startForm.story,title:$('#bookTitle').value,style:+$('#bookStyle').value,ratio:+$('#bookRatio').value};
+  startForm={story:startForm.story,separate:!!$('#bookSeparate')&&$('#bookSeparate').checked,title:$('#bookTitle').value,style:+$('#bookStyle').value,ratio:+$('#bookRatio').value};
  }
  const pickLimit=()=>startForm&&startForm.story?4:6;
  function createForm(){
@@ -96,10 +96,23 @@ const Studio=(()=>{
    '<div class="kit-pair">'+select('bookStyle','风格',['自然手记','摄影杂志','简约图鉴'],startForm.style)+select('bookRatio','画幅',ratioList,startForm.ratio)+'</div>'+
    b('gallery','从相册添加','secondary top','image')+
    (rows.length?section('选择照片','<small id="kit-count">'+albumSelection.length+' / '+pickLimit()+'</small>')+
-    '<div class="kit-picks">'+rows.map((r,i)=>'<button data-act="sd:check.'+i+'" aria-pressed="'+albumSelection.includes(r.id)+'"><img loading="lazy" src="'+esc(r.photo)+'"><span>'+esc(r.name)+'</span></button>').join('')+'</div>':'')+
-   b('create',story?'建立封面，预览排版':'开始创作','primary top','edit'));
+    '<div class="kit-picks">'+rows.map((r,i)=>'<button data-act="sd:check.'+i+'" aria-pressed="'+albumSelection.includes(r.id)+'"><img loading="lazy" decoding="async" src="'+esc(tileSource(r.photo))+'"><span>'+esc(r.name)+'</span></button>').join('')+'</div>':'')+
+   (story?b('create','建立封面，预览排版','primary top','edit'):
+   '<label class="book-split"><input type="checkbox" id="bookSeparate" '+(startForm.separate?'checked':'')+'><span>封面后每张照片单独一页<small id="bookPages"></small></span></label>'+
+   '<div class="pairs top">'+b('create','开始创作','primary','edit')+b('composeAI','预览 AI 排版','secondary','quill')+'</div>'));
+  if(!story)$('#bookSeparate').onchange=pageHint;
+  pageHint(rows);
  }
- function create(){
+ function pageHint(items){
+  const n=albumSelection.length;
+  if($('#bookPages'))$('#bookPages').textContent=n?($('#bookSeparate').checked?'共 '+(n+1)+' 页 · 每张照片有独立内页':'单页手帐 · 已选 '+n+' 张照片'):'选择照片后按点选顺序排版';
+  const rows=Array.isArray(items)?items:[...picks,...photoAssets()];
+  document.querySelectorAll('[data-act^="sd:check."]').forEach((el,i)=>{
+   const pos=albumSelection.indexOf(rows[i].id);
+   if(pos<0)delete el.dataset.order;else el.dataset.order=pos+1;
+  });
+ }
+ function create(plan=false){
   const items=albumSelection.map(id=>picks.find(r=>r.id===id)||byId(id)).filter(Boolean);
   const story=startForm.story;
   if(story&&(!items.length||items.length>4))return toast('请先选择 1 至 4 张照片');
@@ -114,10 +127,12 @@ const Studio=(()=>{
    d.elements=d.elements.filter(e=>e.id===d.headingId);
    const h=d.elements[0];h.text='';h.titleSize=56;delete h.maxLines;P.fit(d);
   }
-  doc=d;
+  const separate=!!$('#bookSeparate')&&$('#bookSeparate').checked&&!!items.length;
+  try{doc=separate?StoryBook.build(d,assets,title,d.ratio,d.style):d;}
+  catch(e){toast(e.message);return;}
   if(updateBook()){
    closeSheet();launch(doc,'studio');
-   if(story)editorActions('layout',0,'story');
+   if(story||plan)editorActions('layout',0,story||separate?'story':'');
   }
  }
  function portal(){return Deck.html();}
@@ -922,9 +937,9 @@ const Studio=(()=>{
    else if(albumSelection.length<pickLimit())albumSelection.push(id);
    else return toast('最多选择 '+pickLimit()+' 张照片');
    $('[data-act="sd:check.'+arg+'"]').setAttribute('aria-pressed',albumSelection.includes(id));
-   $('#kit-count').textContent=albumSelection.length+' / '+pickLimit();return true;
+   $('#kit-count').textContent=albumSelection.length+' / '+pickLimit();pageHint();return true;
   }
-  if(key==='create'){create();return true;}
+  if(key==='create'||key==='composeAI'){create(key==='composeAI');return true;}
   if(key==='resized'){
    const input=$('#edgeSize'),value=n('edgeSize');
    if(!Number.isInteger(value)||value<1||value>Number(input.max)){

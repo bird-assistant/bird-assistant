@@ -22,6 +22,22 @@ public final class Main extends Activity {
     static final String APP="https://appassets.androidplatform.net/";
     static final String PHOTO="[a-f0-9-]{36}\\.(jpg|png|webp)";
     static final int SELECT=31,CAMERA=32,EXPORT=33, FINDER=34, PERMIT=35;
+    private final PhotoTiles tiles=new PhotoTiles(4*1024*1024);
+    private static byte[] tile(File file)throws IOException{
+        Bitmap bitmap=null;
+        try{
+            bitmap=ImageDecoder.decodeBitmap(ImageDecoder.createSource(file),(decoder,info,src)->{
+                int[] size=PhotoTiles.dimensions(info.getSize().getWidth(),info.getSize().getHeight());
+                decoder.setTargetSize(size[0],size[1]);
+                decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
+            });
+            ByteArrayOutputStream out=new ByteArrayOutputStream();
+            if(!bitmap.compress(bitmap.hasAlpha()?Bitmap.CompressFormat.PNG:Bitmap.CompressFormat.JPEG,82,out))
+                throw new IOException();
+            return out.toByteArray();
+        }catch(OutOfMemoryError ex){throw new IOException("Thumbnail unavailable");}
+        finally{if(bitmap!=null)bitmap.recycle();}
+    }
     private String requested;
     private Clips.Player playback;
     private MediaReview review;
@@ -199,6 +215,10 @@ public final class Main extends Activity {
                         String mime=MimeTypeMap.getSingleton().getMimeTypeFromExtension(path.substring(path.lastIndexOf('.')+1));
                         return response(mime==null?"image/jpeg":mime,new FileInputStream(f));
                     }
+                    if(!req.isForMainFrame()&&path.matches("tile/"+PHOTO)){
+                        byte[] bytes=tiles.read(new File(getFilesDir(),path.substring(5)),Main::tile);
+                        return response(bytes[0]==(byte)0x89?"image/png":"image/jpeg",new ByteArrayInputStream(bytes));
+                    }
                     if(path.matches("local/"+PHOTO))
                         return response(path.endsWith(".png")?"image/png":path.endsWith(".webp")?"image/webp":"image/jpeg",new FileInputStream(new File(getFilesDir(),path.substring(6))));
                     if(path.matches("encounter/"+EncounterStore.PHOTO_SOURCE))
@@ -243,10 +263,11 @@ public final class Main extends Activity {
         films.stop();online=false;stream.destroy();social.detach();
         hub.close();terrain.shutdownNow();cells.shutdownNow();sightings.shutdownNow();internet.shutdownNow();worker.execute(this::releaseModels);worker.shutdown();
         view.removeJavascriptInterface("Field");
-        view.destroy();super.onDestroy();
+        tiles.clear();view.destroy();super.onDestroy();
     }
     @Override public void onTrimMemory(int level){
         super.onTrimMemory(level);
+        if(level>=TRIM_MEMORY_RUNNING_LOW)tiles.clear();
         if(!worker.isShutdown()&&level>=TRIM_MEMORY_RUNNING_LOW) worker.execute(this::releaseModels);
     }
     private String capturePermissionsJson(){
@@ -1023,6 +1044,7 @@ public final class Main extends Activity {
                 }catch(Exception ex){shelfBusy=false;event("shelfDone","failed");}
             });
         }
+        @JavascriptInterface public boolean photoTiles(){return true;}
         @JavascriptInterface public void remove(String path){
             if(path!=null&&path.startsWith("local/")&&privateMedia(path.substring(6))) {
                 synchronized(Main.this){

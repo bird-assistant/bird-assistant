@@ -1,5 +1,25 @@
 const cache=new Map()
-export function clearImages(){cache.clear()}
+export function clearImages(){cache.clear();warming.clear()}
+// Fetch the first few prints while fonts and paper textures prepare.
+// Keep the same source allowlist, eight-entry cache and normal paint order.
+const warming=new Set()
+export function warmJournal(canvas,d){
+  const files=new Set()
+  if(d.backgroundImage)files.add(d.backgroundImage.src)
+  for(const item of d.elements){
+    if(files.size>=3)break
+    if(item.type==='photo')files.add(item.src)
+  }
+  for(const src of files){
+    if(!src||warming.size>=3)break
+    const job=loadCanvasImage(canvas,src)
+    if(!warming.has(job)){
+      warming.add(job)
+      const release=()=>warming.delete(job)
+      job.then(release,release)
+    }
+  }
+}
 export function loadCanvasImage(canvas,src){
   if(/^\/assets\/icons\//.test(src)){
     const tile=document.createElement('canvas')
@@ -17,7 +37,7 @@ export function loadCanvasImage(canvas,src){
   else task=new Promise((resolve,reject)=>{
     const image=new Image()
     image.onload=()=>resolve(image)
-    image.onerror=()=>{cache.delete(path);reject(Error('找不到图片，请更换素材'))}
+    image.onerror=()=>{if(cache.get(path)===task)cache.delete(path);reject(Error('找不到图片，请更换素材'))}
     image.src=path
   })
   cache.set(path,task)

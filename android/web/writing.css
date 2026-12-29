@@ -28,3 +28,6 @@ body.writing-open{overflow:hidden}
 .ask-starters button{background:var(--pale);border-radius:14px;margin:2px 0}
 .writing-ref mark{color:var(--green);background:var(--pale);font-weight:700;text-decoration:underline}
 @media(max-width:350px){.ask-starters button{font-size:13px;padding:0 5px}}
+
+.writing[aria-busy=true] .writing-status{color:var(--green);background:var(--pale);padding:9px 12px;border-radius:12px;font-size:13px}
+.elapsed-time{font-variant-numeric:tabular-nums;white-space:nowrap}

@@ -23,7 +23,10 @@ const Coauthor=(()=>{
   const q=sel=>box.querySelector(sel);
   let serial=0;
   function valid(){return Writing.valid(s)&&guard();}
-  function status(msg){s.status.textContent=msg;}
+  function status(msg){
+   s.status.textContent=msg;
+   if(msg&&msg.includes('正在'))waitingTime(s.status);
+  }
   function actions(...pairs){
    ribbon.innerHTML='';
    for(const [label,fn,primary] of pairs){

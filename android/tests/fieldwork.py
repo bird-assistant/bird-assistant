@@ -105,7 +105,7 @@ with sync_playwright() as pw:
   ev("patch({plan:{point:[39.98731,116.3321],where:'测试地址勿上传',date:dateNow(),goal:'鸳鸯',done:[]}});go('plan',true)")
   click('desk:trip');wait('#ask-trip');assert ev("!logOps.some(([op])=>op==='tripPlan')")
   click('desk:ask');wait('.desk-hours');shot('advice')
-  assert ev("""()=>{const x=logOps.find(([k])=>k==='tripPlan')[1];return x.latitude===40&&x.longitude===116.3&&!JSON.stringify(x).includes('测试地址')}""")
+  assert ev("""()=>{const x=logOps.find(([k])=>k==='tripPlan')[1];return x.latitude===40&&x.longitude===116.3&&x.species===''&&x.question.includes('鸳鸯')&&!JSON.stringify(x).includes('测试地址')}""")
   ime('#ask-trip','按照上面的建议，能不能减少步行距离？'*5);click('desk:ask');p.wait_for_function("logOps.some(([k,x])=>k==='tripPlan'&&x.parentTurn)")
   click('close');assert p.input_value('#where')=='测试地址勿上传'
   ev("""()=>{netPage=publicSample.id;network[netPage]={...publicSample,identificationHelp:true,poll:samplePoll};go('post',true)}""")

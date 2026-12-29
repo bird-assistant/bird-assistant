@@ -94,3 +94,8 @@
  .rec-live{padding:16px 22px;min-height:146px;background-position:center 22%}
  .rec-live b{font-size:24px;margin:18px 0 3px}
 }
+
+.rec-stage{position:relative}
+.rec-stage.rec-failed:after{content:'照片未能读取，请重新选择或手动记录';position:absolute;max-width:88%;padding:8px 12px;border-radius:12px;color:var(--text);background:var(--paper);text-align:center;font-size:13px;pointer-events:none}
+.rec-cloud .review-in-flight{color:var(--green);font-variant-numeric:tabular-nums;line-height:1.6}
+.rec-option button:active,.rec-inputs button:active{background:var(--pale)}

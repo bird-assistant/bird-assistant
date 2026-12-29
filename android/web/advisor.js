@@ -231,6 +231,7 @@ const Advisor=(()=>{
   f.get('.ad-prompts').hidden=on;
   if(on)f.get('.ad-state').innerHTML='<div class="ad-question">'+esc(f.input.value)+'</div>'+
    '<div class="ad-wait">'+icon('leaf')+'<div>正在查询鸟讯和天气<small>可点右下角停止等待，问题会保留。</small></div></div>';
+  if(on)waitingTime(f.get('.ad-wait small'));
  }
  function save(f){
   const s=f.s;if(!me()||s.owner!==me())return;

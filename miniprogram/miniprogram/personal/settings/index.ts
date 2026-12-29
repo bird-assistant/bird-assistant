@@ -17,7 +17,7 @@ Page({
     themeError:'',writingRoute:'在线写作服务',localWritingAvailable:false,localWritingSelected:false,tripReady:false,tripChecking:false,tripStatus:'',displayCacheInfo:{files:0,kilobytes:0},
     speechReady:false,speechChecking:false,speechStatus:'',
     guideCacheInfo:null as {files:number;kilobytes:number}|null,guideCacheError:'',guideCacheNotice:'',
-    storageKB:0,fileStorage:null as Awaited<ReturnType<typeof fileStorageInfo>>|null,fileStorageBusy:false,fileStorageError:'',
+    storageKB:null as number|null,fileStorage:null as Awaited<ReturnType<typeof fileStorageInfo>>|null,fileStorageBusy:false,fileStorageError:'',
     cacheInfo:null as PreviewCacheInfo|null,cacheError:'',cacheNotice:'',writingChecking:false,writingStatus:'',writingReady:false,
   },
   _visible:false,_fileStorageToken:0,_tripCheck:0,_writingCheck:0,_speechCheck:0,
@@ -57,7 +57,9 @@ Page({
   refreshSettings(){
     const displayCacheInfo=displayMediaCacheInfo();this.setData({displayCacheInfo,avatarSize:this.cacheSizeLabel(displayCacheInfo.kilobytes),writingRoute:writingConnectionName(),localWritingAvailable:wx.getDeviceInfo?.().platform==='devtools',localWritingSelected:usesLocalWriting()});
     try{const guideCacheInfo=publicGuideCacheInfo();this.setData({guideCacheInfo,guideSize:this.cacheSizeLabel(guideCacheInfo.kilobytes),guideCacheError:''});}catch(error){this.setData({guideCacheInfo:null,guideCacheError:errorText(error)});}
-    try{const cacheInfo=previewCacheInfo();this.setData({storageKB:wx.getStorageInfoSync().currentSize,cacheInfo,cacheSize:this.cacheSizeLabel(cacheInfo.kilobytes),cacheError:''});}
+    try{const size=wx.getStorageInfoSync().currentSize;this.setData({storageKB:Number.isFinite(size)?size:null});}
+    catch{this.setData({storageKB:null});}
+    try{const cacheInfo=previewCacheInfo();this.setData({cacheInfo,cacheSize:this.cacheSizeLabel(cacheInfo.kilobytes),cacheError:''});}
     catch(error){this.setData({cacheInfo:null,cacheError:errorText(error)});}
   },
   appearanceSettings(){navigate({url:'/personal/appearance/index'});},

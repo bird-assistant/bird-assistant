@@ -4,10 +4,10 @@ const Migration=(()=>{
   const signed=!!SocialUI.memberId();
   const choice=(op,glyph,title,note)=>'<button class="move-choice" data-act="move:'+op+'"><i>'+icon(glyph,21)+'</i><span><b>'+title+'</b><small>'+note+'</small></span><em aria-hidden="true">›</em></button>';
   sheet('从微信迁移','',
-   '<div class="move-cover"><small>微信小程序　→　羽迹</small><b>把观察带到新设备</b><span>原件留在微信，核对后再导入。</span></div>'+
-   '<div class="move-guide"><b>带走本机资料</b><p>小程序「我的 → 迁移到安卓」导出 .birdbackup，发给自己的文件传输助手，保存到「下载」。旧版可从「本机备份与恢复」导出，记得勾选私人观察。</p>'+
+   '<div class="move-cover"><small>羽迹　/　微信迁移</small><b>把手帐带到新设备</b><span>原件留在微信，本机已有资料保留。</span></div>'+
+   '<div class="move-guide"><b>从电脑或微信导入</b><ol class="move-steps"><li>在小程序「我的 → 迁移到安卓」选资料，扫码传到电脑或生成文件。</li><li>把核验好的 .birdbackup 复制到手机「下载」。分批文件请按序逐份选择。</li><li>核对手帐和观察数量，确认后导入。</li></ol>'+
    btn('move:file','选择备份文件','primary','toDevice')+
-   '<small>离线导入图文和音视频观察、手帐、笔记与收藏地点。</small></div>'+
+   '<small>无需登录。保留电脑副本，导入后到「手帐」逐本核对。</small></div>'+
    choice('cloud','lock','取回私人备份',signed?'查看当前鸟友号的云端副本':'用私人同步码连接，查看云端副本')+
    (signed?choice('account','chat','当前鸟友号','查看账号或切换连接'):
     choice('pair','chat','临时连接鸟友号','一小时 · 用于讨论和消息')+

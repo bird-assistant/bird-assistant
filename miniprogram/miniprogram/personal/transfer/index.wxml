@@ -9,13 +9,13 @@
     <view class="move-hint">请勿转发。使用后请清空剪贴板，切到后台会隐藏此码。</view>
   </view>
   <view wx:else class="move-ticket">
-    <view class="move-name">把观察带到新设备</view>
+    <view class="move-name">把手帐带到新设备</view>
     <view class="move-hint">登录同一鸟友号可以继续讨论。只存在微信里的手帐和照片，需要另行导入。</view>
   </view>
   <view wx:if="{{status}}" class="move-note" role="status">{{status}}</view>
   <view class="move-card">
     <view class="move-title"><art-icon kind="download" size="20"/>带走本机资料</view>
-    <view class="move-body">直接导出文件，不经过业务服务器。先选手帐、观察和笔记，再把文件保存到自己的设备。</view>
+    <view class="move-body">微信空间不足？打开电脑上的 Start-Receiver.cmd，手机和电脑连同一私人 Wi-Fi。下一页扫码，自动分批传输，原件留在微信。</view>
     <button class="primary wide" disabled="{{busy}}" bindtap="file">选择资料并导出</button>
   </view>
   <view class="move-card">

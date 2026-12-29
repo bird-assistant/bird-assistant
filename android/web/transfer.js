@@ -209,10 +209,13 @@ const Transfer=(()=>{
     rows+='<div>'+icon(ico)+'<b>'+label+'</b><small>跳过 '+(book[k].length-added)+'</small><strong>新增 '+added+'</strong></div>';
    }
    if(change.plan)rows+='<div>'+icon('calendar')+'<b>当前出行计划</b><strong>新增 1</strong></div>';
+   const books=book.wechat&&book.books.length?'<details class="move-books"><summary>查看本份手帐 · '+book.books.length+' 本</summary>'+
+    book.books.map((b,i)=>'<div><i>'+String(i+1).padStart(2,'0')+'</i><span>'+esc(b.title||'未命名手帐')+
+     '<small>'+((b.pages||[]).length||1)+' 页　·　'+P.journalMedia(b).length+' 份素材</small></span></div>').join('')+'</details>':'';
    sheet(book.wechat?'核对微信备份':count?'确认导入':'无需导入',
-    book.wechat?'点选要导入的类别。保留本机已有资料和回收站内容。'+(count?'':'当前选择没有新增内容。'):
+    book.wechat?'点选要导入的类别。同编号手帐保留本机版本。分批文件请逐份核对。'+(count?'':'当前选择没有新增内容。'):
      count?'只补回本机缺少的内容。同编号的修改和回收站中的笔记都会保留。':'这份存档里没有可补回的项目。',
-    '<div class="'+(book.wechat?'move-select':'import-list')+'">'+rows+'</div>'+
+    '<div class="'+(book.wechat?'move-select':'import-list')+'">'+rows+'</div>'+books+
     (detached?'<p>'+detached+' 篇笔记缺少对应观察，保留文字并移除失效链接。</p>':'')+(book.warning?'<p>本次跳过'+esc(book.warning)+'。</p>':'')+
     (conflicts.length?'<button class="cell cloud-copy" aria-pressed="'+copies+'" data-act="backup:copies,'+(copies?0:1)+'">'+icon(copies?'check':'plus')+'<span>'+conflicts.length+' 篇同编号笔记有差异<small>'+(copies?'将另存副本，点击改为跳过':'默认跳过，点击另存副本')+'</small></span></button>':'')+(count?'<p class="zip-note">存档可能包含照片、声音和精确地点。仅导入自己保存的可信文件。</p>'+
      '<div class="zip-actions">'+btn('close','取消','secondary')+btn('shelf:adopt','导入 '+count+' 项')+'</div>':''));
@@ -225,10 +228,12 @@ const Transfer=(()=>{
    closeSheet();toast('本机内容已变化，请重新选择文件。');return;
   }
   const {token,next}=current;
+  const added=(next.books||[]).length-(data.books||[]).length;
+  const message=current.book.wechat?'新增 '+added+' 份手帐 · 本机共 '+(next.books||[]).length+' 份':'已补回缺少的内容';
   if(!native.archiveCommit(token,JSON.stringify(next))){
    closeSheet();toast('导入失败，本机资料未变。请检查剩余空间。');return;
   }
-  current=null;data=next;closeSheet();render();toast('已补回缺少的内容');
+  current=null;data=next;closeSheet();render();toast(message);
  }
  return {ready,cancel,accept,review,toggle};
 })();

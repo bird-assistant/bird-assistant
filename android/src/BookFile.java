@@ -90,7 +90,9 @@ final class BookFile {
             if(original&&!account)check(m.getJSONArray("journals").length()==1);
             JSONArray media=m.getJSONArray("media");check(media.length()<=(account?4096:128));
             Set<String> ids=new HashSet<>();
-            int remaining=account?2*MEDIA:MEDIA;
+            // One indivisible desktop journal can exceed the normal 64 MiB cloud batch.
+            // Still bound the input and stream each file into private staging.
+            int remaining=account?224*META:MEDIA;
             for(int i=0;i<media.length();i++){
                 JSONObject entry=media.getJSONObject(i);
                 // Legacy WeChat photo-only archives omitted the suffix.

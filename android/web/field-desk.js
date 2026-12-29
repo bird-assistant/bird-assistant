@@ -116,18 +116,22 @@ const FieldDesk=(()=>{
   const time=$('#ask-time').value,question=$('#ask-trip').value.trim();
   if(!time||!question)return toast('请选择时间并填写问题');
   const [startHour,startMinute]=time.split(':').map(Number);
+  // A free-text goal such as 鸳鸯 is not a server taxonomy identifier.
+  const goal=(s.plan.goal||'').trim(),prompt=goal?'观察目标：'+goal+'。'+question:question;
+  if(Array.from(prompt).length>240)return toast('观察目标和问题合计最多 240 字，请缩短问题');
+  const owner=SocialUI.memberId();
   const args={latitude:s.pos[0],longitude:s.pos[1],date:s.plan.date,startHour,startMinute,
-   hours:+$('#ask-duration').value,radius:+$('#ask-radius').value,species:s.plan.goal||'',question};
+   hours:+$('#ask-duration').value,radius:+$('#ask-radius').value,species:'',question:prompt};
   const config=[time,args.hours,args.radius].join(',');
   if(s.turn&&s.config===config)args.parentTurn=s.turn;
   const signature=JSON.stringify(args);
   if(s.previous!==signature){s.previous=signature;s.key=SocialUI.ref();}
-  s.pending=true;const controls=overlay.querySelectorAll('input,textarea,select,[data-act="desk:ask"]');
+  s.pending=true;node.setAttribute('aria-busy','true');const controls=overlay.querySelectorAll('input,textarea,select,[data-act="desk:ask"]');
   controls.forEach(c=>c.disabled=true);
   node.innerHTML=hint('正在查询近期鸟讯和天气，可关闭后继续编辑。');
   try{
    const r=await api('tripPlan',{...args,requestId:s.key});
-   if(!node.isConnected||s!==tripState)return;
+   if(!node.isConnected||s!==tripState||owner!==SocialUI.memberId())return;
    s.turn=r.turn;s.config=config;
    node.innerHTML='<div class="desk-mark"><small>'+esc(r.engine==='public-records'?'公开鸟讯检索':r.model||'出行建议')+'</small><p class="wrap">'+esc(r.answer)+'</p></div>'+
     (r.weatherCards||[]).map(forecast).join('')+
@@ -138,7 +142,7 @@ const FieldDesk=(()=>{
    button.querySelector('span').textContent='继续咨询';
    node.scrollIntoView({block:'start'});
   }catch(e){if(node.isConnected)node.innerHTML=hint(e===422?'请检查出发日期和时间，选择未来七天内的时段。':SocialUI.errorText(e));}
-  finally{s.pending=false;controls.forEach(c=>c.disabled=false);}
+  finally{s.pending=false;node.removeAttribute('aria-busy');controls.forEach(c=>c.disabled=false);}
  }
  function act(arg){
   const [k,i]=arg.split(',');

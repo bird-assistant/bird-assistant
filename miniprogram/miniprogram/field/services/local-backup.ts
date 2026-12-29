@@ -14,7 +14,7 @@ const MAGIC='BIRDBK01',CHUNK=256*1024,MAX_MEDIA=64*1024*1024,MAX_METADATA=6*1024
 type Media={id:string;size:number;extension?:string};
 interface Manifest {kind:'bird-assistant-local-backup';version:1|2|3|4|5|6|7;posts?:PostDraft[];observations?:Observation[];created:string;places:SavedPlace[];journals:JournalDocument[];media:Media[];notes?:NotesArchive['notes'];folders?:NotesArchive['folders'];}
 export type BackupInfo={posts?:number;observations?:number;places:number;journals:number;notes:number;folders:number;photos:number;bytes:number;created:string;};
-type Work={android?:boolean;includePosts?:boolean;restorePosts?:boolean;observationIds?:string[];restoreObservations?:boolean;current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean;includePlaces?:boolean;prepareJournals?:(incoming:JournalDocument[])=>Promise<void>;applyJournals?:(incoming:JournalDocument[],existing:JournalDocument[])=>JournalDocument[]};
+export type Work={manual?:boolean;android?:boolean;includePosts?:boolean;restorePosts?:boolean;observationIds?:string[];restoreObservations?:boolean;current?:()=>boolean;progress?:(message:string)=>void;includeNotes?:boolean;includePlaces?:boolean;prepareJournals?:(incoming:JournalDocument[])=>Promise<void>;applyJournals?:(incoming:JournalDocument[],existing:JournalDocument[])=>JournalDocument[]};
 const running=(work:Work)=>{if(work.current&&!work.current())throw new Error('备份操作已暂停。');};
 const pause=()=>new Promise<void>(resolve=>setTimeout(resolve,0));
 const localPath=(path:string)=>path.startsWith(wx.env.USER_DATA_PATH+'/')||/^wxfile:\/\//.test(path);
@@ -98,7 +98,7 @@ function inspect(path:string){
 export function inspectLocalBackup(path:string):BackupInfo {const v=inspect(path);return {...(v.m.posts?{posts:v.m.posts.length}:{}),...(v.m.observations?{observations:v.m.observations.length}:{}),places:v.m.places.length,journals:v.m.journals.length,notes:v.m.version>=4?v.m.notes!.length:0,folders:v.m.version>=4?v.m.folders!.length:0,photos:v.m.media.length,bytes:v.total,created:v.m.created};}
 
 /** Streaming frames avoid building a base64 archive in the mini-program's JS heap. */
-export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path:string;info:BackupInfo}>{
+export function planBackup(ids:string[],work:Work={},large=false){
   running(work);const fs=fsForBackup(),all=readJournals(),selected=new Set(ids);
   if(selected.size!==ids.length||ids.some(id=>!all.some(j=>j.id===id)))throw new Error('手帐列表已变化，请重新打开备份页。');
   const journals=copy(all.filter(j=>selected.has(j.id))),places=work.includePlaces===false?[]:readSavedPlaces(),sources=new Map<string,Media>();
@@ -113,23 +113,124 @@ export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path
   if(posts.length>500)throw Error('帖子草稿超过单份备份上限。');
   const complete=posts.length>0||observations.some(o=>!!o.analysis);
   remap(journals,keep);for(const o of observations)o.imagePath=keep(o.imagePath);
-  if(Array.from(sources.values()).reduce((sum,e)=>sum+e.size,0)>MAX_MEDIA)throw new Error('素材超过 64 MB，请减少勾选后分批导出。');
+  const mediaBytes=Array.from(sources.values()).reduce((sum,e)=>sum+e.size,0);
+  if(large&&mediaBytes>224*1048576)throw Error('单项素材超过电脑接收上限 224 MiB。未发送，请保留原稿。');
+  if(!large&&mediaBytes>MAX_MEDIA)throw new RangeError('素材超过 64 MiB。请用「扫码传到电脑」自动分批，或减少所选内容。');
   const archive=work.includeNotes===false?{notes:[],folders:[]}:notesArchive();
   const notes=work.android?{...archive,notes:archive.notes.filter(n=>!n.deletedAt)}:archive,hasNotes=!!(notes.notes.length||notes.folders.length);
   if(work.android&&!observations.length&&!journals.length&&!places.length&&!notes.notes.length)throw Error('没有可迁移的项目，请选择观察、手帐、笔记或收藏地点。');
   const manifest:Manifest={kind:'bird-assistant-local-backup',...(complete?{posts,observations}:observations.length?{observations}:{}),version:complete?7:observations.length?6:journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type)))))?5:hasNotes?4:journals.some(j=>documents(j).some(d=>d.version===2))?3:journals.some(j=>documents(j).some(d=>d.backgroundImage))?2:1,created:new Date().toISOString(),places,journals,media:Array.from(sources.values()),...((complete||observations.length||hasNotes||journals.some(j=>documents(j).some(d=>[d,...(d.pages||[])].some(p=>p.elements.some(e=>mediaElement(e.type))))))?notes:{})},text=JSON.stringify(manifest),length=utf8Bytes(text);
-  if(length>MAX_METADATA)throw new Error('所选手帐目录过大，请分批导出。');
-  const folder=protectedDirectory()+'/exports',path=folder+'/bird-assistant-'+uid()+'.birdbackup';try{fs.mkdirSync(folder,true);}catch{}
-  try{
-    fs.writeFileSync(path,MAGIC,'utf8');fs.appendFileSync(path,u32(length));fs.appendFileSync(path,text,'utf8');
-    const metadata=exact(fs,path,12,length);fs.appendFileSync(path,u32(checksum(new Uint8Array(metadata))));
-    let index=0;for(const src of sources.keys()){
-      const entry=sources.get(src)!;let hash=2166136261;work.progress?.('正在备份素材原件 '+(++index)+' / '+sources.size);
-      for(let position=0;position<entry.size;position+=CHUNK){running(work);const bytes=exact(fs,src,position,Math.min(CHUNK,entry.size-position));hash=checksum(new Uint8Array(bytes),hash);fs.appendFileSync(path,bytes);await pause();}
-      if(size(fs,src)!==entry.size)throw new Error('素材原件在备份期间发生变化，请重新生成。');fs.appendFileSync(path,u32(hash));
+  if(length>MAX_METADATA)throw new RangeError('所选手帐目录过大，请分批导出。');
+  if(sources.size>4096)throw new RangeError('素材数量过多，请分批导出。');
+  return {text,length,sources,bytes:16+length+mediaBytes+sources.size*4,count:ids.length};
+}
+export type Plan=ReturnType<typeof planBackup>;
+
+// The receiver gets standard, independently readable BIRDBK01 files. Keep all
+// pages, history and references of one journal in the same file.
+export function batches(ids:string[],work:Work){
+  const result:Plan[]=[];
+  const units=ids.map(id=>({id,kind:'book'} as const)) as Array<{id:string;kind:'book'|'record'|'other'}>;
+  for(const id of work.observationIds||[])units.push({id,kind:'record'});
+  if(work.includePosts||work.includeNotes||work.includePlaces)units.push({id:'',kind:'other'});
+  function split(items:typeof units){
+    const books=items.filter(x=>x.kind==='book').map(x=>x.id);
+    const extra=items.some(x=>x.kind==='other');
+    const opts={...work,observationIds:items.filter(x=>x.kind==='record').map(x=>x.id),
+      includeNotes:extra&&work.includeNotes,includePlaces:extra&&work.includePlaces,includePosts:extra&&work.includePosts};
+    try{result.push(planBackup(books,opts));}
+    catch(error){
+      if(!(error instanceof RangeError))throw error;
+      if(items.length===1){result.push(planBackup(books,opts,true));return;}
+      const mid=Math.ceil(items.length/2);
+      split(items.slice(0,mid));split(items.slice(mid));
     }
+  }
+  if(!units.length)throw Error('请选择资料。');
+  split(units);
+  if(result.reduce((n,v)=>n+v.count,0)!==ids.length)throw Error('手帐数量不一致，请重新打开。');
+  return result;
+}
+export function journalSize(j:JournalDocument,cache:Map<string,number>){
+  let bytes=0;
+  const seen=new Set<string>(),fs=wx.getFileSystemManager();
+  for(const d of documents(copy(j)))for(const image of journalMedia(d)){
+    const src=image.src;
+    if(!src||packaged(src)||seen.has(src))continue;
+    if(!cache.has(src))cache.set(src,size(fs,src));
+    bytes+=cache.get(src)!;seen.add(src);
+  }
+  return bytes;
+}
+// JSCore in WeChat does not always provide TextEncoder.
+function encoded(text:string,length:number){
+  const out=new Uint8Array(length);let i=0;
+  for(const c of text){
+    const n=c.codePointAt(0)!;
+    if(n<128)out[i++]=n;
+    else{
+      if(n<2048)out[i++]=192|(n>>6);
+      else{
+        if(n<65536)out[i++]=224|(n>>12);
+        else{out[i++]=240|(n>>18);out[i++]=128|((n>>12)&63);}
+        out[i++]=128|((n>>6)&63);
+      }
+      out[i++]=128|(n&63);
+    }
+  }
+  if(i!==length)throw Error('目录字节数不一致。');
+  return out;
+}
+export async function streamPlan(plan:Plan,work:Work,send:(bytes:Uint8Array,index:number)=>Promise<void>){
+  const fs=fsForBackup(),root=protectedDirectory();
+  let buffer=new Uint8Array(CHUNK),used=0,index=0,total=0;
+  const check=()=>{running(work);if(protectedDirectory()!==root)throw Error('本机账号已变化，请重新打开。');};
+  async function emit(b:Uint8Array){
+    check();await send(b,index++);check();total+=b.length;
+  }
+  async function write(data:Uint8Array){
+    for(let offset=0;offset<data.length;){
+      check();const n=Math.min(CHUNK-used,data.length-offset);
+      buffer.set(data.subarray(offset,offset+n),used);used+=n;offset+=n;
+      if(used===CHUNK){await emit(buffer);buffer=new Uint8Array(CHUNK);used=0;}
+    }
+  }
+  const word=(x:number)=>write(new Uint8Array(u32(x)));
+  const meta=encoded(plan.text,plan.length);
+  await write(encoded(MAGIC,8));await word(meta.length);await write(meta);await word(checksum(meta));
+  for(const src of plan.sources.keys()){
+    const item=plan.sources.get(src)!;let hash=2166136261;
+    for(let pos=0;pos<item.size;pos+=CHUNK){
+      check();const chunk=new Uint8Array(exact(fs,src,pos,Math.min(CHUNK,item.size-pos)));
+      hash=checksum(chunk,hash);await write(chunk);
+    }
+    if(size(fs,src)!==item.size)throw Error('素材大小变化，请重试。');
+    await word(hash);
+  }
+  if(used)await emit(buffer.slice(0,used));
+  if(total!==plan.bytes)throw Error('备份长度不一致。');
+}
+
+export async function exportLocalBackup(ids:string[],work:Work={}):Promise<{path:string;info:BackupInfo}>{
+  const plan=planBackup(ids,work),fs=fsForBackup();
+  const folder=protectedDirectory()+'/exports',path=folder+(work.manual?'/yuji-manual-':'/bird-assistant-')+uid()+'.birdbackup';
+  try{fs.mkdirSync(folder,true);}catch{}
+  let started=false;
+  try{
+    await streamPlan(plan,work,async(bytes,i)=>{
+      if(!i){
+        try{fs.statSync(path);throw Error('备份同名，请重试。');}catch(e){if(!/ENOENT|not exist|no such file/i.test(String((e as any)?.errMsg||(e as any)?.message||e)))throw e;}
+        started=true;fs.writeFileSync(path,bytes.buffer as ArrayBuffer);
+      }else fs.appendFileSync(path,bytes.buffer as ArrayBuffer);
+      work.progress?.('正在生成 '+Math.min(100,Math.round((i+1)*CHUNK/plan.bytes*100))+'%');await pause();
+    });
     running(work);return {path,info:inspectLocalBackup(path)};
-  }catch(error){try{fs.unlinkSync(path);}catch{}throw error;}
+  }catch(error){
+    if(started)try{fs.unlinkSync(path);}catch{}
+    if(/maximum size|storage limit|quota|space left|ENOSPC/i.test(String((error as any)?.errMsg||(error as any)?.message||error)))
+      throw Error('微信本机文件空间不足。请用「扫码传到电脑」，无需在微信内生成整份副本。原件保留。');
+    throw error;
+  }
 }
 
 /** Validate and stage all photos first, then commit both collections in one protected snapshot. */

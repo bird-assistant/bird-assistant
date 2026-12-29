@@ -1,4 +1,17 @@
 'use strict';
+// Keep feedback tied to the actual operation. Announce its label only once.
+// No guessed percentages, polling or timers surviving a screen change.
+function waitingTime(target){
+ if(!target)return;
+ const tag=document.createElement('span'),started=performance.now();
+ tag.className='elapsed-time';tag.setAttribute('aria-hidden','true');target.appendChild(tag);
+ function pulse(){
+  if(!tag.isConnected)return;
+  tag.textContent=' · '+Math.floor((performance.now()-started)/1000)+' 秒';
+  setTimeout(pulse,1000);
+ }
+ setTimeout(pulse,1000);
+}
 const paths={
  quill:'M3 21l12-12M6 18l1-7 7-7c2-2 5-2 7-1 1 3 0 6-2 8l-3 3h-4l1 2-2 1zM15 20h6',
  draftPages:'M3 7h13v14H3z M7 3h13v14 M6 11h7 M6 15h6',

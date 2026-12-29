@@ -31,3 +31,16 @@ button{min-height:44px!important;min-width:44px!important}
 
 .local-backup .backup-card>.backup-status,.local-backup .backup-card>.note,.local-backup .backup-card>.spaced{margin-top:12px}
 .local-backup .backup-card>.backup-status{line-height:1.65;padding:12px}
+
+.local-backup .transfer-intro{padding:20px;border-radius:18px;background:radial-gradient(ellipse at 80% 12%,#376454,#143c33 78%);color:#f4f6e9;line-height:1.65;font-size:13px}
+.local-backup .transfer-title{font-size:23px;font-weight:600;margin:6px 0 8px}
+.local-backup .transfer-tag{color:#e8cd92;letter-spacing:1px;font-size:12px}
+.local-backup .transfer-note{margin-top:10px;color:#c5ddd2;font-size:12px}
+.local-backup .book-thumb{height:42px;width:32px;flex:none;margin-right:10px}
+.local-backup .book-no{background:var(--ui-surface);color:var(--ui-accent);border-left:2px solid #bd9e69;line-height:42px;text-align:center;border-radius:2px 5px 5px 2px}
+.local-backup .book-meta{min-width:0;flex:1;line-height:20px;text-align:left}
+.local-backup .book-meta>view{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.local-backup .book-meta>view+view{font-size:11px;color:var(--ui-muted);letter-spacing:0}
+.local-backup .desk-lead,.local-backup .archive-item{margin-top:18px;padding-top:16px;border-top:1px solid var(--ui-line);font-size:15px;font-weight:600;word-break:break-all}
+.local-backup .archive-item{font-weight:400;font-size:14px}
+.local-backup progress{margin-top:12px}

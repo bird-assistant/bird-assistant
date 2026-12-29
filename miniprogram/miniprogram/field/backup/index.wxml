@@ -1,10 +1,14 @@
 <page-meta page-style="{{uiPageStyle}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
 <app-header variant="map" title="{{androidMode ? '导出到安卓' : '资料备份与恢复'}}"  back bindback="back"/>
 <view class="page local-backup {{uiThemeClass}}" style="{{uiThemeStyle}}">
-  <view wx:if="{{androidMode}}" class="card backup-card">
-    <view class="backup-heading">第一步 · 选择要带走的资料</view>
-    <view class="tiny spaced">已勾选可迁移的观察和手帐，可取消或分批导出。文件含私人信息和原图定位，请仅发送给自己。</view>
-    <view class="tiny spaced">安卓 0.5.26 可读取照片、录音、视频和识别候选。帖子草稿和回收站内容请留在微信。</view>
+  <view wx:if="{{androidMode}}" class="transfer-intro">
+    <view class="transfer-tag">羽迹　/　微信 0.4.158</view><view class="transfer-title">当前资料库 · {{rows.length}} 份手帐</view>
+    <view>原件留在微信。若数量不对，请先核对原来的鸟友号与资料库。</view>
+    <view class="transfer-note">安卓 0.5.27 可导入手帐、观察、笔记与地点。帖子草稿与回收站留在微信。</view>
+    <block wx:if="{{!rows.length}}">
+      <view class="transfer-note">以前有手帐？确认是原鸟友号后查看「打开旧版资料库」。首次关联会绑定到该账号，请勿清除微信数据。</view>
+      <button class="quiet wide spaced" disabled="{{working || picking || sharing}}" bindtap="locateLibrary">核对鸟友号与资料库</button>
+    </block>
     <view wx:if="{{omitted}}" class="backup-status">未列出 {{omitted}} 条格式暂不支持的观察。</view>
   </view>
   <block wx:else>
@@ -34,21 +38,35 @@
   <view class="tiny spaced">可在观察详情中选择「仅保存到云端」进行同步。</view></view>
   <view class="backup-explanation">清理预览缓存会保留手帐、笔记和收藏地点。<text>清除小程序数据会删除本地文件，请将备份另存到微信之外。</text></view>
   </block>
-  <view class="card backup-card"><view class="backup-heading"><view>本机资料导出</view><text>不自动上传</text></view><view class="backup-included">{{includePlaces ? placeCount : 0}} 个收藏地点 · {{selected}} 份手帐 · {{includeNotes ? noteCount : 0}} 篇笔记</view><view class="tiny" wx:if="{{!androidMode}}">包含所选手帐、笔记、文件夹与收藏地点（不含账号与私信）；其他备份请从下方入口单独导出。</view>
+  <view class="card backup-card"><view class="backup-heading"><view>本机资料导出</view><text>不自动上传</text></view><view class="backup-included">{{includePlaces ? placeCount : 0}} 个收藏地点 · {{selected}} 份手帐 · {{includeNotes ? noteCount : 0}} 篇笔记</view><view class="tiny" wx:if="{{!androidMode}}">包含所选手帐、笔记、文件夹与收藏地点（不含账号与私信）；请只发送给自己。</view>
     <block wx:if="{{observations.length}}"><button class="quiet wide spaced" bindtap="chooseObservation">私人观察 · {{selectedObservations}} / {{observations.length}} · {{selectedObservations === observations.length ? '取消全选' : '全选'}}</button>
     <view class="tiny spaced" wx:if="{{!androidMode}}">包含原图、笔记、时间、地点与识别结果（原图可能带定位），仅限自己保管。</view>
     <scroll-view scroll-y="{{!uiOverlayOpen}}" class="backup-journal-list" style="height:{{observations.length > 2 ? 148 : observations.length * 68}}px"><button class="backup-journal-row" wx:for="{{observations}}" wx:key="id" data-id="{{item.id}}" aria-pressed="{{item.chosen}}" bindtap="chooseObservation"><view class="backup-check {{item.chosen ? 'checked' : ''}}"><image wx:if="{{item.chosen}}" class="ui-glyph" style="width:16px;height:16px" src="/assets/icons/check.png"/></view><text>{{item.title}}</text></button></scroll-view></block>
     <button wx:if="{{postCount && !androidMode}}" class="backup-journal-row" hover-class="none" bindtap="togglePosts" disabled="{{working || picking || sharing}}" aria-pressed="{{includePosts}}"><view class="backup-check {{includePosts ? 'checked' : ''}}"><image class="ui-glyph" style="opacity:{{includePosts ? 1 : 0}}" src="/assets/icons/check.png"/></view><text>包含帖子草稿和附件（{{postCount}} 份）</text></button>
     <button wx:if="{{androidMode}}" class="backup-journal-row" bindtap="togglePlaces" disabled="{{working || picking || sharing}}" aria-pressed="{{includePlaces}}"><view class="backup-check {{includePlaces ? 'checked' : ''}}"><image class="ui-glyph" style="opacity:{{includePlaces ? 1 : 0}}" src="/assets/icons/check.png"/></view><text>包含收藏地点（{{placeCount}} 个）</text></button>
-    <button class="backup-journal-row" hover-class="none" bindtap="toggleNotes"  disabled="{{working || picking || sharing}}" aria-pressed="{{includeNotes}}"><view class="backup-check {{includeNotes ? 'checked' : ''}}"><image class="ui-glyph" style="opacity:{{includeNotes ? 1 : 0}}" src="/assets/icons/check.png"/></view><text>包含全部笔记与文件夹（{{noteCount}} 篇 · {{folderCount}} 个）</text></button><view class="backup-selection-heading"><text>选择手帐</text><button class="text-button" bindtap="all" disabled="{{working || picking || sharing}}">{{selected === rows.length ? '取消全选' : '全选'}}</button></view>
-    <scroll-view wx:if="{{rows.length}}" scroll-y="{{!uiOverlayOpen}}" class="backup-journal-list" style="height:{{listHeight}}px"><button wx:for="{{rows}}" wx:key="id" class="backup-journal-row" hover-class="none" data-id="{{item.id}}" bindtap="choose" disabled="{{working || picking || sharing}}" aria-pressed="{{item.chosen}}"><view class="backup-check {{item.chosen ? 'checked' : ''}}"><image class="ui-glyph" style="opacity:{{item.chosen ? 1 : 0}}" src="/assets/icons/check.png"/></view><text>{{item.title || '未命名手帐'}}</text></button></scroll-view><view wx:else class="tiny">当前没有手帐，仍可备份收藏地点与笔记。</view>
-    <view class="tiny spaced">每份备份最多 64 MB 素材，可分批导出，原文件不压缩。</view><button class="primary wide spaced" bindtap="generate" loading="{{working}}" disabled="{{working || picking || sharing}}">{{working ? '正在处理…' : '生成所选内容的备份'}}</button>
-    <block wx:if="{{androidMode}}">
+    <button class="backup-journal-row" hover-class="none" bindtap="toggleNotes"  disabled="{{working || picking || sharing}}" aria-pressed="{{includeNotes}}"><view class="backup-check {{includeNotes ? 'checked' : ''}}"><image class="ui-glyph" style="opacity:{{includeNotes ? 1 : 0}}" src="/assets/icons/check.png"/></view><text>包含全部笔记与文件夹（{{noteCount}} 篇 · {{folderCount}} 个）</text></button><view class="backup-selection-heading"><text>已选手帐 · {{selected}} / {{rows.length}}</text><button class="text-button" bindtap="all" disabled="{{working || picking || sharing}}">{{selected === rows.length ? '取消全选' : '全选'}}</button></view>
+    <scroll-view wx:if="{{rows.length}}" scroll-y="{{!uiOverlayOpen}}" class="backup-journal-list" style="height:{{listHeight}}px"><button wx:for="{{rows}}" wx:key="id" class="backup-journal-row" hover-class="none" data-id="{{item.id}}" bindtap="choose" disabled="{{working || picking || sharing}}" aria-pressed="{{item.chosen}}"><view class="backup-check {{item.chosen ? 'checked' : ''}}"><image class="ui-glyph" style="opacity:{{item.chosen ? 1 : 0}}" src="/assets/icons/check.png"/></view><image wx:if="{{item.image}}" class="book-thumb" mode="aspectFit" lazy-load src="{{item.image}}"/><view wx:else class="book-thumb book-no">{{index+1}}</view><view class="book-meta"><view>{{item.title || '未命名手帐'}}</view><view>{{item.detail}}</view></view></button></scroll-view><view wx:else class="tiny">当前没有手帐，仍可备份收藏地点与笔记。</view>
+    <view class="desk-lead">传到自己的电脑</view>
+    <view class="tiny spaced">在电脑打开 Start-Receiver.cmd，连接同一私人 Wi-Fi。扫码后自动分批，直接传送原件，不占用额外的微信备份空间。文件含位置等隐私，仅扫描自己的码。</view>
+    <button class="primary wide spaced" bindtap="desk" loading="{{working && throughDesk}}" disabled="{{working || picking || sharing}}">扫码传到电脑</button>
+    <progress wx:if="{{throughDesk && (working || progress>0)}}" percent="{{progress}}" activeColor="#508567" stroke-width="5" border-radius="4" show-info/>
+    <button class="quiet wide spaced" bindtap="generate" loading="{{working && !throughDesk}}" disabled="{{working || picking || sharing}}">生成所选内容的备份</button>
+    <view class="tiny spaced">生成本机文件需要微信剩余空间，每份文件的素材总量上限 64 MiB。空间不足请用上方扫码传输。</view>
+    <block>
       <view wx:if="{{error}}" class="note error" role="alert">{{error}}</view>
       <view wx:if="{{status}}" class="backup-status" role="status">{{status}}</view>
       <button wx:if="{{working || sharing}}" class="text-button backup-cancel action-danger" bindtap="cancel">取消操作</button>
     </block>
-    <view wx:if="{{readyPath}}"  class="backup-ready"><view class="strong">文件已生成 · {{readySize}}</view><text>{{readyPhotos}} 份素材。请将备份另存到微信之外。</text><button class="quiet wide spaced" bindtap="share" disabled="{{working || picking || sharing}}">发送 / 另存备份文件</button><view wx:if="{{androidMode}}">第二步 · 发给文件传输助手，保存 .birdbackup 到安卓「下载」。羽迹 → 我的 → 从微信迁移 → 选择备份文件。核对后再确认导入，请保留原件。</view><view wx:else>建议发给文件传输助手并保存到电脑，再清理小程序数据。</view></view>
+    <view wx:if="{{readyPath}}"  class="backup-ready"><view class="strong">文件已生成 · {{readySize}}</view><text>{{readyPhotos === '' ? '' : readyPhotos+' 份素材。'}}请将备份另存到微信之外。</text><button class="quiet wide spaced" bindtap="share" disabled="{{working || picking || sharing}}">发送 / 另存备份文件</button><view wx:if="{{androidMode}}">第二步 · 发给文件传输助手，保存 .birdbackup 到安卓「下载」。羽迹 → 我的 → 从微信迁移 → 选择备份文件。核对后再确认导入，请保留原件。</view><view wx:else>建议发给文件传输助手并保存到电脑，再清理小程序数据。</view></view>
+    <button class="text-button wide spaced" bindtap="reloadArchives" disabled="{{working || picking || sharing}}">查看微信内已导出的备份</button>
+    <block wx:if="{{archivesOpen}}">
+      <view class="tiny spaced">只列出本空间最近的手动备份和旧版备份。整本文件、原件与未识别文件均保留。{{archives.length ? '' : '暂无可列出的备份。'}}</view>
+      <view wx:for="{{archives}}" wx:key="name" class="archive-item">
+        <view>{{item.summary}}</view><view class="tiny">{{item.date}}　{{item.size}}</view><view class="tiny">{{item.name}}</view>
+        <button wx:if="{{item.valid}}" class="quiet wide spaced" data-index="{{index}}" bindtap="resend" disabled="{{working || picking || sharing}}">另存这份备份</button>
+        <button wx:if="{{item.valid && item.manual}}" class="text-button wide spaced" data-index="{{index}}" bindtap="verifyCopy" disabled="{{working || picking || sharing}}">核对外部副本后清理备份</button>
+      </view>
+    </block>
   </view>
   <block wx:if="{{!androidMode}}">
   <view id="backup-restore" class="card backup-card"><view class="backup-heading"><view>从备份恢复</view><text>保留现有原件</text></view><view class="tiny">选择 .birdbackup 文件合并恢复，冲突内容新增副本，不覆盖现有资料。</view><button class="quiet wide spaced" bindtap="chooseBackup" loading="{{picking}}" disabled="{{working || picking || sharing}}">选择备份文件</button>

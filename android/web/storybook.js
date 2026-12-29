@@ -23,7 +23,13 @@ const StoryBook=(()=>{
    const cx=p.x+p.w/2,cy=p.y+p.h/2;
    if(cx-dx<0||cx+dx>d.width||cy-dy<0||cy+dy>d.height||P.textLayout(t,d).overflow||
      (cx+dx>t.x&&cx-dx<t.x+t.w&&cy+dy>t.y&&cy-dy<t.y+t.h))continue;
-   if(p.w*p.h>score){best=d;score=p.w*p.h;}
+   // When adding prose, rank usable photo area after aspect fitting.
+   // Keep the empty starter layout identical so untouched older books
+   // still match the edit-protection check in canExpand.
+   const source=p.iw>0&&p.ih>0?p.iw/p.ih:p.w/p.h;
+   const fit=Math.min(source*p.h/p.w,p.w/(p.h*source));
+   const area=p.w*p.h*(body.trim()?(.25+.75*fit):1);
+   if(area>score){best=d;score=area;}
   }
   if(!best)throw Error('内页文字放不下，请缩短这一页的文字或更换画幅。');
   return P.journalPages(best)[0];

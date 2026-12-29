@@ -55,7 +55,7 @@ const Recognition=(()=>{
   const b=birds[i],name=b[0],image=birdPhoto(b[1]),meta=b[4]||{};
   const field=[meta.habitat,meta.diet].filter(Boolean).join(' · ');
   return '<div class="rec-option"><button class="cell" data-act="pick:'+i+'" aria-label="选择候选 '+esc(name)+'">'+
-   (image?'<img decoding="async" alt="" src="'+esc(image)+'">':'<span class="rec-plain">'+icon('leaf')+'</span>')+
+   (image?'<img decoding="async" loading="lazy" alt="" src="'+esc(image)+'">':'<span class="rec-plain">'+icon('leaf')+'</span>')+
    '<span class="body">'+esc(name)+'<small>'+esc(b[1])+'</small>'+(field?'<small>'+esc(field)+'</small>':'')+'</span>'+
    '<span class="rec-score">'+(score*100/256).toFixed(1)+' 分</span></button>'+
    '<button data-act="bird:'+i+'" aria-label="查看'+esc(name)+'的资料">图鉴</button></div>';
@@ -82,7 +82,7 @@ const Recognition=(()=>{
  }
  function cloudSection(d){
   if(photoJob&&photoJob.photo===d.photo){
-   return '<div class="rec-cloud"><small>在线照片复核</small><p>正在上传去元数据副本复核…</p>'+
+   return '<div class="rec-cloud"><small>在线照片复核</small><p role="status" class="review-in-flight">正在上传去元数据副本复核…</p>'+
     btn('rec:stop','停止等待','secondary')+'</div>';
   }
   if(d.onlinePhoto){
@@ -104,7 +104,7 @@ const Recognition=(()=>{
    style="left:${100*t.x}%;top:${100*t.y}%;width:${100*t.w}%;height:${100*t.h}%"><span style="${t.x>.85?'right:-2px;left:auto;':''}${t.y>.82?'bottom:-2px;top:auto;':''}">${i+1}</span></button>`;
  }
  function plane(d){
-  return `<div class="target-frame"><img alt="所选照片" src="${esc(d.photo)}" draggable="false">
+  return `<div class="target-frame"><img decoding="async" fetchpriority="high" alt="所选照片" src="${esc(d.photo)}" draggable="false">
    ${(d.targets||[]).map((t,i)=>marker(t,i,d)).join('')}</div>`;
  }
  function source(d){
@@ -152,13 +152,20 @@ const Recognition=(()=>{
  function mount(){
   if(resize)resize.disconnect();
   if(page!=='identify')return;
-  const stage=$('.rec-stage'),image=stage.querySelector('img');
+  const stage=$('.rec-stage');
+  if(!stage)return;
+  const image=stage.querySelector('img');
+  if(!image)return;
   const adjust=()=>{if(stage.isConnected)fit(stage);};
   image.onload=()=>{stage.classList.remove('rec-loading');adjust();};
-  image.onerror=()=>{stage.classList.remove('rec-loading');toast('照片不可读，仍可手动记录');};
+  image.onerror=()=>{
+   if(!stage.isConnected||stage.classList.contains('rec-failed'))return;
+   stage.classList.remove('rec-loading');stage.classList.add('rec-failed');
+   toast('照片不可读，仍可手动记录');
+  };
   if(!image.complete)stage.classList.add('rec-loading');
   if(window.ResizeObserver){resize=new ResizeObserver(adjust);resize.observe(stage);}
-  if(image.complete)adjust();
+  if(image.complete){if(image.naturalWidth)adjust();else image.onerror();}
   for(const chip of document.querySelectorAll('.rec-visual .targets button'))chip.setAttribute('aria-pressed',chip.classList.contains('on'));
  }
  window.addEventListener('resize',()=>{if(page==='identify')mount();});
@@ -237,10 +244,11 @@ const Recognition=(()=>{
   const d=data.draft;
   if(!d||!d.photo||!online||!SocialUI.own()||!native.recognizeOnline)return;
   const id=++onlineSeq*2-1;
-  photoJob={ticket:id,photo:d.photo};
+  photoJob={ticket:id,photo:d.photo,owner:SocialUI.memberId()};
   photoError='';
   toast('正在上传去元数据照片复核…');
   updateCloud();
+  waitingTime($('.review-in-flight'));
   try{native.recognizeOnline('photo',JSON.stringify({photo:d.photo}),id);}
   catch{onlineResult('onlineRec'+id,'{}');}
  }
@@ -248,6 +256,7 @@ const Recognition=(()=>{
   if(!photoJob||type!=='onlineRec'+photoJob.ticket)return false;
   const job=photoJob;
   photoJob=null;
+  if(job.owner!==SocialUI.memberId()||!online){photoError='已停止在线复核，本机候选保留。';updateCloud();return true;}
   let res={};
   try{res=JSON.parse(value);}catch{}
   if(res.error===401){SocialUI.expire();return true;}

@@ -26,7 +26,7 @@ const AiTools=(()=>{
    if(mine().some(t=>t.kind===kind&&t.title===title&&t.body===body))return toast('这段文字已保留');
    if(all().length>=80)return toast('已保留 80 条，请先整理本机的写作记录');
    const record={id:SocialUI.ref(),owner:user,kind,created:Date.now(),title,body};
-   if(patch({savedWriting:[record,...all()]}))toast('已保存至「我的 → 千问助手」，本机备份也会包含这段文字');
+   if(patch({savedWriting:[record,...all()]}))toast('已保存到「我的 → 千问助手」，仅限这台设备');
   };
   host.appendChild(b);
  }
@@ -86,7 +86,7 @@ const AiTools=(()=>{
   const date=t=>new Date(t.created).toLocaleDateString('zh-CN');
   function list(){
    const rows=mine();
-   f.body.innerHTML='<p class="ai-note">仅列出本账号主动保留的文字，不含提问与图片。本机 ZIP 备份会包含这些文字。删除这里的记录不会移除已保存的副本。</p>'+
+   f.body.innerHTML='<p class="ai-note">仅列出本账号主动保留的文字，不含提问与图片。这些文字不会随 ZIP 迁移，请先复制重要内容。删除这里的记录不会移除已保存的副本。</p>'+
     (rows.length?'<div class="box">'+rows.map((t,i)=>row('ai:read,'+i,t.title||t.body.slice(0,36),t.kind+' · '+date(t),'draftPages')).join('')+'</div>':
      empty('mark','还没有保留的文字','在笔记问答、帖子帮写或手帐图文建议中，点「保留文字」。'));
    f.rows=rows;

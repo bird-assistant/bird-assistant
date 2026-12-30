@@ -136,6 +136,7 @@ const Recognition=(()=>{
     <small>${note}</small>${weakCenter?'<details class="rec-weak"><summary>查看低把握候选</summary><small>仅参考画面中央，分值不代表准确率。</small>'+candidates+compare+'</details>':candidates}
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
     ${d.sound?SoundEvidence.summary(d):''}
+    ${btn('fa:open','千问看图笔记 · 先预览','secondary top','quill')}
     <div class="cloud-slot" aria-live="polite">${cloudSection(d)}</div>
     ${btn('enc:fromIdentify','加入相遇对照（多图/图声复核）','secondary top','compare')}
     ${targets[active(d)]&&targets[active(d)].manual?btn('rec:remove','移除手选框','danger top'):''}

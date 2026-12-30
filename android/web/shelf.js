@@ -76,6 +76,7 @@ const Shelf=(()=>{
  function actLocal(token){
   const [k,id]=token.split(',');
   switch(k){
+   case 'book':return Transfer.selectBook(Number(id));
    case 'select':return Transfer.toggle(id);
    case 'forum':case 'prune':{
     const audit=SocialUI.inspectDrafts(k==='prune');

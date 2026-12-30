@@ -126,7 +126,7 @@ const Layout=(()=>{
   const c=document.createElement('canvas'),k=Math.min(1,960/Math.max(image.naturalWidth,image.naturalHeight));
   c.width=Math.max(1,Math.round(image.naturalWidth*k));c.height=Math.max(1,Math.round(image.naturalHeight*k));
   c.getContext('2d').drawImage(image,0,0,c.width,c.height);
-  const url=c.toDataURL('image/jpeg',.78);
+  const url=await encodePaper(c,.78);
   if(!url.startsWith('data:image/jpeg;')||url.length>1398100)throw Error('无法生成缩图，请换一张照片。');
   return url;
  }

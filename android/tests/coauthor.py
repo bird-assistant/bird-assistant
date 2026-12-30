@@ -168,7 +168,12 @@ def run(b,w,h,dark):
         tap('so:attach');tap('so:pick,photo')
         p.wait_for_selector(f'.film img[alt="已选图片 {n+1}"]')
     shot('composer')
-    tap('so:writePost');p.fill('#writeSource','疑似两只白鹭。')
+    tap('so:writePost')
+    p.fill('#writeSource','疑似两只白鹭。位置 39.99007 联系 test@example.org')
+    p.click('.post-privacy summary');p.click('#quill-hide')
+    assert p.input_value('#writeSource')=='疑似两只白鹭。位置 … 联系 …'
+    assert p.input_value('#discussionText')=='疑似两只白鹭。隐去此处'
+    p.click('.post-privacy summary');p.fill('#writeSource','疑似两只白鹭。')
     p.click('[data-mode="2"]');p.click('[data-photo="0"]')
     keyboard('#writeMore')
     ev("document.querySelector('.writing-content').scrollTop=0")

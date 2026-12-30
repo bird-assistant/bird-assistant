@@ -97,6 +97,7 @@ function sheet(title,desc,actions){
  Typing.schedule();
 }
 function closeSheet(animate=false){
+ FieldAI.release();
  PhotoIntake.dismiss();
  BookMix.close();
  Film.close();
@@ -105,7 +106,7 @@ function closeSheet(animate=false){
  Transfer.cancel();CloudShelf.closed();
  if(document.getElementById('look'))Look.release();
  if(document.getElementById('plan'))Layout.release();
- if(document.getElementById('bookTitle'))Studio.cancelPicks();
+ if(document.getElementById('bookTitle')){Edition.release();Studio.cancelPicks();}
  if(animate===true)Motion.exit();
  document.body.classList.remove('hasSheet');overlay.innerHTML='';
 }

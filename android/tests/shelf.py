@@ -71,7 +71,15 @@ with sync_playwright() as engine:
     }""")
     tap('shelf:panel');choose();shot('zip-repeat')
     assert not p.locator('[data-act="shelf:adopt"]').count()
-    tap('close')
+    ev("window.kept=JSON.stringify(data.books);window.oldCount=data.books.length")
+    p.locator('.move-books summary').click()
+    tap('shelf:book,0')
+    assert ev("JSON.stringify(data.books)===kept") and p.locator('[data-act="shelf:adopt"]').count()==1
+    tap('shelf:book,0')
+    assert not p.locator('[data-act="shelf:adopt"]').count()
+    tap('shelf:book,0');tap('shelf:adopt')
+    assert ev("data.books.length===oldCount+1&&JSON.stringify(data.books.slice(0,oldCount))===kept&&PaperKit.validJournalCollection(data.books)&&data.books[oldCount].title.endsWith('（恢复副本）')")
+    assert p.locator('.grove-receipt').count()==1
     ev("source.records[1].photo='local/invalid.jpg'")
     tap('shelf:panel');choose()
     assert ev("$('#sheetTitle').textContent==='未导入'")

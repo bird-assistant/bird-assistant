@@ -300,6 +300,9 @@ const Library=(()=>{
  }
  function help(){
   return bar('操作指南',circle('lib:device','help','设备与版本'))+Walk.entry()+[
+    ['智能成册','在「手帐」新建，选 1 至 6 张照片。先用箭头调整顺序，再点「智能成册」。点缩图换主图，点页码看内页。默认离线排版。需要图注时，勾选发送缩图，再生成、核对、采用。最后点保存。','journal','开始做手帐'],
+    ['看图笔记','在「识别」中选择照片，选中目标或手动选框，再点「千问看图笔记」。请先检查要发送的画面，避免带入面孔、车牌或住址。追加笔记不会替你确认鸟种。','focus','去识别'],
+    ['安卓换机与并排安装','保留旧应用。在旧应用的「本机存储 → 本机备份」更新备份并导出 ZIP。到新应用的同一位置点「导入存档」，展开手帐列表。同编号默认跳过，需要时可另存副本。核对每页与录音、视频后重启复查。讨论草稿、待处理照片和登录状态需另行处理。','lib:storage','本机存储'],
     ['手帐','左右滑动封面切换手帐。长按后上滑打开分享，松手前下移可取消。下滑确认移入原稿回收站，可在本机存储中恢复。也能直接点分享。','journal','我的手帐'],
     ['编辑画纸','点选照片或文字，在元素栏调整。双指改变大小和角度。点「排版 · AI」预览本机版式。千问只在连接后点生成时接收所选缩图、排版参数和要求。','journal','去手帐'],
     ['千问助手','逐图成页可按顺序选 1 至 4 张照片。已有手帐可在「排版 → 页面助手」中勾选要修改的内容，按需引用另外三页的文字。也能在笔记里问问题或让千问帮写帖子。生成后先核对数量、地点和不确定的鸟种。','ai:open','打开千问助手'],
@@ -393,7 +396,7 @@ const Library=(()=>{
    case 'storage':closeSheet();return go('storage');
    case 'device':{
     const version=(navigator.userAgent.match(/Chrome\/([0-9.]+)/)||[])[1];
-    const info=['羽迹 Android 0.5.28','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
+    const info=['羽迹 Android 0.5.29','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
      'WebView '+(version||'未知'),data.dark?'深色模式':'浅色模式',Motion.less()?'减少动效':'标准动效'].join(' · ');
     sheet('设备与版本','可将下方信息复制给开发者。不会自动发送。','<p id="screen-info">'+esc(info)+'</p>'+btn('lib:copyDevice','复制设备信息','primary top')+btn('fs:device','设备与权限','secondary top'));return;
    }

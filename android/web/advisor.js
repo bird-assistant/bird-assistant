@@ -3,7 +3,9 @@
 // A new condition set starts a new conversation. Repeating a failed request
 // reuses its request ID so a dropped callback cannot incur two server calls.
 const Advisor=(()=>{
- const prompts=['规划一条适合步行的路线','哪一站最有机会看到目标鸟？','天气变化时怎么调整？','沿途有哪些容易混淆的鸟种？'];
+ const prompts=['规划一条适合步行的路线','哪一站最有机会看到目标鸟？','天气变化时怎么调整？','沿途有哪些容易混淆的鸟种？','只走平缓的短路线，尽量少折返。'];
+ const follow=['缩短一半时间，该保留哪些站点？','到站后先看哪里，怎样从远处观察？','如果遇到降雨或大风，哪些站点可以省略？','哪些判断缺少近期鸟讯支持？'];
+ const suggestions=s=>s.turns.length?follow:prompts;
  const me=()=>SocialUI.memberId();
  const sessions=()=>me()?(data.fieldTrips||[]).filter(r=>r.owner===me()):[];
  const excerpt=v=>Array.from(v||'').slice(0,80).join('');
@@ -217,7 +219,7 @@ const Advisor=(()=>{
   const s=f.s;
   f.links=[];f.sites=[];f.guides=[];f.records=[];
   f.get('.ad-stream').innerHTML=s.turns.map((t,i)=>answer(f,t,i)).join('');
-  f.get('.ad-prompts').innerHTML=prompts.map((q,i)=>btn('ad:prompt,'+i,q,'')).join('');
+  f.get('.ad-prompts').innerHTML=suggestions(s).map((q,i)=>btn('ad:prompt,'+i,q,'')).join('');
   f.get('.ad-state').innerHTML=SocialUI.own()?'':note('登录后可咨询。未登录时也能制定本机出行清单。')+btn('ad:signin','登录羽迹','secondary');
   f.input.placeholder=s.turns.length?'继续追问这条路线…':'输入问题或点选上方示例';
   busy(f,false);
@@ -338,7 +340,13 @@ const Advisor=(()=>{
    case 'pick':sync(f);return FieldForm.pick(s.birds,items=>{
     s.birds=items;s.goal=excerpt(items.map(b=>b.name).join('、'));header(f);form(f);
    });
-   case 'prompt':f.input.value=prompts[i];f.input.oninput();return f.input.focus();
+   case 'prompt':{
+    const text=suggestions(s)[i],previous=f.input.value.trim();
+    if(!text||s.busy)return;
+    const next=previous.endsWith(text)?previous:[previous,text].filter(Boolean).join(' ');
+    if(next.length>f.input.maxLength)return toast('请先缩短问题，已有文字已保留。');
+    f.input.value=next;f.input.oninput();return f.input.focus();
+   }
    case 'toggle':return toggle(f);
    case 'ask':return ask(f);
    case 'new':s.signature='';return ask(f);

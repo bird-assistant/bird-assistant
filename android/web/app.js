@@ -215,7 +215,7 @@ function lifeList(){
 }
 function stats(preview=false){
  const total=records().length;
- return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','lib:recordsHere'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div></div><div>
+ return head()+`<div class="profileGrid"><div>${Look.header()}<div class="metrics">${[[total,'观察','lib:recordsHere'],[lifeList().length,'观察鸟种','seen'],[data.stars.length,'收藏鸟种','stars']].map(([n,t,a])=>`<button class="metric" data-act="${a}"><b>${n}</b><small>${t}</small></button>`).join('')}</div>${preview?'':FieldSession.album()}</div><div>
  ${(!preview&&SocialUI.own()?SocialUI.profileRow():'<div class="box top">'+row('so:account','登录羽迹','用户名、邮箱或微信小程序','lock')+'</div>')+section('我的观察',circle('fs:device','storage','设备与权限'))}<div class="field-desk-grid">${[
  ['lib:calendar','观察日历','按日期回看','calendar'],['lib:notes','随手记','灵感与笔记','edit'],
  ['asset:open','我的素材','照片、视频与录音','image'],['fs:tray','识别工作台',FieldSession.queue().length?'待核对 '+FieldSession.queue().length+' 张':'批量识别与复核','focus']
@@ -225,7 +225,7 @@ function stats(preview=false){
  ${section('偏好')}<div class="box">${row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.28','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.29','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -500,6 +500,7 @@ function render(scroll=0,returning=false){
  root.innerHTML=page==='home'?home(oldPage!=='home'):screens[page]();
  if(page==='guide')GuideLibrary.bind();else GuideLibrary.leave();
  if(page==='home')HomeCover.bind();
+ if(page==='user')FieldSession.filter(0);
  Studio.mount();Reading.paint();SharedPages.mount();
  if(page==='plan'){
   Itinerary.init(fromMap||data.plan);
@@ -639,6 +640,8 @@ function act(action){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
+ if(key==='edition')return Edition.act(arg);
+ if(key==='fa')return FieldAI.act(arg);
  if(key==='fs')return FieldSession.act(arg);
  if(key==='replaceDraft')return PhotoIntake.confirm();
  if(key==='tour')return Walk.start(arg);

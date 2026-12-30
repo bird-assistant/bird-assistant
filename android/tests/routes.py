@@ -7,6 +7,7 @@ mp = android.parent / "miniprogram" / "miniprogram"
 
 # Entry view used for width and theme comparison, and a related interaction capture.
 links = {
+    'personal/transfer': ('storage','migration/receiver'),
     'pages/home': ('home','home/picker-412'),
     'pages/journal': ('journal','deck/up-393'),
     'pages/identify': ('identify','recognition/412-evidence'),
@@ -58,7 +59,7 @@ def inventory():
         for pack in config["subpackages"] for page in pack["pages"]
     ]
     names = [name.removesuffix("/index") for name in paths]
-    assert len(set(names)) == len(names) == 41 and set(names) == set(links)
+    assert len(set(names)) == len(names) == 42 and set(names) == set(links)
     rows = {}
     for line in (android / "evidence/field/routes.md").read_text(encoding="utf8").splitlines():
         if not line.startswith("|") or line.startswith(("|---","|小程序")):

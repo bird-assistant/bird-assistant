@@ -7,6 +7,8 @@ const AiTools=(()=>{
  const mine=()=>owner()?all().filter(t=>t&&t.owner===owner()&&typeof t.body==='string'&&
    typeof t.title==='string'&&typeof t.kind==='string'&&typeof t.id==='string'):[];
  const commands=[
+  ['edition','journal','智能成册','1–6 张照片 · 先预览，按需生成图注'],
+  ['observe','focus','看图笔记','识别照片后，选框核对外形与姿态'],
   ['journal','journal','手帐排版与改写','打开手帐 → 排版 → 页面助手'],
   ['forum','chat','帖子帮写','润色、分享或整理鉴定求助'],
   ['notes','quill','随手记问答','打开笔记，按摘录回答并核对出处'],
@@ -38,7 +40,7 @@ const AiTools=(()=>{
    section('本机与服务')+'<div class="box">'+
    (logged?row('ai:history','保留的文字',mine().length+' 条 · 仅本机','mark'):'')+
    row('ai:status','检查服务配置','查看写作、图像、听写与规划服务','refresh')+'</div>'+
-   '<p class="ai-note">千问提供草稿与参考线索。请核对鸟种、数量和地点，尤其注意保留不确定性。</p>'+
+   '<p class="ai-note">纯文字写作使用千问 Plus，带图请求使用千问视觉模型。可用性以服务配置为准。生成前请核对将发送的内容，写作建议不能确认鸟种。</p>'+
    (logged?'':btn('ai:login','登录羽迹','primary top'));
  }
  function check(){
@@ -127,9 +129,10 @@ const AiTools=(()=>{
   }
   FieldPages.pop(true,true);
   if(key==='login'||key==='forum'&&!owner()){
-   if(!online){online=true;native.permission(true);}
    return SocialUI.act('account');
   }
+  if(key==='edition'){go('journal');return Studio.act('new');}
+  if(key==='observe'){if(data.draft&&data.draft.photo){go('identify');return FieldAI.act('open');}return go('focus');}
   if(key==='notes')return Notebook.act('list');
   if(key==='forum')return SocialUI.act('compose');
   if(key==='journal'||key==='story'){

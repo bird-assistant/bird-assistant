@@ -113,6 +113,34 @@ const Studio=(()=>{
   startForm={period:startForm.period,story:startForm.story,separate:!!$('#bookSeparate')&&$('#bookSeparate').checked,title:$('#bookTitle').value,style:+$('#bookStyle').value,ratio:+$('#bookRatio').value};
  }
  const pickLimit=()=>startForm&&startForm.story?4:6;
+ // Bound the number of thumbnail requests and DOM nodes even with years of records.
+ function picker(rows){
+  const box=$('#grove-selection');
+  if(!box)return;
+  let limit=16;
+  const field=$('#grove-filter'),more=$('#grove-more');
+  function paint(){
+   if(!box.isConnected)return;
+   const term=field?field.value.trim().toLowerCase():'';
+   let shown=0,next=false,html='';
+   for(const [i,r] of rows.entries()){
+    if(term&&![r.name,r.date,r.place].some(v=>v&&String(v).toLowerCase().includes(term)))continue;
+    if(shown===limit){next=true;break;}
+    shown++;
+    const pos=albumSelection.indexOf(r.id);
+    html+='<button data-act="sd:check.'+i+'" aria-pressed="'+(pos>=0)+'" '+(pos>=0?'data-order="'+(pos+1)+'"':'')+'>'+
+     '<img loading="lazy" decoding="async" alt="" src="'+esc(tileSource(r.photo))+'"><span>'+esc(r.name||'照片')+'</span></button>';
+   }
+   box.innerHTML=html||'<small>没有找到照片，试试日期或鸟名。</small>';
+   more.hidden=!next;
+  }
+  if(field){
+   let handle;
+   field.oninput=()=>{clearTimeout(handle);handle=setTimeout(()=>{limit=16;paint();},110);};
+  }
+  more.onclick=()=>{limit+=24;paint();};
+  paint();
+ }
  function createForm(){
   const rows=[...picks,...photoAssets()];
   const story=startForm.story;
@@ -122,11 +150,14 @@ const Studio=(()=>{
    (startForm.period?'<p>已从所选日期优先挑选不同鸟种，最多 6 张。下方还可添加其他日期的照片。</p>':'')+
    b('gallery','从相册添加','secondary top','image')+
    (rows.length?section('选择照片','<small id="kit-count">'+albumSelection.length+' / '+pickLimit()+'</small>')+
-    '<div class="kit-picks">'+rows.map((r,i)=>'<button data-act="sd:check.'+i+'" aria-pressed="'+albumSelection.includes(r.id)+'"><img loading="lazy" decoding="async" src="'+esc(tileSource(r.photo))+'"><span>'+esc(r.name)+'</span></button>').join('')+'</div>':'')+
+    (rows.length>16?'<input id="grove-filter" type="search" aria-label="查找照片" placeholder="搜鸟名、日期或地点 · 仅本机">':'')+
+    '<div class="kit-picks" id="grove-selection"></div><button class="secondary top" id="grove-more" hidden>查看更多照片</button>':'')+
    '<div id="book-sequence"></div>'+
+   b('proof','智能成册 · 先看整本','secondary top edition-start','journal')+
    (story?b('create','建立封面，预览排版','primary top','edit'):
    '<label class="book-split"><input type="checkbox" id="bookSeparate" '+(startForm.separate?'checked':'')+'><span>封面后每张照片单独一页<small id="bookPages"></small></span></label>'+
    '<div class="pairs top">'+b('create','开始创作','primary','edit')+b('composeAI','预览 AI 排版','secondary','quill')+'</div>'));
+  picker(rows);
   if(!story)$('#bookSeparate').onchange=pageHint;
   pageHint(rows);
  }
@@ -136,7 +167,7 @@ const Studio=(()=>{
   const rows=Array.isArray(items)?items:[...picks,...photoAssets()];
   sequence(rows);
   document.querySelectorAll('[data-act^="sd:check."]').forEach((el,i)=>{
-   const pos=albumSelection.indexOf(rows[i].id);
+   const pos=albumSelection.indexOf(rows[Number(el.dataset.act.split('.')[1])].id);
    if(pos<0)delete el.dataset.order;else el.dataset.order=pos+1;
   });
  }
@@ -958,6 +989,17 @@ const Studio=(()=>{
     return true;
    }
    remember();busy=true;assetJob='start';native.insert('photo');return true;
+  }
+  if(key==='proof'){
+   const items=albumSelection.map(id=>picks.find(r=>r.id===id)||byId(id)).filter(Boolean);
+   Edition.open(items,{title:$('#bookTitle').value.trim()||'观鸟手记',ratio:ratioList[+$('#bookRatio').value],
+    style:styleList[+$('#bookStyle').value]},book=>{
+     if(books().some(b=>b.id===book.id))return toast('手帐编号重复，请重新排版。');
+     const prev=doc;doc=book;
+     if(!updateBook()){doc=prev;return;}
+     closeSheet();launch(book,'studio');
+   });
+   return true;
   }
   if(key==='earlierPhoto'||key==='laterPhoto'){
    const i=Number(arg),j=i+(key==='earlierPhoto'?-1:1);

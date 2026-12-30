@@ -99,7 +99,7 @@ const FieldSession=(()=>{
   const free=Number.isFinite(info.space)?info.space<1073741824?Math.floor(info.space/1048576)+' MiB':(info.space/1073741824).toFixed(1)+' GiB':'未读取';
   const line=(k,s)=>'<div><span>'+k+'</span><b>'+esc(s)+'</b></div>';
   const status=p=>p===true?'已允许':p===false?'未允许':'未读取';
-  return '<div class="device-status">'+line('羽迹',info.version||'0.5.28')+line('Android',info.android||'—')+
+  return '<div class="device-status">'+line('羽迹',info.version||'0.5.29')+line('Android',info.android||'—')+
    line('WebView',info.webview||'—')+line('设备可用空间',free)+line('相机',status(perms.camera))+line('麦克风',status(perms.mic))+
    line('公开内容',online?'本次已允许':'离线')+line('识别暂存',queue().length+' 张')+'</div>'+
    (info.space<268435456?'<p>可用空间较少。建议先将重要资料另存到其他设备。</p>':'');
@@ -107,8 +107,29 @@ const FieldSession=(()=>{
  function refresh(){const el=$('#device-check');if(el)el.innerHTML=device();}
  window.addEventListener('focus',refresh);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
+ function album(){
+  if(!records().some(r=>r.photo))return '';
+  return section('观察相册',btn('lib:recordsHere','查看全部','','right'))+
+   '<div class="grove-filters">'+['最近','待辨认','有声音'].map((label,i)=>btn('fs:album,'+i,label,'chip')).join('')+
+   '</div><div class="grove-album scroller"></div>';
+ }
+ function filter(i){
+  const album=$('.grove-album');
+  if(!album)return;
+  const list=[];
+  for(const r of records()){
+   if(!r.photo||i===1&&r.name!=='待辨认'||i===2&&!r.sound&&!(r.clip&&r.clip.type==='audio'))continue;
+   list.push(r);if(list.length>=9)break;
+  }
+  document.querySelectorAll('.grove-filters button').forEach((b,k)=>b.setAttribute('aria-pressed',k===i));
+  album.innerHTML=list.length?list.map(r=>'<button data-act="open:'+esc(r.id)+'"><img loading="lazy" decoding="async" alt="" src="'+
+   esc(tileSource(r.photo))+'"><b>'+esc(r.name||'待辨认')+'</b><small>'+esc(r.date||'')+'</small></button>').join(''):
+   '<small>'+(i===1?'当前没有待辨认的照片。':'暂无附有录音的照片。')+'</small>';
+  album.scrollLeft=0;
+ }
  function act(arg){
   const [k,index]=arg.split(','),i=Number(index),item=queue()[i];
+  if(k==='album')return filter(i);
   if(k==='discuss'&&page==='record'){
    const r=byId(current);
    if(!r||!SocialUI.own())return;
@@ -152,5 +173,5 @@ const FieldSession=(()=>{
    notice='';closeSheet();exactSpecies='';go('identify');
   }
  }
- return {entry,act,receive,queue};
+ return {entry,act,receive,queue,album,filter};
 })();

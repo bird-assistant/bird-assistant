@@ -89,5 +89,5 @@ const StoryBook=(()=>{
   const next={...book,version:2,pages,coverPageId:pages[0].id,activePageId:pages[0].id};
   return {next,changed};
  }
- return {build,canExpand,expand};
+ return {page,build,canExpand,expand};
 })();

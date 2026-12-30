@@ -156,7 +156,7 @@ def build():
     # A preview signed by a different test key must not evict a user's installed pilot.
     manifest = Path("AndroidManifest.xml")
     sources = sorted(Path("src").glob("*.java"))
-    variants = {"1": ("preview", "预览"), "lab": ("lab", "联调"), "field": ("field", "试用"), "move": ("move", "迁移"), "rescue": ("rescue", "留存")}
+    variants = {"1": ("preview", "预览"), "lab": ("lab", "联调"), "field": ("field", "试用"), "move": ("move", "迁移"), "rescue": ("rescue", "留存"), "grove": ("grove", "林野")}
     variant = os.environ.get("YUJI_PREVIEW")
     if variant in variants:
         suffix, label = variants[variant]
@@ -192,7 +192,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.28.apk"
+    out = B/"Yuji-0.5.29.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

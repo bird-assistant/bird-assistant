@@ -153,6 +153,9 @@ const Transfer=(()=>{
    current={token,snapshot:data,owner,skip:new Set()};
    const book=read(token);
    current.book=book;current.compare=compare;
+   const known=new Set([...(data.books||[]).map(d=>d.id),...Originals.bin().map(e=>e.book.id)]);
+   current.entries=book.books.map(b=>({existing:known.has(b.id),include:!known.has(b.id),
+    assets:new Set(P.journalMedia(b).map(m=>m.src)).size,copy:null}));
    const local=new Map((data.memos||[]).map(n=>[n.id,n]));
    current.conflicts=book.memos.filter(m=>{
     const existing=local.get(m.id);
@@ -175,6 +178,24 @@ const Transfer=(()=>{
   const button=overlay.querySelector('[data-act="shelf:select,'+k+'"]');
   if(button)button.focus({preventScroll:true});
  }
+ function selectBook(i){
+  if(!valid()||!Number.isInteger(i)||!current.entries[i]||current.skip.has('books'))return;
+  const entry=current.entries[i];
+  entry.include=!entry.include;
+  if(entry.include&&entry.existing&&!entry.copy){
+   const original=current.book.books[i];
+   entry.copy={...original,id:'restored-'+P.uid(),title:Array.from(original.title||'手帐').slice(0,990).join('')+'（恢复副本）'};
+  }
+  const pos=$('.move-books').closest('.sheet').scrollTop;
+  review(current.copies);
+  const details=$('.move-books');
+  if(details){
+   details.open=true;
+   details.closest('.sheet').scrollTop=pos;
+   const el=details.querySelector('[data-act="shelf:book,'+i+'"]');
+   if(el)el.focus({preventScroll:true});
+  }
+ }
  function review(copies){
    if(!valid())return closeSheet();
    const {book,compare,skip}=current;
@@ -182,6 +203,11 @@ const Transfer=(()=>{
    current.copies=copies;
    const selected={...book};
    for(const k of skip)selected[k]=[];
+   selected.books=selected.books.map((b,i)=>{
+    const v=current.entries[i];
+    return v.include?(v.copy||b):null;
+   }).filter(Boolean);
+   if(!P.validJournalCollection(selected.books))return toast('本次手帐编号重复，请重新选择文件。');
    if(copies&&conflicts.length)selected.memos=book.memos.concat(conflicts.map(m=>({...m,id:'n'+P.uid(),title:('恢复副本 · '+m.title).slice(0,64),rev:1})));
    let detached=0;
    if(book.wechat){
@@ -209,19 +235,25 @@ const Transfer=(()=>{
     rows+='<div>'+icon(ico)+'<b>'+label+'</b><small>跳过 '+(book[k].length-added)+'</small><strong>新增 '+added+'</strong></div>';
    }
    if(change.plan)rows+='<div>'+icon('calendar')+'<b>当前出行计划</b><strong>新增 1</strong></div>';
-   const books=book.wechat&&book.books.length?'<details class="move-books"><summary>查看本份手帐 · '+book.books.length+' 本</summary>'+
-    book.books.map((b,i)=>'<div><i>'+String(i+1).padStart(2,'0')+'</i><span>'+esc(b.title||'未命名手帐')+
-     '<small>'+((b.pages||[]).length||1)+' 页　·　'+P.journalMedia(b).length+' 份素材</small></span></div>').join('')+'</details>':'';
-   sheet(book.wechat?'核对微信备份':count?'确认导入':'无需导入',
+   const books=book.books.length?'<details class="move-books"><summary>逐本核对 · 已选 '+selected.books.length+' / '+book.books.length+' 本</summary>'+
+    '<small>同编号默认跳过。选择另存副本会保留两份，原稿和回收站均不更改。</small>'+
+    book.books.map((b,i)=>{
+     const v=current.entries[i],off=skip.has('books'),on=!off&&v.include;
+     const label=off?'未选':v.existing?(on?'另存副本':'同编号'):on?'已选':'跳过';
+     return '<div><i>'+String(i+1).padStart(2,'0')+'</i><span>'+esc(b.title||'未命名手帐')+
+      '<small>'+((b.pages||[]).length||1)+' 页 · '+v.assets+' 份素材 · '+esc(String(b.updatedAt||'').slice(0,10))+'</small></span>'+
+      '<button data-act="shelf:book,'+i+'" aria-label="第 '+(i+1)+' 本，'+label+(v.existing&&!on?'，点按另存副本':'')+'" aria-pressed="'+on+'" '+(off?'disabled':'')+'>'+label+'</button></div>';
+    }).join('')+'</details>':'';
+   sheet(book.wechat?'核对微信备份':count?'确认导入':books?'核对手帐':'无需导入',
     book.wechat?'点选要导入的类别。同编号手帐保留本机版本。分批文件请逐份核对。'+(count?'':'当前选择没有新增内容。'):
-     count?'只补回本机缺少的内容。同编号的修改和回收站中的笔记都会保留。':'这份存档里没有可补回的项目。',
+     count?'只补回本机缺少的内容。同编号的修改和回收站中的笔记都会保留。':books?'当前没有选择新增项目。展开下方列表可逐本核对。':'这份存档里没有可补回的项目。',
     '<div class="'+(book.wechat?'move-select':'import-list')+'">'+rows+'</div>'+books+
     (detached?'<p>'+detached+' 篇笔记缺少对应观察，保留文字并移除失效链接。</p>':'')+(book.warning?'<p>本次跳过'+esc(book.warning)+'。</p>':'')+
     (conflicts.length?'<button class="cell cloud-copy" aria-pressed="'+copies+'" data-act="backup:copies,'+(copies?0:1)+'">'+icon(copies?'check':'plus')+'<span>'+conflicts.length+' 篇同编号笔记有差异<small>'+(copies?'将另存副本，点击改为跳过':'默认跳过，点击另存副本')+'</small></span></button>':'')+(count?'<p class="zip-note">存档可能包含照片、声音和精确地点。仅导入自己保存的可信文件。</p>'+
      '<div class="zip-actions">'+btn('close','取消','secondary')+btn('shelf:adopt','导入 '+count+' 项')+'</div>':''));
    if(book.wechat)overlay.querySelector('.sheet').classList.add('move-review');
    if(count)overlay.querySelector('.sheet>button:last-child').remove();
-   else if(!conflicts.length&&!book.wechat)cancel();
+   else if(!conflicts.length&&!book.wechat&&!books)cancel();
  }
  function accept(){
   if(!valid()||!current.count){
@@ -233,7 +265,16 @@ const Transfer=(()=>{
   if(!native.archiveCommit(token,JSON.stringify(next))){
    closeSheet();toast('导入失败，本机资料未变。请检查剩余空间。');return;
   }
+  const incoming=(next.books||[]).slice((data.books||[]).length);
   current=null;data=next;closeSheet();render();toast(message);
+  if(incoming.length&&page==='storage'){
+   const node=document.createElement('section');node.className='grove-receipt';
+   node.innerHTML='<b>已导入 '+incoming.length+' 本手帐</b><small>共 '+incoming.reduce((n,b)=>n+((b.pages||[]).length||1),0)+
+    ' 页。请先检查素材，再逐本翻页、播放和重启核对，保留原设备及备份。</small>'+
+    btn('shelf:scan','检查本机素材','secondary top','search');
+   const metrics=document.querySelector('.library-metrics');
+   if(metrics)metrics.after(node);
+  }
  }
- return {ready,cancel,accept,review,toggle};
+ return {ready,cancel,accept,review,toggle,selectBook};
 })();

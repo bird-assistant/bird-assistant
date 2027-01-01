@@ -81,6 +81,7 @@ const OnlineBooks=(()=>{
   if(document.hidden)root.classList.add('book-blocked');else check();
  });
  function reset(){
+  introductions.clear();
   serial++;unwatch();SharedPages.reset();items=[];selected=browser=null;preview='';recipients=[];offset=0;scope='collected';state='';
  }
  async function people(m){
@@ -90,6 +91,79 @@ const OnlineBooks=(()=>{
   for(const r of friends.items)if(r.relationship==='friends'&&!recipients.some(a=>a.id===r.id))recipients.push({id:r.id,name:r.nickname});
   for(const r of groups.items)if(r.state==='joined')recipients.push({id:r.id,name:r.name,group:true});
   sheet('选择收件人',m.title,recipients.map((r,i)=>entry('recipient,'+i,r.name,r.group?'群聊':'私信',r.group?'chat':'user')).join('')||'<p>还没有好友或会话。</p>');
+ }
+ // Drafts are keyed by both the account and exact published version.
+ // No access tokens or publication tickets survive a session.
+ const introductions=new Map();
+ const copies=()=>Array.isArray(data.bookIntroductions)?data.bookIntroductions:[];
+ function introKey(m){
+  if(!SocialUI.memberId()||!m?.available||!m.owned||m.publication?.status!=='approved')return '';
+  return JSON.stringify([SocialUI.memberId(),m.id,m.sha256||'']);
+ }
+ function introduce(m,source){
+  const key=introKey(m);
+  if(!key)return toast('请重新检查手帐审核状态。');
+  preview='';
+  const saved=copies().find(x=>x.key===key),draft=source||introductions.get(key)||saved||{title:m.title||'',body:''};
+  sheet('发布到讨论','附上《'+m.title+'》的在线阅读入口。署名发布，预览时发送标题与介绍。',
+   '<div class="book-intro"><input aria-label="讨论标题" id="book-subject" maxlength="100" value="'+esc(draft.title.slice(0,100))+'">'+
+   '<textarea aria-label="手帐介绍" id="book-body" rows="5" maxlength="2000" placeholder="介绍这本手帐…">'+esc(draft.body.slice(0,2000))+'</textarea>'+
+   '<small id="intro-status" role="status"></small><div class="creek-pair">'+b('keep','保存到本机')+
+   (native.copyText?b('copyText','复制介绍'):'')+'</div>'+
+   (saved?'<div class="creek-pair">'+b('restore','载入上次存稿')+b('forget','移除本机存稿','danger')+'</div>':'')+
+   '<small>仅本机当前账号可打开。未保存的编辑在退出时清空。可在正文框长按粘贴。</small>'+b('preview','预览讨论','primary top')+'</div>');
+  const target=$('.book-intro');
+  target.key=key;
+  target.read=()=>({title:$('#book-subject').value,body:$('#book-body').value});
+  target.oninput=()=>{
+   if(!target.isConnected||key!==introKey(m))return;
+   introductions.set(key,target.read());
+   $('#intro-status').textContent='临时编辑 · '+$('#book-body').value.length+' / 2000';
+  };
+  $('#intro-status').textContent=saved&&draft.title===saved.title&&draft.body===saved.body?'已载入本机存稿':'本次登录内保留编辑';
+ }
+ async function introduction(op,m){
+  const key=introKey(m),host=$('.book-intro');
+  if(!key||host?.key!==key)return;
+  const raw=host.read(),title=raw.title.trim(),body=raw.body.trim();
+  const others=copies().filter(c=>c.key!==key);
+  if(op==='copyText'){
+   if(body)native.copyText(body);else toast('请先填写介绍。');
+   return;
+  }
+  if(op==='keep'){
+   if(!body)return toast('请先填写介绍。');
+   if(others.length>=30)return toast('本机已保存 30 份介绍，请先整理。');
+   if(patch({bookIntroductions:[{key,...raw},...others]})){
+    introductions.set(key,raw);introduce(m,raw);toast('已保存到本机');
+   }
+   return;
+  }
+  if(op==='forget'||op==='restore'){
+   const saved=copies().find(c=>c.key===key);
+   if(!saved)return;
+   const remove=op==='forget';
+   sheet(remove?'移除本机存稿？':'载入保存的介绍？',remove?'仅移除已保存的介绍，当前编辑和手帐仍保留。':'将替换当前标题与正文，手帐内容不会更改。',
+    '<div class="creek-pair">'+b('post','返回编辑')+'<button id="intro-confirm" class="'+(remove?'danger':'primary')+'">确认</button></div>');
+   introductions.set(key,raw);
+   $('#intro-confirm').onclick=()=>{
+    if(selected!==m||key!==introKey(m))return;
+    if(remove&&!patch({bookIntroductions:copies().filter(c=>c.key!==key)}))return;
+    const result=remove?raw:{title:saved.title,body:saved.body};
+    introductions.set(key,result);introduce(m,result);
+   };
+   return;
+  }
+  if(!body)return toast('请填写讨论内容');
+  introductions.set(key,raw);
+  const r=await SocialUI.call('preview',{title,body,book:m.id,anonymous:false,media:[]});
+  if(!host.isConnected||key!==introKey(m)||m!==selected)return;
+  if(JSON.stringify(host.read())!==JSON.stringify(raw))return toast('介绍已修改，请重新预览。');
+  if(!/^preview_[0-9a-f]{32}$/.test(r.id))return toast('预览未完成，请重试。');
+  preview=r.id;
+  sheet(title||'讨论预览',body,entry('post',m.title,'署名 · '+m.pages+' 页','journal')+
+   b('post','返回编辑','secondary top')+'<div class="intro-publish">'+b('publish','确认提交审核','primary top')+'</div>');
+  $('.intro-publish').key=key;
  }
  async function run(op,arg,m){
   const origin=page,valid=()=>m===selected&&page===origin;
@@ -115,16 +189,23 @@ const OnlineBooks=(()=>{
     if(!/^[2-9A-HJ-NP-Z]{8}$/.test(code))return toast('请输入网页显示的 8 位阅读码');
     const result=await call('webPair',m,{sha256:browser.sha256,code});if(valid()&&result.authorized){closeSheet();toast('浏览器已获授权');}return;
    }
-   case 'post':return sheet('发布到讨论','署名发布 · 附上《'+m.title+'》的在线阅读入口。','<input id="book-subject" maxlength="100" value="'+esc(m.title.slice(0,100))+'"><textarea id="book-body" rows="3" maxlength="2000" placeholder="介绍这本手帐…"></textarea>'+b('preview','预览讨论','primary top'));
-   case 'preview':{
-    const body=$('#book-body').value.trim(),title=$('#book-subject').value.trim();
-    if(!body)return toast('请填写讨论内容');
-    const r=await SocialUI.call('preview',{title,body,book:m.id,anonymous:false,media:[]});
-    if(!valid())return;
-    preview=r.id;
-    return sheet(title,body,entry('post',m.title,'署名 · '+m.pages+' 页','journal')+b('publish','确认提交审核','primary top'));
+   case 'post':return introduce(m);
+   case 'preview':case 'keep':case 'forget':case 'restore':case 'copyText':return introduction(op,m);
+   case 'publish':{
+    const key=introKey(m),target=$('.intro-publish');
+    if(!key||target?.key!==key||!preview)return;
+    const token=preview;preview='';
+    target.querySelector('button').disabled=true;
+    try{
+     await SocialUI.call('publish',{preview:token});
+     if(key!==introKey(m))return;
+     introductions.delete(key);
+     if(target.isConnected&&valid()){closeSheet();toast('帖子已提交审核');}
+    }catch(e){
+     if(target.isConnected&&valid())target.innerHTML='<p>提交结果未确认。请先到「我的发布」核对，避免重复提交。介绍已暂存。</p>';
+    }
+    return;
    }
-   case 'publish':await SocialUI.call('publish',{preview});if(valid()){closeSheet();toast('帖子已提交审核');}return;
    case 'withdraw':case 'review':case 'unlist':case 'endWeb':{
     const label={withdraw:'停止共享',review:'提交公开审核',unlist:'取消公开',endWeb:'结束网页会话'}[op];
     return sheet(label+'？',op==='review'?'请确认整本所有页面和音视频可供社区阅读，原文件可能包含敏感位置、静音或范围外的内容。':op==='endWeb'?'所有已配对的浏览器需要重新授权。':'已保存的独立副本仍能离线阅读。',b('yes,'+op,'确认'+label,op==='review'?'primary':'danger'));

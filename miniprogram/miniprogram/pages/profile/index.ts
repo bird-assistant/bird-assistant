@@ -38,7 +38,7 @@ interface RecordView extends Observation {timeLabel:string;placeLabel:string;sav
 const menuGroups=[
   {title:'观鸟工具',ids:['library','help','notes','places','tripHistory','cloud']},
   {title:'鸟友社区',ids:['publications','saved','friends']},
-  {title:'账号与偏好',ids:['account','badges','backup','settings']}
+  {title:'账号与偏好',ids:['account','badges','transfer','backup','settings']}
 ];
 const coverKey = 'bird-assistant.profile.cover.v1';
 const coverOptions = [{id:'woodland',name:'林间枝影'},{id:'waterside',name:'水岸鸟踪'}];
@@ -76,7 +76,7 @@ function galleryItems(records: RecordView[], favorites: string[], tab: string) {
     .slice(0,3).map(record => ({id:record.id, name:record.birdName, path:record.imagePath,
       kind:record.mediaKind || 'photo', date:record.observedDate || ''}));
 }
-const menu=[{id:'help',icon:'leaf',name:'羽迹指南针',hint:'查用法、找入口与重看导览'},{id:'library',icon:'journal',name:'鸟种资料库',hint:'查鸟名、看图鉴、听鸣声'},{id:'backup',art:'download',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',art:'pen',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',art:'share',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',art:'location',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的观察',hint:'查看已收藏的观察'},{id:'saved',art:'folder',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',art:'people',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
+const menu=[{id:'help',icon:'leaf',name:'羽迹指南针',hint:'查用法、找入口与重看导览'},{id:'library',icon:'journal',name:'鸟种资料库',hint:'查鸟名、看图鉴、听鸣声'},{id:'transfer',art:'download',icon:'share',name:'迁移到安卓',hint:'沿用鸟友号、导出原件与私人备份'},{id:'backup',art:'download',icon:'image',name:'本机备份与恢复',hint:'导出原件备份与合并恢复'},{id:'notes',art:'pen',icon:'journal',name:'我的随手记',hint:'记录鸟鸣、路线与观察随感'},{id:'journal',icon:'journal',name:'我的手帐',hint:'管理与排版观鸟手帐'},{id:'account',icon:'user',name:'鸟友号与隐私',hint:'昵称、鸟友号与隐私范围'},{id:'groups',icon:'chat',name:'观鸟群聊',hint:'与同好一起约伴观鸟'},{id:'cloud',icon:'pin',name:'云端私人观察',hint:'查看已同步的私人记录'},{id:'publications',art:'share',icon:'leaf',name:'我的社区发布',hint:'公开动态与审核进度'},{id:'history',icon:'clock',name:'观察与识别历史',hint:'回看全部观察与识别记录'},{id:'tripHistory',art:'location',icon:'leaf',name:'观鸟咨询记录',hint:'回顾历史出行路线与建议'},{id:'collection',icon:'collection',name:'收藏的观察',hint:'查看已收藏的观察'},{id:'saved',art:'folder',icon:'collection',name:'社区内容书签',hint:'重温收藏的帖子与鸟讯'},{id:'places',icon:'pin',name:'收藏地点',hint:'常去与想去的观鸟点'},{id:'friends',art:'people',icon:'user',name:'我的好友',hint:'鸟友列表与好友申请'},{id:'chat',icon:'chat',name:'私信与通知',hint:'私信消息与回复提醒'},{id:'badges',icon:'leaf',name:'徽章与成长',hint:'观鸟足迹与解锁徽章'},{id:'settings',icon:'settings',name:'设置与缓存',hint:'存储空间、缓存与连接诊断'}];
 Page({
   _attentionStop:null as (()=>void)|null,
   onLoad(){bindTheme(this,true);this._attentionStop=watchAttention(value=>{if(this._visible&&this.data.galleryTab==='calendar'&&value.checkIn){acknowledgeCalendar();return;}const next=notificationTargets();if(JSON.stringify(next)!==JSON.stringify(this.data.moduleAttention))this.setData({moduleAttention:next});});},
@@ -268,6 +268,7 @@ Page({
     const view=String(e.currentTarget.dataset.id);
     if(view==='quiz'){this.dailyQuiz();return;}
     if(view==='appearance'){navigate({url:'/personal/appearance/index'});return;}
+    if(view==='transfer'){navigate({url:'/personal/transfer/index'});return;}
     if(view==='settings'){navigate({url:'/personal/settings/index'});return;}
     if(view==='help'){navigate({url:'/field/help/index'});return;}
     if(view==='backup'){navigate({url:'/field/backup/index'});return;}

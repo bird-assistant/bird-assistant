@@ -515,3 +515,5 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 .kit-picks button[data-order]{position:relative}
 .kit-picks button[data-order]:after{content:attr(data-order);position:absolute;top:6px;right:6px;line-height:24px;width:24px;height:24px;display:block;background:var(--action);color:white;border-radius:50%;box-shadow:0 0 0 2px white}
 .book-split small{display:block;color:var(--sub);margin-top:3px}
+
+.dark #folio{background:radial-gradient(ellipse at 48% 42%,#335c4b 0%,#183c32 38%,var(--bg) 72%)}

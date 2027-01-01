@@ -85,8 +85,8 @@ const FieldDesk=(()=>{
   if(dlg===overlay.firstChild)closeSheet();
   toast(result.result?'已采纳鉴定结果':'投票已更新');
  }
- function options(list,suffix){
-  return list.map(i=>'<option value="'+i+'">'+i+suffix+'</option>').join('');
+ function options(list,suffix,selected){
+  return list.map(i=>'<option value="'+i+'"'+(selected===i?' selected':'')+'>'+i+suffix+'</option>').join('');
  }
  function trip(){
   const plan=planForm(),near=nearbyEvidence();
@@ -95,11 +95,11 @@ const FieldDesk=(()=>{
   const today=stamp.toISOString().slice(0,10),late=stamp.getUTCHours();
   const hour=plan.date===today?Math.min(23,late+1):7;
   tripState={pos,plan};
-  const block=near.slice(0,5).map(x=>'<div class="between"><b>'+esc(x.name)+'</b><small>'+esc(x.date)+' · '+x.count+' 次</small></div>').join('');
-  const intro=block?'<div class="desk-mark"><small>本机记录 · '+(pos?'附近 5 公里':'同一地点')+'</small>'+block+'</div>':'';
-  const conditions='<div class="desk-grid"><label>出发时间<input type="time" id="ask-time" value="'+String(hour).padStart(2,'0')+':00"></label>'+
-    '<label>时长<select id="ask-duration">'+options([2,1,3,4],' 小时')+'</select></label>'+
-    '<label>范围<select id="ask-radius">'+options([10,30,50,80],' 公里')+'</select></label></div>';
+  const block=near.slice(0,5).map(x=>'<div class="between"><b>'+esc(x.name)+'</b><small>'+esc(x.date||'日期未记')+' · '+x.count+' 次</small></div>').join('');
+  const intro=block?'<div class="desk-mark"><small>本机记录 · '+evidenceLabel(near)+'</small>'+block+'</div>':'';
+  const conditions='<div class="desk-grid"><label>出发时间<input type="time" id="ask-time" value="'+(plan.time||String(hour).padStart(2,'0')+':00')+'"></label>'+
+    '<label>时长<select id="ask-duration">'+options([2,1,3,4],' 小时',plan.hours)+'</select></label>'+
+    '<label>范围<select id="ask-radius">'+options([10,30,50,80],' 公里',plan.radius)+'</select></label></div>';
   const question='<label for="ask-trip">想问什么</label><textarea id="ask-trip" rows="2" maxlength="240">请结合近期鸟讯和天气，建议一条适合步行的观鸟路线。</textarea>';
   const why=!pos?row('trip:consult','选择地点，打开出行顾问','从收藏地点选择或在地图上选点','pin'):!SocialUI.own()?hint('保存清单后，在「我的」连接鸟友号即可在线咨询。'):!plan.date?hint('请先填写出发日期。'):'';
   sheet('出行建议',[plan.where,plan.date,plan.goal].filter(Boolean).join(' · '),intro+(pos?btn('desk:advisor','打开出行顾问','secondary top','calendar'):'')+(why||
@@ -116,18 +116,22 @@ const FieldDesk=(()=>{
   const time=$('#ask-time').value,question=$('#ask-trip').value.trim();
   if(!time||!question)return toast('请选择时间并填写问题');
   const [startHour,startMinute]=time.split(':').map(Number);
+  // A free-text goal such as 鸳鸯 is not a server taxonomy identifier.
+  const goal=(s.plan.goal||'').trim(),prompt=goal?'观察目标：'+goal+'。'+question:question;
+  if(Array.from(prompt).length>240)return toast('观察目标和问题合计最多 240 字，请缩短问题');
+  const owner=SocialUI.memberId();
   const args={latitude:s.pos[0],longitude:s.pos[1],date:s.plan.date,startHour,startMinute,
-   hours:+$('#ask-duration').value,radius:+$('#ask-radius').value,species:s.plan.goal||'',question};
+   hours:+$('#ask-duration').value,radius:+$('#ask-radius').value,species:'',question:prompt};
   const config=[time,args.hours,args.radius].join(',');
   if(s.turn&&s.config===config)args.parentTurn=s.turn;
   const signature=JSON.stringify(args);
   if(s.previous!==signature){s.previous=signature;s.key=SocialUI.ref();}
-  s.pending=true;const controls=overlay.querySelectorAll('input,textarea,select,[data-act="desk:ask"]');
+  s.pending=true;node.setAttribute('aria-busy','true');const controls=overlay.querySelectorAll('input,textarea,select,[data-act="desk:ask"]');
   controls.forEach(c=>c.disabled=true);
   node.innerHTML=hint('正在查询近期鸟讯和天气，可关闭后继续编辑。');
   try{
    const r=await api('tripPlan',{...args,requestId:s.key});
-   if(!node.isConnected||s!==tripState)return;
+   if(!node.isConnected||s!==tripState||owner!==SocialUI.memberId())return;
    s.turn=r.turn;s.config=config;
    node.innerHTML='<div class="desk-mark"><small>'+esc(r.engine==='public-records'?'公开鸟讯检索':r.model||'出行建议')+'</small><p class="wrap">'+esc(r.answer)+'</p></div>'+
     (r.weatherCards||[]).map(forecast).join('')+
@@ -138,7 +142,7 @@ const FieldDesk=(()=>{
    button.querySelector('span').textContent='继续咨询';
    node.scrollIntoView({block:'start'});
   }catch(e){if(node.isConnected)node.innerHTML=hint(e===422?'请检查出发日期和时间，选择未来七天内的时段。':SocialUI.errorText(e));}
-  finally{s.pending=false;controls.forEach(c=>c.disabled=false);}
+  finally{s.pending=false;node.removeAttribute('aria-busy');controls.forEach(c=>c.disabled=false);}
  }
  function act(arg){
   const [k,i]=arg.split(',');

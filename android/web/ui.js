@@ -1,4 +1,17 @@
 'use strict';
+// Keep feedback tied to the actual operation. Announce its label only once.
+// No guessed percentages, polling or timers surviving a screen change.
+function waitingTime(target){
+ if(!target)return;
+ const tag=document.createElement('span'),started=performance.now();
+ tag.className='elapsed-time';tag.setAttribute('aria-hidden','true');target.appendChild(tag);
+ function pulse(){
+  if(!tag.isConnected)return;
+  tag.textContent=' · '+Math.floor((performance.now()-started)/1000)+' 秒';
+  setTimeout(pulse,1000);
+ }
+ setTimeout(pulse,1000);
+}
 const paths={
  quill:'M3 21l12-12M6 18l1-7 7-7c2-2 5-2 7-1 1 3 0 6-2 8l-3 3h-4l1 2-2 1zM15 20h6',
  draftPages:'M3 7h13v14H3z M7 3h13v14 M6 11h7 M6 15h6',
@@ -84,6 +97,10 @@ function sheet(title,desc,actions){
  Typing.schedule();
 }
 function closeSheet(animate=false){
+ if(overlay.querySelector("#shelf-volumes"))Volumes.dismiss();
+ if(overlay.querySelector('#batch-review'))Reading.abandonBatch();
+ if(overlay.querySelector('.creek-calls'))Creek.stop();
+ FieldAI.release();
  PhotoIntake.dismiss();
  BookMix.close();
  Film.close();
@@ -92,7 +109,7 @@ function closeSheet(animate=false){
  Transfer.cancel();CloudShelf.closed();
  if(document.getElementById('look'))Look.release();
  if(document.getElementById('plan'))Layout.release();
- if(document.getElementById('bookTitle'))Studio.cancelPicks();
+ if(document.getElementById('bookTitle')){Edition.release();Studio.cancelPicks();}
  if(animate===true)Motion.exit();
  document.body.classList.remove('hasSheet');overlay.innerHTML='';
 }
@@ -195,7 +212,12 @@ async function showPaper(face,buffer,quality=.95){
 }
 function journal(r){
  const canvas=$('#journal'),buffer=paperBuffer(canvas),c=buffer.getContext('2d'),colors=palettes[r.theme||0];
- const token=canvas.renderToken=Symbol();
+ const token=canvas.renderToken=Symbol(),local=page==='record';
+ const withDate=local||$('#includeDate')?.checked;
+ const withPhoto=r.photo&&(local||$('#includePhoto')?.checked);
+ delete canvas.dataset.ready;
+ // Hide a previous preview on consent change, including on old WebViews.
+ canvas.decodeToken=Symbol();canvas.style.opacity='0';
  let image=new Image();
  function draw(){
   if(token!==canvas.renderToken||canvas!==$('#journal'))return;
@@ -207,28 +229,34 @@ function journal(r){
    c.fillText(chars.join('')+(chars.length<Array.from(value).length?'…':''),x,y);
   }
   line('羽 迹    /    观 鸟 手 帐','bold 32px sans-serif',100,630);
-  line(r.date.replace(/-/g,' . '),'32px Georgia,serif',100,295,2,765);
+  if(withDate)line(r.date?r.date.replace(/-/g,' . '):'日期未知','32px Georgia,serif',100,295,2,765);
   if(image.naturalWidth){
-   const w=image.naturalWidth,h=image.naturalHeight,f=Math.max(930/w,768/h);
-   c.drawImage(image,(w-930/f)/2,(h-768/f)/2,930/f,768/f,75,149,930,768);
-  }else{
-   c.fillStyle=colors[1];c.fillRect(75,149,930,768);
-   line('一次相遇','bold 110px serif',580,860,0,304);
-  }
+   const w=image.naturalWidth,h=image.naturalHeight,f=Math.min(930/w,768/h);
+   c.fillStyle=colors[1];c.globalAlpha=.055;c.fillRect(75,149,930,768);c.globalAlpha=1;
+   c.drawImage(image,540-w*f/2,533-h*f/2,w*f,h*f);
+  }else Postcard.picture(c,r.theme);
   line(r.name,'bold 76px serif',1042,850);
-  line(r.latin||'野外观察','italic 39px Georgia,serif',1110,880,2);
+  line([r.latin||'野外观察',Outing.count(r)].filter(Boolean).join('   ·   '),'italic 39px Georgia,serif',1110,880,2);
   c.fillStyle=colors[2];c.fillRect(75,1160,930,2);
-  const note=$('#includeNote')&&$('#includeNote').checked?r.note.replace(/\s+/g,' '):'';
+  const note=(local||$('#includeNote')?.checked)&&r.note?r.note.slice(0,200).replace(/\s+/g,' '):'';
   const where=$('#includePlace')&&$('#includePlace').checked?r.place:'';
-  const words=Array.from(note||'今天，和它有过一面之缘。');
+  const words=Array.from(note||(r.sound?'一段鸟鸣，留在野外笔记里。':'草木之间，记下一次相遇。'));
   c.font='38px serif';
   let first='';
   while(words.length&&c.measureText(first+words[0]).width<=926)first+=words.shift();
   line(first,'38px serif',1232,930);line(words.join(''),'38px serif',1291,880);
   line(where||'Y U J I   ·   F I E L D   N O T E S','30px sans-serif',1374,875,2);
   showPaper(canvas,buffer,.94).then(()=>{
-   if(token===canvas.renderToken&&canvas.isConnected)canvas.dataset.ready='yes';
+   if(token===canvas.renderToken&&canvas.isConnected){canvas.dataset.ready='yes';canvas.style.opacity='1';}
   }).catch(()=>toast('图片生成失败，请重试。'));
  }
- if(r.photo){image.onload=draw;image.onerror=()=>toast('照片未能读取，请返回手帐检查。');image.src=r.photo;}else draw();
+ if(withPhoto){
+  image.onload=draw;
+  image.onerror=()=>{
+   if(token!==canvas.renderToken||!canvas.isConnected)return;
+   if(!local)$('#includePhoto').checked=false;
+   draw();toast('照片未能读取，已显示插画。请检查原件。');
+  };
+  image.src=r.photo;
+ }else draw();
 }

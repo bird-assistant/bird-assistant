@@ -42,22 +42,38 @@ final class BookHub {
         return app.getAssets().open(path);
     }
     private void signal(String kind,Object value){app.event("book"+kind,value);}
-    void command(String op,String body){
+    private int paused=-1;
+    private long pauseEnd;
+    private synchronized void advance(){serial++;paused=-1;notifyAll();}
+    synchronized void command(String op,String body){
+        if("pause".equals(op)){paused=serial;pauseEnd=System.nanoTime()+120000000000L;return;}
+        if("resume".equals(op)){paused=-1;notifyAll();return;}
         if("pick".equals(op)){
             app.runOnUiThread(()->{
                 try{app.startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).setType("*/*").addCategory(Intent.CATEGORY_OPENABLE),PICK);}
                 catch(Exception e){signal("Error","无法打开文件选择器");}
             });return;
         }
-        if("cancel".equals(op)){++serial;return;}
-        if("clear".equals(op)){++serial;app.worker.execute(()->{BookFile.erase(library);library.mkdirs();});return;}
+        if("cancel".equals(op)){advance();return;}
+        if("clear".equals(op)){advance();app.worker.execute(()->{BookFile.erase(library);library.mkdirs();});return;}
         if("syncUp".equals(op)||"syncDown".equals(op)||"upload".equals(op)||"read".equals(op)||"download".equals(op)){
-            int stamp=++serial,generation=account.epoch();
+            advance();int stamp=serial,generation=account.epoch();
             app.internet.execute(()->network(op,body,stamp,generation));return;
         }
         app.worker.execute(()->{
             try{
                 switch(op){
+                    case "readingSave":{
+                        File file=new File(app.getCacheDir(),"yuji-"+UUID.randomUUID()+".birdreading");
+                        try{ReadingArchive.write(file,library,new JSONObject(body));}
+                        catch(Exception e){signal("Error","未生成阅读备份。请检查素材和空间，每批整本合计最多 64 MiB。");break;}
+                        app.runOnUiThread(()->app.give(file,false));break;
+                    }
+                    case "commitBatch":{
+                        JSONArray ids=new JSONArray(body);
+                        ReadingArchive.commit(temporary,library,ids);
+                        signal("BatchStored",ids);break;
+                    }
                     case "send":case "save":{
                         File f=new File(app.getCacheDir(),"yuji-"+UUID.randomUUID()+".birdjournal");
                         BookFile.write(f,new JSONObject(body),this::source);
@@ -79,15 +95,24 @@ final class BookHub {
     void picked(Uri uri){
         if(uri==null||!"content".equals(uri.getScheme())||Transfers.AUTH.equals(uri.getAuthority())){signal("Error","");return;}
         app.worker.execute(()->{
-            try(InputStream in=app.getContentResolver().openInputStream(uri)){
+            try(BufferedInputStream in=new BufferedInputStream(app.getContentResolver().openInputStream(uri))){
+                if(ReadingArchive.detect(in)){
+                    signal("Batch",ReadingArchive.unpack(in,temporary));return;
+                }
                 String id=UUID.randomUUID().toString();
                 JSONObject m=BookFile.unpack(in,dir(id,false));
                 signal("Import",new JSONObject().put("id",id).put("manifest",m));
-            }catch(Exception e){signal("Error","文件不完整或无法读取，请选择原始 .birdjournal 文件。");}
+            }catch(Exception e){signal("Error","文件不完整或无法读取，请选择原始 .birdjournal 或 .birdreading 文件。");}
         });
     }
     private static final int CHUNK=256*1024;
     private String active(int stamp,int gen)throws Exception{
+        synchronized(this){
+            while(paused==stamp&&serial==stamp&&gen==account.epoch()){
+                if(System.nanoTime()-pauseEnd>=0)throw new java.util.concurrent.TimeoutException();
+                wait(500);
+            }
+        }
         String secret=account.token();
         BookFile.check(secret!=null&&stamp==serial&&gen==account.epoch());
         return secret;
@@ -179,7 +204,7 @@ final class BookHub {
             signal(download?"Import":"Online",new JSONObject().put("id",id).put("manifest",manifest).put("remote",latest));
             stage=null;
         }catch(Exception e){
-            if(stamp==serial&&gen==account.epoch())signal("Error",original&&e instanceof Social.Failure&&((Social.Failure)e).status==409?
+            if(stamp==serial&&gen==account.epoch())signal("Error",e instanceof java.util.concurrent.TimeoutException?"暂停已满两分钟。请重新开始传输。":original&&e instanceof Social.Failure&&((Social.Failure)e).status==409?
                 "版本或账号有变化，请刷新原稿列表。未覆盖已有内容。":e instanceof Social.Failure?"无法传输，请确认权限、登录状态与服务器支持。":"手帐传输中断，请检查网络和素材后重试。");
         }finally{
             file.delete();if(stage!=null)BookFile.erase(stage);
@@ -187,5 +212,5 @@ final class BookHub {
             if(pending!=null&&gen==account.epoch())try{Social.request("DELETE",pending,account.token(),null,owner);}catch(Exception ignored){}
         }
     }
-    void close(){++serial;app.worker.execute(()->BookFile.erase(temporary));}
+    void close(){advance();app.worker.execute(()->BookFile.erase(temporary));}
 }

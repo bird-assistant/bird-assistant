@@ -5,7 +5,7 @@ import java.io.*;
 import java.nio.*;
 import java.util.Arrays;
 
-/** Decodes ONLY [startMs, endMs] from a local audio file into a canonical mono PCM16 WAV. */
+/** A local decoder with separate sinks for clip export and the transient amplitude preview. */
 final class AudioSegment {
     private static final long DECODE_TIMEOUT_MS=20000L;
 
@@ -24,6 +24,15 @@ final class AudioSegment {
         int span=endMs-startMs;
         if(startMs<0||span<WavSegment.MIN_MS||span>WavSegment.MAX_MS)
             throw new OnlineRecognition.LocalFailure(422,"在线鸟鸣识别需要 1 至 60 秒的选段");
+        return decode(source,startMs,endMs,maxBytes,null);
+    }
+
+    static CallTrace preview(File source,int startMs,int endMs)throws Exception{
+        CallTrace trace=new CallTrace(startMs,endMs);
+        decode(source,startMs,endMs,0,trace);
+        return trace.complete()?trace:null;
+    }
+    private static byte[] decode(File source,int startMs,int endMs,int maxBytes,CallTrace trace)throws Exception{
         MediaExtractor extractor=new MediaExtractor();
         MediaCodec codec=null;
         try{
@@ -44,11 +53,12 @@ final class AudioSegment {
                 ?format.getInteger(MediaFormat.KEY_PCM_ENCODING):AudioFormat.ENCODING_PCM_16BIT;
             long startUs=startMs*1000L,endUs=endMs*1000L;
             extractor.seekTo(Math.max(0L,startUs-250_000L),MediaExtractor.SEEK_TO_PREVIOUS_SYNC);
-            ShortBuffer out=new ShortBuffer();
+            ShortBuffer out=trace==null?new ShortBuffer():null;
             long deadline=System.currentTimeMillis()+DECODE_TIMEOUT_MS;
             if("audio/raw".equals(mime)){
                 ByteBuffer raw=ByteBuffer.allocate(65536);
                 while(true){
+                    if(trace!=null&&Thread.currentThread().isInterrupted())return null;
                     if(System.currentTimeMillis()>deadline)throw new OnlineRecognition.LocalFailure(408,"音频切片超时");
                     long ptsUs=extractor.getSampleTime();
                     if(ptsUs<0||ptsUs>=endUs)break;
@@ -56,8 +66,8 @@ final class AudioSegment {
                     int read=extractor.readSampleData(raw,0);
                     if(read<0)break;
                     raw.limit(read);
-                    collectWindow(raw,read,encoding,channels,sampleRate,ptsUs,startUs,endUs,out);
-                    if(out.length>=60*sampleRate||!extractor.advance())break;
+                    collectWindow(raw,read,encoding,channels,sampleRate,ptsUs,startUs,endUs,out,trace);
+                    if((out!=null&&out.length>=60*sampleRate)||!extractor.advance())break;
                 }
             }else{
                 codec=MediaCodec.createDecoderByType(mime);
@@ -66,6 +76,7 @@ final class AudioSegment {
                 MediaCodec.BufferInfo info=new MediaCodec.BufferInfo();
                 boolean inputDone=false,needEos=false,outputDone=false;
                 while(!outputDone){
+                    if(trace!=null&&Thread.currentThread().isInterrupted())return null;
                     if(System.currentTimeMillis()>deadline)throw new OnlineRecognition.LocalFailure(408,"音频解码超时");
                     if(!inputDone){
                         int inIdx=codec.dequeueInputBuffer(10000);
@@ -102,15 +113,16 @@ final class AudioSegment {
                                     outBuf.limit(info.offset+info.size);
                                     if(info.presentationTimeUs>=endUs)outputDone=true;
                                     else collectWindow(outBuf,info.size,encoding,channels,sampleRate,
-                                        info.presentationTimeUs,startUs,endUs,out);
+                                        info.presentationTimeUs,startUs,endUs,out,trace);
                                 }
                             }
                         }finally{codec.releaseOutputBuffer(outIdx,false);}
-                        if((info.flags&MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0||out.length>=60*sampleRate)
+                        if((info.flags&MediaCodec.BUFFER_FLAG_END_OF_STREAM)!=0||(out!=null&&out.length>=60*sampleRate))
                             outputDone=true;
                     }
                 }
             }
+            if(trace!=null)return null;
             if(sampleRate<=0||channels<=0)throw new OnlineRecognition.LocalFailure(422,"音频参数无效");
             int minAcceptable=(int)(sampleRate*0.92);
             if(out.length<minAcceptable)
@@ -134,9 +146,15 @@ final class AudioSegment {
     }
 
     private static void collectWindow(ByteBuffer buf,int bytes,int encoding,int channels,int sampleRate,
-            long ptsUs,long startUs,long endUs,ShortBuffer out){
+            long ptsUs,long startUs,long endUs,ShortBuffer out,CallTrace trace){
         if(channels<=0||sampleRate<=0||bytes<=0)return;
         int bytesPerSample=encoding==AudioFormat.ENCODING_PCM_FLOAT?4:encoding==AudioFormat.ENCODING_PCM_8BIT?1:2;
+        if(trace!=null){
+            if(encoding!=AudioFormat.ENCODING_PCM_8BIT&&encoding!=AudioFormat.ENCODING_PCM_16BIT&&
+                    encoding!=AudioFormat.ENCODING_PCM_FLOAT)throw new IllegalArgumentException();
+            trace.collect(buf,bytes,bytesPerSample,channels,sampleRate,ptsUs);
+            return;
+        }
         int frameBytes=bytesPerSample*channels;
         int frames=bytes/frameBytes;
         if(frames<=0)return;

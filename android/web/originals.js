@@ -7,12 +7,16 @@ const Originals=(()=>{
   const d=new Date(stamp);
   return isNaN(+d)?'':[d.getFullYear(),('0'+(1+d.getMonth())).slice(-2),('0'+d.getDate()).slice(-2)].join('-');
  };
- const pageCount=d=>P.journalPages(d).length+' 页';
+ // Saved books mirror the active page at the root. Reading thumbnails and
+ // search results must not deep-copy the whole document or its edit history.
+ const pages=d=>d.version===2&&d.pages?d.pages:[d];
+ const pageCount=d=>pages(d).length+' 页';
  function cover(d){
-  const p=P.journalCoverPage(d).elements.find(e=>e.type==='photo'&&e.src);
+  const leaf=d.version===2&&d.coverPageId!==d.activePageId?pages(d).find(p=>p.id===d.coverPageId)||d:d;
+  const p=leaf.elements.find(e=>e.type==='photo'&&e.src);
   const src=p&&p.src;
   const photo=src&&/^(?:local\/[a-zA-Z0-9_.-]+|(?:common-kingfisher|mandarin-water|honghu-lotus)\.jpg)$/.test(src);
-  return '<span class="stock-icon">'+icon('journal',21)+(photo?'<img alt="" loading="lazy" src="'+esc(src)+'">':'')+'</span>';
+  return '<span class="stock-icon">'+icon('journal',21)+(photo?'<img alt="" loading="lazy" decoding="async" src="'+esc(tileSource(src))+'">':'')+'</span>';
  }
  function valid(){
   const a=bin();
@@ -85,24 +89,39 @@ const Originals=(()=>{
   if(page==='journal')render();else render(scrollY);
   toast('已恢复到「我的手帐」');
  }
+ let grid=true;
  function library(){
   sheet('我的创作','',
-   '<input type="search" id="lookup" aria-label="查找手帐" placeholder="搜索手帐名称">'+
+   '<input type="search" id="lookup" aria-label="查找手帐" placeholder="搜索标题、正文或日期">'+
    '<div class="folio-links">'+['全部','3:4','1:1','4:3'].map((a,i)=>'<button class="chip" data-ratio="'+i+'">'+(i?'<i class="shape"></i>':'')+a+'</button>').join('')+'</div>'+
    '<div class="book-sort-tools"><select aria-label="排列方式" id="book-sort"><option value="updatedAt">最近修改</option><option value="createdAt">创建时间</option></select>'+
    btn('orig:bin','回收站 '+bin().length,'bin-count','bin')+'</div>'+
    '<details class="book-dates"><summary>按日期筛选</summary><div class="pairs"><label>从<input type="date" id="book-from"></label><label>至<input type="date" id="book-to"></label></div></details>'+
+   '<div class="between"><b id="library-count"></b><button id="shelf-mode"></button></div>'+
    '<div id="matches" class="book-list"></div>');
   $('.sheet').classList.add('originals');
   let ratio=0;
+  // Index text lazily once per sheet. Keep ink, audio, images and data URLs out of it.
+  const searchable=new Map();
+  function text(d){
+   if(!searchable.has(d))searchable.set(d,[d.title,day(d.updatedAt),day(d.createdAt)].concat(
+    pages(d).map(p=>(p.id===d.activePageId?d:p).elements.map(e=>[e.title,e.text,e.label].filter(v=>typeof v==='string').join(' ')).join(' '))).join(' ').toLowerCase());
+   return searchable.get(d);
+  }
+  function mode(){
+   $('#matches').classList.toggle('shelf-grid',grid);
+   $('#shelf-mode').innerHTML=icon(grid?'list':'grid',18)+'<span>'+(grid?'列表':'封面')+'</span>';
+  }
+  $('#shelf-mode').onclick=()=>{grid=!grid;mode();};mode();
   function filter(){
    const q=$('#lookup').value.toLowerCase().trim(),key=$('#book-sort').value,from=$('#book-from').value,to=$('#book-to').value;
    const rows=active().map((d,i)=>({d,i,time:Date.parse(d[key]||d.updatedAt)||0})).filter(({d,time})=>
-    d.title.toLowerCase().includes(q)&&(!ratio||d.ratio===['','3:4','1:1','4:3'][ratio])&&
+    (!q||text(d).includes(q))&&(!ratio||d.ratio===['','3:4','1:1','4:3'][ratio])&&
     (!from||time&&day(time)>=from)&&(!to||time&&day(time)<=to)).sort((a,b)=>b.time-a.time||a.i-b.i);
    const list=$('#matches');
-   const hits=rows.map(({d,i,time})=>'<button class="cell" data-act="sd:choose.'+i+'">'+cover(d)+'<div class="body">'+esc(d.title)+
-    '<small>'+(time?day(time)+' · ':'')+esc(d.ratio)+' · '+pageCount(d)+'</small></div>'+icon('right',16)+'</button>').join('');
+   $('#library-count').textContent=rows.length+' 本手帐';
+   const hits=rows.map(({d,i,time})=>'<button class="cell" data-act="sd:choose.'+i+'">'+cover(d)+'<div class="body"><b>'+esc(d.title)+'</b>'+
+    '<small>'+(time?day(time)+' · ':'')+pageCount(d)+'</small><small>'+esc(d.ratio)+' · 第 '+(active().length-i)+' 册'+'</small></div>'+icon('right',16)+'</button>').join('');
    list.innerHTML=from&&to&&from>to?'<p>开始日期不能晚于结束日期。</p>':hits||'<p>没有符合条件的手帐。</p>';
    overlay.querySelectorAll('[data-ratio]').forEach((el,i)=>el.setAttribute('aria-pressed',i===ratio));
   }

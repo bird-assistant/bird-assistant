@@ -6,9 +6,11 @@ const hash=(raw:string)=>{let value=2166136261;for(let i=0;i<raw.length;i++)valu
 export function disposableFileReferences(extra:unknown[]=[]){
  const fs=wx.getFileSystemManager(),root=userRoot();
  if(!root||typeof spaceStorage.getStorageInfoSync!=='function'||typeof fs.statSync!=='function')throw Error('文件引用暂不能核验，缓存继续保留。');
- const strings:string[]=[],checks:Array<()=>void>=[];let nodes=0,bytes=0;
+ const strings=new Set<string>(),checks:Array<()=>void>=[];let nodes=0,bytes=0;
  const signature=(value:unknown)=>{const raw=JSON.stringify(value);if(raw===undefined)return '';bytes+=raw.length*2;if(bytes>24*1048576)throw Error('文件引用超出本次检查范围，缓存继续保留。');return raw.length+':'+hash(raw);};
- const visit=(value:unknown,depth=0)=>{if(++nodes>100000||depth>60)throw Error('文件引用过多，缓存继续保留。');if(typeof value==='string'){strings.push(value);if(/^\s*[\[{]/.test(value)){let parsed:unknown;try{parsed=JSON.parse(value);}catch{}if(parsed!==undefined)visit(parsed,depth+1);}}else if(Array.isArray(value))for(const item of value)visit(item,depth+1);else if(value&&typeof value==='object')for(const item of Object.values(value))visit(item,depth+1);};
+ const visit=(value:unknown,depth=0)=>{// Coordinate arrays in undo history contain many numbers but cannot hold paths.
+ if(value===null||typeof value==='number'||typeof value==='boolean')return;
+ if(++nodes>600000||depth>60)throw Error('文件引用过多，缓存继续保留。');if(typeof value==='string'){if(strings.has(value))return;strings.add(value);if(/^\s*[\[{]/.test(value)){let parsed:unknown;try{parsed=JSON.parse(value);}catch{}if(parsed!==undefined)visit(parsed,depth+1);}}else if(Array.isArray(value))for(const item of value)visit(item,depth+1);else if(value&&typeof value==='object')for(const item of Object.values(value))visit(item,depth+1);};
  const changed=()=>{throw Error('文件引用已变化，请重新检查缓存。');};
  const keys=spaceStorage.getStorageInfoSync().keys;if(!Array.isArray(keys)||keys.length>2000||keys.some(k=>typeof k!=='string'))throw Error('文件引用目录读取失败。');
  const sourceKeys=(values:string[])=>JSON.stringify(values.filter(k=>!journalCacheKey(k)).sort()),order=sourceKeys(keys);
@@ -26,5 +28,5 @@ export function disposableFileReferences(extra:unknown[]=[]){
   signature(v);visit(v);checks.push(()=>{const now=stat(path);if(!now?.isFile()||now.size!==info.size||fs.readFileSync(path,'utf8')!==raw)changed();});
  }
  for(const value of extra){signature(value);visit(value);}
- return {keys,has:(path:string)=>strings.some(value=>value.includes(path)),confirm(){bytes=0;for(const check of checks)check();}};
+ return {keys,has:(path:string)=>{for(const value of strings)if(value.includes(path))return true;return false;},confirm(){bytes=0;for(const check of checks)check();}};
 }

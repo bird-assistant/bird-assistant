@@ -106,7 +106,9 @@ with sync_playwright() as pw:
         tap('fl:settings');tap('fl:avatar');crop('group')
         assert ev("identityReleased.length===6&&identityOps.join()==='upload,coverPhoto,upload,groupPhoto'")
         tap('back')
-        tap('ac:days');p.wait_for_selector('#checkDays [data-save]');shot('days')
+        # Group photo settings return to the profile. Reopen the account tools.
+        assert ev("page==='user'")
+        tap('so:account');tap('ac:days');p.wait_for_selector('#checkDays [data-save]');shot('days')
         save();p.wait_for_selector('.signed');shot('signed')
         tap('ac:badges');p.wait_for_selector('[data-pin]');shot('badges')
         for i in [0,2,3]:p.click('[data-pin="'+str(i)+'"]')

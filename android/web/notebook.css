@@ -164,3 +164,7 @@ label.trip-controls span{font-weight:600}
  .trip h2{font-size:19px}
  .trip .trip-link{padding-left:10px;padding-right:6px}
 }
+.trip-season{display:grid;grid-template-columns:1fr 1.25fr;gap:3px;padding:3px;background:var(--pale);border-radius:15px}
+.trip-season button{background:transparent;font-size:14px;min-height:44px;padding:5px;color:var(--sub)}
+.trip-season button[aria-pressed=true]{background:var(--action);color:white;border-radius:12px}
+.trip-match div{min-width:0}

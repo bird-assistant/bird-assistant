@@ -382,3 +382,9 @@ main[data-page=chat]>.empty>svg{margin-bottom:0}
 .copy-list .body{line-height:1.5}
 .copy-list .cell svg{flex-shrink:0;width:18px}
 .lens[aria-busy=true]::after{position:absolute;bottom:78px;left:50%;transform:translateX(-50%);content:'正在载入照片…';background:#081b19db;color:white;border-radius:18px;font-size:13px;padding:6px 12px;pointer-events:none}
+.draft-life{display:flex;gap:6px;justify-content:space-between;align-items:center;padding:0 9px 0 12px;border-radius:14px;background:var(--pale);margin-bottom:12px}
+.draft-life small{font-size:12px}
+.draft-life button{font-size:13px;color:var(--green);font-weight:600;flex:none;padding:4px}
+.book-intro input,.book-intro textarea{margin-bottom:10px;display:block;width:100%}
+.book-intro small{display:block}
+@media(max-width:350px){.draft-life button svg{display:none}.draft-life button span{margin:0}}

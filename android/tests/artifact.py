@@ -3,14 +3,55 @@ from PIL import Image
 from io import BytesIO
 from pathlib import Path
 from zipfile import ZipFile
-import hashlib, json, subprocess, os
+import hashlib, json, subprocess, os, re
 base=Path(__file__).resolve().parents[1]
-apk=base/'.build/Yuji-0.5.25.apk'
+apk=base/'.build/Yuji-0.5.34.apk'
 bt=Path(os.environ.get('BUILD_TOOLS',str(Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0')))
-with ZipFile(apk) as z:
+from tempfile import TemporaryDirectory
+with ZipFile(apk) as z, TemporaryDirectory() as staging:
+    subprocess.run(['node',str(base/'renderer/prepare.cjs'),str(base/'web'),staging],check=True)
+    def expected(file):
+        compiled=Path(staging)/file.name
+        return (compiled if compiled.is_file() else file).read_bytes()
     assert z.testzip() is None
-    for f in (base/'web').iterdir():
-        assert z.read('assets/'+f.name)==f.read_bytes(),f
+    # Verify each bundled byte against its source and expand the HTML back to
+    # the original order. Catch omitted files, duplicate tags and stale builds.
+    source=base/'web'
+    original=(source/'index.html').read_text(encoding='utf-8')
+    packed=z.read('assets/index.html').decode('utf-8').replace('\r\n','\n')
+    for ext,tag,separator in [('css','<link rel="stylesheet" href="{}">',b'\n'),
+                              ('js','<script src="{}"></script>',b'\n;\n')]:
+        pattern=re.escape(tag).replace(re.escape('{}'),r'([a-z0-9-]+\.'+ext+')')
+        entries=re.findall(pattern,original)
+        delivered=re.findall(pattern,packed)
+        assert 0<len(delivered)<=12
+        i=0
+        for name in delivered:
+            raw=z.read('assets/'+name)
+            if name.startswith('group-'):
+                group=[]
+                while raw:
+                    f=source/entries[i]
+                    payload=expected(f)
+                    assert raw.startswith(payload) and payload,f
+                    if ext=='js':assert payload.startswith(b"'use strict';")
+                    assert 'assets/'+f.name not in z.namelist()
+                    raw=raw[len(payload):]
+                    if raw:
+                        assert raw.startswith(separator)
+                        raw=raw[len(separator):]
+                    i+=1
+                    group.append(f.name)
+                packed=packed.replace(tag.format(name),'\n'.join(map(tag.format,group)))
+            else:
+                assert entries[i]==name
+                if (source/name).is_file():assert raw==expected(source/name)
+                i+=1
+        assert i==len(entries)
+    assert packed==original
+    for f in source.iterdir():
+        if f.suffix not in ('.css','.js','.html'):assert z.read('assets/'+f.name)==f.read_bytes()
+        elif f.suffix in ('.css','.js'):assert '"'+f.name+'"' in original
     for unsafe in ['.jks','.keystore','.env','.py','.ts','.wxml']:
         assert not any(f.endswith(unsafe) for f in z.namelist())
     assert hashlib.sha256(z.read('assets/bird.tflite')).hexdigest()=='350fcd8cf1df1560060d464595dfed8b174b05792788052896004848d9ad04f9'
@@ -44,8 +85,8 @@ with ZipFile(apk) as z:
     assert z.read('classes.dex').startswith(b'dex\n')
     assert Image.open(BytesIO(z.read('assets/yuji.png'))).convert('RGBA').tobytes()==Image.open(BytesIO(z.read('res/drawable-nodpi-v4/yuji.png'))).convert('RGBA').tobytes()
 info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),'dump','badging',str(apk)]).decode()
-app="cn.yuji.field.studio"+{"1":".preview","lab":".lab","field":".field"}.get(os.getenv("YUJI_PREVIEW"),"")
-assert f"package: name='{app}' versionCode='34' versionName='0.5.25'" in info
+app="cn.yuji.field.studio"+{"1":".preview","lab":".lab","field":".field","move":".move","rescue":".rescue","grove":".grove","creek":".creek","dawn":".dawn"}.get(os.getenv("YUJI_PREVIEW"),"")
+assert f"package: name='{app}' versionCode='43' versionName='0.5.34'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
 assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA","android.permission.RECORD_AUDIO","android.permission.POST_NOTIFICATIONS","android.permission.ACCESS_NETWORK_STATE"}
 print('Passed packaged files, model label mapping, platform and permission checks')
@@ -65,12 +106,25 @@ for name in ('Viewfinder','Transfers'):
     assert re.search(r'android:exported\([^\n]*\)0x0\s',component(name)),name
 assert f'"{app}.files"' in component('Transfers')
 assert re.search(r'android:exported\([^\n]*\)0xffffffff',component('Main'))
-with ZipFile(apk) as z:
+from tempfile import TemporaryDirectory
+with ZipFile(apk) as z, TemporaryDirectory() as staging:
+    subprocess.run(['node',str(base/'renderer/prepare.cjs'),str(base/'web'),staging],check=True)
+    def expected(file):
+        compiled=Path(staging)/file.name
+        return (compiled if compiled.is_file() else file).read_bytes()
+    recordings=json.loads(z.read('assets/calls.json'))
+    assert len(recordings)>=792 and sum(map(len,recordings.values()))>=1431
+    assert all(r['u'].startswith('https://') and r['c'] and r['l'] and r['p'] for rows in recordings.values() for r in rows)
+    assert set(recordings).issubset({row[4].get('id') for row in json.loads(z.read('assets/birds.json'))})
     dex=z.read('classes.dex')
-    for cls in ['ChatStream','CloudFrame','JournalMovie','MovieBridge']:
+    assert b'onRenderProcessGone' in dex
+    for cls in ['ChatStream','CloudFrame','JournalMovie','MovieBridge','GuideCalls','JournalPdf']:
         assert ('Lcn/yuji/field/'+cls+';').encode() in dex,cls
     assert b'Lcn/yuji/field/Viewfinder;' in dex
     assert b'Lcn/yuji/field/SoundRecorder;' in dex
+    assert b'Lcn/yuji/field/PhotoClock;' in dex
+    assert b'Lcn/yuji/field/ReadingArchive;' in dex
+    assert b'BIRDRL01' in dex
     assert b'Lcn/yuji/field/OnlineRecognition;' in dex
     assert b'Lcn/yuji/field/EncounterStore;' in dex
 print('Passed private viewfinder and provider manifest checks')

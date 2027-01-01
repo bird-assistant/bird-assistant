@@ -6,7 +6,7 @@ const CloudRecords=(()=>{
  const idOK=id=>/^obs_[a-f0-9]{32}$/.test(id);
  const activePage=FieldPages.current;
  const versioned=r=>!!r&&/^[a-f0-9]{64}$/.test(r.editVersion);
- const dated=r=>typeof r.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.date<=dateNow()&&
+ const dated=r=>typeof r.date==='string'&&/^\d{4}-\d\d-\d\d$/.test(r.date)&&r.date<=Creek.today()&&
   Number.isFinite(Date.parse(r.date))&&new Date(r.date).toISOString().slice(0,10)===r.date;
  const live=f=>f.el.isConnected&&activePage()===f&&f.owner===SocialUI.memberId();
  const localPhoto=r=>/^local\/[a-f0-9-]{36}\.(jpg|png|webp)$/.test(r.photo);

@@ -94,7 +94,7 @@ def main(file):
         assert page.locator('#grid button').count() == 57
         page.select_option('#group', '全部界面')
         assert page.locator('#grid button').count() == 41
-        assert page.evaluate('Object.keys(s.routes).length === 41 && Object.values(s.keys).every(i=>!!s.images[i])')
+        assert page.evaluate('Object.keys(s.routes).length === 42 && Object.values(s.keys).every(i=>!!s.images[i])')
         print(page.evaluate('[Object.keys(s.keys).length, s.images.length]'), 'captures and unique images')
         page.evaluate("""async()=>{
           for (const item of s.images) {

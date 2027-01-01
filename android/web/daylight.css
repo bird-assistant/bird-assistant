@@ -1,0 +1,28 @@
+#daylight button,.sun-labels,.sun-clock,.sun-fine{display:flex;align-items:center;gap:7px;justify-content:space-between}
+#daylight button{padding:6px 8px;color:var(--green);width:100%;min-height:44px;font-size:14px;border-radius:12px;background:var(--pale);font-variant-numeric:tabular-nums}
+#daylight button small{margin-left:auto;color:var(--green);font-size:13px}
+.sun-heading{display:flex;align-items:baseline;gap:3px 10px;justify-content:space-between;flex-wrap:wrap;margin:12px 0}
+.sun-heading h2{margin:0;overflow-wrap:anywhere}
+.sun-heading small,.sun-caption{font-size:13px;line-height:1.7}
+.sun-stage{position:relative;overflow:hidden;border-radius:18px;background:#276059}
+.sun-art{display:block;width:100%}
+.sun-labels{color:#ffefc4;font-weight:600;font-size:14px;padding:9px 14px 12px}
+.sun-clock{color:var(--green);margin-top:12px;font-size:14px}
+.sun-clock output{font:600 36px/1.5 serif;font-variant-numeric:tabular-nums}
+.sun-tools input[type=range]{width:100%;padding:0;min-height:44px;appearance:auto;accent-color:var(--action);margin:0 0 8px;background:transparent}
+.sun-jumps{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.sun-jumps button{min-width:0;display:block;border-radius:14px;padding:11px 0;background:var(--paper);color:var(--text);font-size:14px;border:1px solid var(--line)}
+.sun-jumps small{display:block;margin-top:4px;color:var(--sub);font-size:13px}
+.sun-jumps [aria-pressed=true]{background:var(--pale);border-color:var(--green);color:var(--green)}
+.sun-fine{margin:6px 0 12px}
+.sun-fine button{font-size:14px;color:var(--green);flex:1;min-height:44px;padding:5px}
+.sun-caption{display:block;margin-top:12px}
+@media(min-width:630px) and (max-height:530px){
+ .sun-plan .field-pane{max-width:960px}
+ .sun-plan .field-scroll{display:grid;grid-template-columns:47% 1fr;gap:0 18px;align-content:start}
+ .sun-heading{grid-area:1/1}
+ .sun-stage{grid-area:2/1;align-self:start;position:sticky;top:6px}
+ .sun-tools{grid-area:1/2/4/3}
+ .sun-clock{margin-top:2px}
+ .sun-fine{margin:2px 0 5px}
+}

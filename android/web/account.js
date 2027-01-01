@@ -109,6 +109,7 @@ const AccountDesk=(()=>{
   });
  }
  function week(t,d){
+  Creek.stamps(d);
   const today=Date.parse(d.today+'T00:00:00Z');
   if(!Number.isFinite(today))throw 422;
   const dates=Array.from({length:7},(_,i)=>new Date(today-(6-i)*86400000).toISOString().slice(0,10));
@@ -131,6 +132,43 @@ const AccountDesk=(()=>{
   try{const d=await send('checkins');if(t.isConnected)week(t.querySelector('#checkDays'),d);}
   catch(n){if(t.isConnected)t.querySelector('#checkDays').innerHTML=btn('ac:days','签到读取失败，重试','secondary');}
  }
+ function badgeImage(b,g){
+  const c=document.createElement('canvas');c.width=1080;c.height=1350;
+  const ctx=c.getContext('2d');
+  const wash=ctx.createLinearGradient(0,0,260,1350);
+  wash.addColorStop(0,'#133e38');wash.addColorStop(1,'#081f24');
+  ctx.fillStyle=wash;ctx.fillRect(0,0,c.width,c.height);
+  const mist=ctx.createRadialGradient(540,440,10,540,440,525);
+  mist.addColorStop(0,'#bad89883');mist.addColorStop(1,'#3a847300');ctx.fillStyle=mist;ctx.fillRect(0,0,1080,1100);
+  ctx.strokeStyle='#f6da9b88';ctx.lineWidth=2;ctx.strokeRect(45,45,990,1260);
+  const arc=(r,fill)=>{ctx.beginPath();ctx.arc(540,461,r,0,2*Math.PI);if(fill){ctx.fillStyle=fill;ctx.fill();}else ctx.stroke();};
+  arc(247);arc(232);arc(208,'#e5cb83');arc(190,'#13493d');
+  // Feather with a curved quill and barbs, drawn independently of the screen scale.
+  ctx.save();ctx.translate(540,461);ctx.rotate(.63);ctx.beginPath();ctx.moveTo(-11,117);
+  ctx.bezierCurveTo(-118,35,-67,-112,5,-154);ctx.bezierCurveTo(99,-90,80,61,-11,117);
+  ctx.fillStyle='#f6e5ad';ctx.fill();ctx.lineWidth=7;ctx.strokeStyle='#13493d';ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(-15,123);ctx.quadraticCurveTo(6,40,0,-119);
+  for(let y=-60;y<=78;y+=34){ctx.moveTo(-2,y);ctx.lineTo(66,y-49);ctx.moveTo(-3,y+8);ctx.lineTo(-78,y-34);}
+  ctx.stroke();ctx.beginPath();ctx.moveTo(-20,150);ctx.lineTo(-11,99);ctx.strokeStyle='#f6e5ad';ctx.stroke();ctx.restore();
+  ctx.textAlign='center';
+  const label=(t,size,y,color='#faf3d8')=>{ctx.font='600 '+size+'px sans-serif';ctx.fillStyle=color;ctx.fillText(t,540,y,855);};
+  label('羽 迹   /   观 鸟 足 迹',34,140,'#dcc98e');label(b.name,86,864);
+  const lines=Array.from(b.description||'').slice(0,60);
+  for(let i=0;i<lines.length;i+=20)label(lines.slice(i,i+20).join(''),36,956+i*2.6,'#c8ded5');
+  label('Lv.'+Number(g.level)+'   ·   '+Number(g.xp)+' 经验',38,1184,'#ebd28e');
+  label('已 获 得 成 就',25,1244,'#c8ded5');
+  return paperJpeg(c,.94);
+ }
+ function badgePreview(b,g){
+  if(!b.earned)return;
+  const image=badgeImage(b,g),owner=SocialUI.memberId();
+  const t=panel('成就卡片','只显示徽章、等级和经验，不包含账号或地点。',
+   '<img class="reed-print" alt="成就卡片预览" src="'+image+'"><div class="pairs top"><button class="secondary" id="badgeSave">保存图片</button><button class="primary" id="badgeShare">系统分享</button></div>'+
+   (owner&&native.stageCard?'<button class="secondary top" id="badgePost">放入匿名讨论草稿</button>':'')+btn('ac:badges','返回成就','secondary top'));
+  const post=t.querySelector('#badgePost');
+  if(post)post.onclick=()=>SocialUI.cardDraft(owner,image,'观鸟足迹 · '+b.name);
+  for(const key of ['Save','Share'])t.querySelector('#badge'+key).onclick=()=>native.send(image.split(',')[1],key==='Share');
+ }
  async function badges(){
   const t=panel('成就徽章','选择最多三枚已获得的徽章，展示在鸟友主页。','<div id="pins">正在读取…</div>');
   let g;
@@ -139,8 +177,10 @@ const AccountDesk=(()=>{
   const pins=$('#pins'),selected=new Set(g.featured),list=g.catalog;
   pins.innerHTML='<div class="badge-head"><b>Lv.'+Number(g.level)+' · '+esc(g.levelName)+'</b><small>'+Number(g.xp)+' 经验</small></div>'+
    list.map((b,i)=>'<button data-pin="'+i+'" aria-pressed="'+selected.has(b.name)+'" '+(b.earned?'':'disabled')+'><span><b>'+esc(b.name)+
-    '</b><small>'+esc(b.description)+'</small></span>'+(b.earned?icon('check',20):'<small>'+Number(b.current)+' / '+Number(b.goal)+'</small>')+'</button>').join('')+save('保存展示');
+    '</b><small>'+esc(b.description)+'</small></span>'+(b.earned?icon('check',20):'<small>'+Number(b.current)+' / '+Number(b.goal)+'</small>')+'</button>'+(b.earned?'<button class="secondary" data-badge="'+i+'">制作「'+esc(b.name)+'」成就卡</button>':'')).join('')+save('保存展示');
   pins.onclick=e=>{
+   const link=e.target.closest('[data-badge]');
+   if(link)return badgePreview(list[+link.dataset.badge],g);
    const item=e.target.closest('[data-pin]');
    if(!item||item.disabled||t.querySelector('[data-save]').disabled)return;
    const key=list[Number(item.dataset.pin)].name;

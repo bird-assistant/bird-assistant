@@ -253,5 +253,5 @@ const HomeCover=(()=>{
   }
  });
  paths.cycleBird='M20 11a8 8 0 0 0-14-4L3 10m0-6v6h6m-5 3a8 8 0 0 0 14 4l3-3m0 6v-6h-6';
- return {start,bind,html,picker,change,label,current,advance:()=>show(next(visible,1)),reset:()=>{last=null;visible=0;serial++;}};
+ return {cards:()=>cards.filter(Boolean),start,bind,html,picker,change,label,current,advance:()=>show(next(visible,1)),reset:()=>{last=null;visible=0;serial++;}};
 })();

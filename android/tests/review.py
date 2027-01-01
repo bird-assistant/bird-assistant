@@ -56,7 +56,7 @@ p{color:#45655b;margin:15px auto;max-width:900px}a{color:inherit}body.night{colo
 #movie button{font-size:14px;padding-inline:13px;min-height:44px}
 #movie p{font-size:14px}
 </style></head><body>
-<header><h1>羽迹　/　Android review</h1><small>41 MINI-PROGRAM ENTRIES  /  36 SCREENS  +  5 STATES</small></header>
+<header><h1>羽迹　/　Android review</h1><small>42 MINI-PROGRAM ENTRIES  /  36 SCREENS  +  5 STATES</small></header>
 MOTIONSECTION
 KEYBOARDSECTION
 <div id="path"><select aria-label="Mini-program route" id="mini"></select>
@@ -95,7 +95,7 @@ const routes=MINIROUTES,art=ACTIONSHOTS,historyShots=REFERENCEKEYS;
 const $=id=>document.getElementById(id),names=NAMES,sizes=SIZES,data=SHOTS;
 Object.keys(names).forEach((k,i)=>$('route').add(new Option(String(i+1).padStart(2,'0')+'　'+names[k],k)));
 Object.keys(sizes).forEach(w=>$('size').add(new Option(w+' × '+sizes[w],w)));$('size').value='360';
-$('mini').add(new Option('Choose a mini-program entry · 41 routes',''));
+$('mini').add(new Option('Choose a mini-program entry · 42 routes',''));
 Object.keys(routes).forEach((key,i)=>$('mini').add(new Option(String(i+1).padStart(2,'0')+'　'+key,key)));
 function choose(){
  const r=routes[$('mini').value];

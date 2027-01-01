@@ -1,12 +1,17 @@
 """Match every mini-program entry to the Android inventory. review.py verifies captures."""
 from pathlib import Path
-import json
+import json, os
 
 android = Path(__file__).resolve().parents[1]
-mp = android.parent / "miniprogram" / "miniprogram"
+source_root = android.parent / "miniprogram"
+mp = Path(os.environ.get("YUJI_MINIPROGRAM",source_root if (source_root / "app.json").exists() else source_root / "miniprogram"))
+evidence = Path(os.environ.get("YUJI_ROUTES",android / "evidence/field/routes.md"))
+loaders = {"typography", "typography-hand", "typography-brush", "typography-running",
+           "typography-cursive", "typography-extra", "paper-art-a", "paper-art-b", "paper-art-c"}
 
 # Entry view used for width and theme comparison, and a related interaction capture.
 links = {
+    'personal/transfer': ('storage','migration/receiver'),
     'pages/home': ('home','home/picker-412'),
     'pages/journal': ('journal','deck/up-393'),
     'pages/identify': ('identify','recognition/412-evidence'),
@@ -57,10 +62,20 @@ def inventory():
         pack["root"] + "/" + page
         for pack in config["subpackages"] for page in pack["pages"]
     ]
+    assert len(set(paths)) == len(paths)
+    # The source checkout also declares font and paper resource loaders. These
+    # are absent in the compiled 0.4.158 distribution.
+    resource_paths = [s for s in paths if s.removesuffix("/index") in loaders]
+    if resource_paths:
+        assert set(resource_paths)=={name+"/index" for name in loaders}
+        for s in resource_paths:
+            assert (mp / (s+".ts")).read_text(encoding="utf8").strip()=="Page({});"
+            assert (mp / (s+".wxml")).is_file()
+        paths = [s for s in paths if s not in resource_paths]
     names = [name.removesuffix("/index") for name in paths]
-    assert len(set(names)) == len(names) == 41 and set(names) == set(links)
+    assert len(set(names)) == len(names) == 42 and set(names) == set(links)
     rows = {}
-    for line in (android / "evidence/field/routes.md").read_text(encoding="utf8").splitlines():
+    for line in evidence.read_text(encoding="utf8").splitlines():
         if not line.startswith("|") or line.startswith(("|---","|小程序")):
             continue
         key, action, scope = line.strip("|").split("|")
@@ -69,7 +84,7 @@ def inventory():
     assert rows.keys() == links.keys()
     result = {}
     for path, name in zip(paths, names):
-        for suffix in [".wxml", ".ts"]:
+        for suffix in [".wxml", ".ts" if resource_paths or (mp / (path+".ts")).is_file() else ".js"]:
             assert (mp / (path+suffix)).is_file(), path+suffix
         entry, focus = links[name]
         result[name] = [entry, focus, *rows[name]]

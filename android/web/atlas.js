@@ -1695,7 +1695,7 @@ const Atlas=(()=>{
    case 'order':order=v==='collected'?'collected':'recent';releaseList();resetRegion();open=2;return refresh();
    case 'taxon':return selectTaxon(choices[i]);
    case 'hideSearch':return dismissSearch();
-   case 'advisor':return Advisor.open({point:unproject(center),where:pinName||'当前地图中心',goal:searchId?q:''});
+   case 'advisor':return Advisor.open({point:center?unproject(center):(here||[39.997,116.3]),where:pinName||(center?'当前地图中心':here?'上次定位':'清华园附近'),goal:searchId?q:''});
    case 'focused':return detail(extraPoint);
    case 'dropStop':return stopPin();
    case 'dropKeep':return finishPin();

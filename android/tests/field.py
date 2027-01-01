@@ -75,6 +75,15 @@ with sync_playwright() as engine:
             p.goto('https://appassets.androidplatform.net/index.html')
             p.wait_for_selector('.hero')
             ev=p.evaluate
+            # Track browser main-thread stalls between the last two sampled states.
+            # A window can include navigation and intermediates. Never infer phone FPS.
+            ev("""()=>{
+             window.stalls=[];
+             window.guard=new PerformanceObserver(list=>{
+              for(const e of list.getEntries())window.stalls.push(Math.round(e.duration));
+             });
+             guard.observe({entryTypes:['longtask']});
+            }""")
             ev(seed);ev(account)
             if dark:ev('patch({dark:true});render()')
             def press(a):p.locator('[data-act="'+a+'"]').first.click()
@@ -85,6 +94,7 @@ with sync_playwright() as engine:
                 p.wait_for_timeout(370 if w==360 else 190)
                 m=ev(check)
                 m['screen']=name
+                m['long_tasks_ms']=ev('window.stalls.splice(0)')
                 m['alignment']=ev(alignment)
                 m['reach']=ev(reach)
                 if m['reach']['blocked']:

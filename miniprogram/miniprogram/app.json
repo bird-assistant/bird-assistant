@@ -74,7 +74,8 @@
       "name": "personal-appearance",
       "pages": [
         "appearance/index",
-        "settings/index"
+        "settings/index",
+        "transfer/index"
       ]
     },
     {

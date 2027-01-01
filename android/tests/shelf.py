@@ -15,7 +15,8 @@ with sync_playwright() as engine:
     ev("""()=>{
      Field.shelfRead=()=>localStorage.copy||'null';
      Field.shelfWrite=s=>{if(window.noSpace)return false;localStorage.copy=s;return true;};
-     Field.shelfExport=()=>window.gave=true;
+     Field.shelfPlan=id=>receive('shelfPlan',id+'|'+JSON.stringify({token:'proof',parts:[{records:1,books:1,memos:1,files:0,bytes:0}]}));
+     Field.shelfPart=(token,i)=>{window.gave=token==='proof'&&i===0;receive('shelfDone','saved');};
      Field.shelfScan=()=>receive('shelfScan',JSON.stringify({missing:[],photos:[{photo:'mandarin-water.jpg',width:320,height:240}]}));
      patch({records:[{id:'one',name:'鹭',photo:'mandarin-water.jpg',note:'湖边'}],books:[PaperKit.copy(Deck.current())],memos:[{id:'old',title:'旧笔记',body:'旧内容'},{id:'bin',removed:true}],draft:null});
      go('storage',true);
@@ -71,19 +72,32 @@ with sync_playwright() as engine:
     }""")
     tap('shelf:panel');choose();shot('zip-repeat')
     assert not p.locator('[data-act="shelf:adopt"]').count()
-    tap('close')
+    ev("window.kept=JSON.stringify(data.books);window.oldCount=data.books.length")
+    p.locator('.move-books summary').click()
+    tap('shelf:book,0')
+    assert ev("JSON.stringify(data.books)===kept") and p.locator('[data-act="shelf:adopt"]').count()==1
+    tap('shelf:book,0')
+    assert not p.locator('[data-act="shelf:adopt"]').count()
+    tap('shelf:book,0');tap('shelf:adopt')
+    assert ev("data.books.length===oldCount+1&&JSON.stringify(data.books.slice(0,oldCount))===kept&&PaperKit.validJournalCollection(data.books)&&data.books[oldCount].title.endsWith('（恢复副本）')")
+    assert p.locator('.grove-receipt').count()==1
     ev("source.records[1].photo='local/invalid.jpg'")
     tap('shelf:panel');choose()
     assert ev("$('#sheetTitle').textContent==='未导入'")
     tap('close');ev("write(JSON.parse(base));render()");tap('shelf:panel')
-    tap('shelf:export');assert not ev('!!window.gave');tap('shelf:zip');assert ev('gave')
+    tap('shelf:export');assert not ev('!!window.gave');tap('shelf:zip,0');assert ev('gave');tap('close')
     ev("patch({records:[{id:'one',name:'鹭',photo:'mandarin-water.jpg',note:'湖边'}],books:[PaperKit.copy(Deck.current())],memos:[{id:'old',title:'修改后',body:'较新'}],records:[],books:[]})")
     tap('shelf:panel');tap('shelf:merge');tap('shelf:restore')
     assert ev("data.books.length===1&&data.records.length===1&&data.memos[0].title==='修改后'")
     tap('shelf:panel');tap('shelf:merge');assert not p.locator('[data-act="shelf:restore"]').count()
     tap('close');tap('shelf:scan');shot('scan');tap('shelf:recover,0')
     assert ev("page==='edit'&&data.draft.photo==='mandarin-water.jpg'")
-    ev("go('storage',true)");tap('shelf:scan');tap('shelf:recover,0');assert ev("page==='storage'")
+    ev("window.originalDraft=JSON.stringify(data.draft);go('storage',true)");tap('shelf:scan')
+    assert not p.locator('[data-act="shelf:recover,0"]').count()
+    tap('shelf:peek,0')
+    assert not p.locator('[data-act="shelf:recover,0"]').count()
+    ev("Shelf.act('recover,0')")
+    assert ev("page==='storage'&&originalDraft===JSON.stringify(data.draft)")
     tap('close');tap('shelf:panel');tap('shelf:forget');tap('shelf:erase')
     assert ev('!localStorage.copy&&data.records.length===1&&data.books.length===1')
     ev("""()=>{

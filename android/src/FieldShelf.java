@@ -5,7 +5,6 @@ import android.util.AtomicFile;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
-import java.util.zip.*;
 import org.json.*;
 
 // Original media are immutable UUID files. Both indexes own references until explicitly released.
@@ -68,22 +67,7 @@ final class FieldShelf {
         }
         return new JSONObject().put("missing",lost).put("photos",photos);
     }
-    void export(OutputStream stream)throws Exception{
-        if(stream==null)throw new IOException();
-        JSONObject data=load();
-        if(data==null)throw new IOException();
-        Set<String> used=new TreeSet<>();Main.references(data,used);
-        try(ZipOutputStream zip=new ZipOutputStream(new BufferedOutputStream(stream))){
-            zip.setLevel(1);
-            zip.putNextEntry(new ZipEntry("shelf.json"));zip.write(data.toString().getBytes(StandardCharsets.UTF_8));zip.closeEntry();
-            byte[] buffer=new byte[65536];
-            for(String name:used){
-                try(InputStream in=new FileInputStream(file(name))){
-                    zip.putNextEntry(new ZipEntry(name));
-                    for(int n;(n=in.read(buffer))!=-1;)zip.write(buffer,0,n);
-                    zip.closeEntry();
-                }
-            }
-        }
+    ShelfVolumes volumes()throws Exception{
+        return new ShelfVolumes(load(),folder);
     }
 }

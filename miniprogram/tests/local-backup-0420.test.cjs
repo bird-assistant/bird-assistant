@@ -150,3 +150,116 @@ test('0.4.126 • missing storage mirror, damaged archive and interrupted observ
  await assert.rejects(backup.restoreLocalBackup(out.path,{restoreObservations:true}),/校验/);
  e.failDisk();assert.throws(()=>r.update(row.id,{birdName:'修改'}));assert.equal(localRepository().list()[0].birdName,'白鹭');
 });
+
+test('0.4.157 • migrate real photo, editable journal, linked note and GCJ place without a login',async()=>{
+ const e=environment(),{doc}=fixture(e);
+ const fs=require('node:fs'),path=require('node:path');
+ const original=fs.readFileSync(path.resolve(__dirname,'../miniprogram/travel/assets/trip-dawn.jpg'));
+ for(const key of ['/user/original.jpg','/user/undo-only.jpg'])e.files.set(key,original);
+ const repo=require('../.test-build/services/repository.js').localRepository();
+ const analysis={analysisId:'fixture-only',kind:'photo',model:{name:'现场识别',backend:'test',revision:'v2'},state:'candidate',reason:'sample',
+  candidates:[{rank:1,speciesId:'egret',scientificName:'Egretta garzetta',name:'白鹭',score:0.876,scoreType:'relative_similarity',mapped:true}],subjects:[]};
+ const row=repo.save({source:'album',imagePath:'/user/original.jpg',birdName:'白鹭',notes:'湖岸',observedDate:'2026-12-25',placeName:'西岸',analysis});
+ repo.save({source:'album',imagePath:'/user/other.heic',mediaKind:'photo',birdName:'树麻雀',notes:'跳过'});
+ for(const [key,mediaKind] of [['voice.wav','audio'],['flight.mp4','video']]){
+  const imagePath='/user/'+key;
+  e.files.set(imagePath,process.env.YUJI_TEST_MEDIA?fs.readFileSync(path.join(process.env.YUJI_TEST_MEDIA,key)):Buffer.from('fixture '+key));
+  repo.save({source:'album',imagePath,mediaKind,birdName:'灰喜鹊',notes:'原件'});
+ }
+ const notes=require('../.test-build/services/field-notes.js');
+ notes.saveFieldNote(notes.blankFieldNote().id,{title:'晨雾',body:'两只白鹭',tags:['湿地'],observationId:row.id,pinned:true,folderId:''},0);
+ let page;
+ global.Page=p=>page=p;
+ require('../.test-build/field/backup/index.js');
+ page.setData=v=>Object.assign(page.data,v);
+ page.refresh();
+ assert.equal(page.data.selectedObservations,0);
+ assert.equal(page.data.observations.length,4);
+ page.data.androidMode=true;page._visible=true;page.refresh();
+ assert.equal(page.data.omitted,1);assert.equal(page.data.selectedObservations,3);
+ assert.ok(page.data.observations.some(o=>o.id===row.id));assert.equal(page.data.rows[0].id,doc.id);
+ page.togglePlaces();await page.generate();
+ assert.equal(backup.inspectLocalBackup(page.data.readyPath).places,0);
+ page.togglePlaces();assert.equal(page.data.readyPath,'');await page.generate();
+ assert.equal(page.data.error,'');
+ const file=page.data.readyPath,info=backup.inspectLocalBackup(file);
+ assert.deepEqual([info.journals,info.notes,info.observations,info.places,info.photos],[1,1,3,1,4]);
+ assert.equal(e.files.get(file).indexOf(Buffer.from('other.heic')),-1);
+ assert.deepEqual(e.files.get('/user/original.jpg'),original);
+ if(process.env.YUJI_TEST_BACKUP)fs.writeFileSync(process.env.YUJI_TEST_BACKUP,e.files.get(file),{flag:'wx'});
+ await assert.rejects(backup.exportLocalBackup([],{android:true,includePlaces:false,includeNotes:false}),/没有可迁移/);
+});
+
+test('twelve same-title journals bypass a full WeChat filesystem, encrypted with dropped ACK and desktop readback',async t=>{
+ const disk=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
+ const {receiver,verifyFile}=require('../tools/receive/receive.cjs');
+ const {pairing,sendToDesk}=require('../.test-build/field/services/desk.js');
+ const e=environment(),ids=[],originals=new Map();
+ for(let i=0;i<12;i++){
+  const src='/user/bird-'+i+'.jpg',photo=Buffer.alloc(7*1048576,i);
+  e.files.set(src,photo);
+  const d=m.makeJournal([{id:'a',src,label:'bird',sample:false,selected:true,persisted:true}],'我的观鸟手帐');
+  state.saveJournalState(d,state.editorHistory([],[]));ids.push(d.id);originals.set(d.id,photo);
+ }
+ assert.equal(m.readJournals().length,12);
+ const before=structuredClone(m.readJournals());
+ let writes=0;
+ e.fs.writeFileSync=e.fs.appendFileSync=()=>{writes++;throw Error('file storage limit is exceeded')};
+ const opts={android:true,includePlaces:false,includeNotes:false};
+ await assert.rejects(backup.exportLocalBackup(ids,opts),/64 MiB/);
+ const folder=process.env.YUJI_DESK_TEST||disk.mkdtempSync(path.join(require('node:os').tmpdir(),'yuji-'));
+ if(!process.env.YUJI_DESK_TEST)t.after(()=>disk.rmSync(folder,{recursive:true,force:true}));
+ const key=crypto.randomBytes(32),rx=receiver(folder,key),code='YUJI1|192.168.1.42|34567|'+key.toString('hex');
+ assert.throws(()=>pairing(code.replace('192.168.1.42','1.1.1.1')));
+ const plans=backup.batches(ids,opts);
+ assert.equal(plans.length,2);
+ wx.getRandomValues=({length,success})=>success({randomValues:Uint8Array.from(crypto.randomBytes(length)).buffer});
+ let dropped=false,frames=0,max=0;
+ wx.request=({data,success,fail})=>{
+  const packet=Buffer.from(data);frames++;max=Math.max(max,packet.length);
+  if(frames===1){const bad=Buffer.from(packet);bad[25]^=1;assert.throws(()=>rx.consume(bad));}
+  const response=rx.consume(packet);
+  if(frames===5){dropped=true;return fail();}
+  success({statusCode:200,data:Uint8Array.from(response).buffer});
+ };
+ let progress=0;
+ await sendToDesk(pairing(code),plans,opts,n=>{progress=n});
+ assert.ok(dropped&&max<=262173);assert.equal(progress,100);
+ assert.equal(rx.state.complete,true);
+ const report=JSON.parse(disk.readFileSync(path.join(folder,'verified.json'),'utf8'));
+ assert.equal(report.journals,12);
+ for(const part of report.files){
+  const file=path.join(folder,part.file);
+  assert.equal(verifyFile(file).sha.toString('hex'),part.sha256);
+  const raw=disk.readFileSync(file),end=12+raw.readUInt32LE(8),manifest=JSON.parse(raw.subarray(12,end));
+  let cursor=end+4;
+  for(const entry of manifest.media){
+   const j=manifest.journals.find(j=>j.elements.some(a=>a.src==='bird-backup:'+entry.id));
+   assert.ok(j&&originals.has(j.id));assert.ok(raw.subarray(cursor,cursor+entry.size).equals(originals.get(j.id)));
+   originals.delete(j.id);cursor+=entry.size+4;
+  }
+ }
+ assert.equal(originals.size,0);assert.equal(writes,0);assert.deepEqual(e.deleted,[]);
+ assert.deepEqual(m.readJournals(),before);rx.stop();
+});
+
+test('manual export failure and cleanup leave the original and legacy sync copies intact',async()=>{
+ const e=environment(),{doc}=fixture(e),guard=require('../.test-build/field/services/rescue-files.js');
+ const legacy=await backup.exportLocalBackup([doc.id]),append=e.fs.appendFileSync;
+ e.files.set('/user/original.jpg',Buffer.alloc(300000,17));
+ e.fs.appendFileSync=()=>{throw Error('fs_appendFileSync:fail the maximum size of the file storage limit is exceeded')};
+ await assert.rejects(backup.exportLocalBackup([doc.id],{manual:true}),/空间/);
+ e.fs.appendFileSync=append;assert.equal(guard.listArchives().length,1);
+ const manual=await backup.exportLocalBackup([doc.id],{manual:true}),outside=externalCopy(e,manual.path);
+ const list=guard.listArchives(),row=list.find(x=>x.manual);
+ assert.ok(row.valid);
+ const yes=async()=>true;
+ await assert.rejects(guard.removeVerified(list.find(x=>!x.manual),outside,()=>true,yes));
+ e.files.get(outside)[25]^=1;
+ await assert.rejects(guard.removeVerified(row,outside,()=>true,yes));
+ externalCopy(e,manual.path);
+ assert.equal(await guard.removeVerified(row,outside,()=>true,async()=>false),false);
+ assert.equal(await guard.removeVerified(row,outside,()=>true,yes),true);
+ assert.ok(e.files.has(legacy.path)&&e.files.has(outside)&&e.files.has('/user/original.jpg'));
+ assert.equal(m.readJournals().length,1);
+});

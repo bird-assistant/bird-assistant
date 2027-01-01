@@ -116,6 +116,11 @@ def install(store):
             "code TEXT UNIQUE, until INTEGER, ticket TEXT UNIQUE, expires INTEGER)"
         )
 
+        # A temporary session must never authorize creating permanent credentials.
+        db.execute(
+            "CREATE TABLE IF NOT EXISTS android_binding("
+            "subject TEXT PRIMARY KEY, code TEXT UNIQUE, until INTEGER)"
+        )
         db.execute(
             "CREATE TABLE IF NOT EXISTS android_book_access(subject TEXT PRIMARY KEY, code TEXT, ticket TEXT)"
         )
@@ -359,12 +364,33 @@ class LinkOptions(Input):
     privateData: StrictBool = False
 
 
+@router.post("/binding-code")
+def binding_code(request: Request, response: Response):
+    subject = grantor(request)
+    if not request.app.state.settings.android_native_auth:
+        raise ServiceError("NATIVE_AUTH_DISABLED", "独立账号登录暂未开启", 503)
+    code = "".join(secrets.choice(ALPHABET) for _ in range(12))
+    response.headers["Cache-Control"] = "no-store"
+    with request.app.state.community.transaction() as db:
+        db.execute("BEGIN IMMEDIATE")
+        if db.execute("SELECT 1 FROM native_accounts WHERE subject=?", (subject,)).fetchone():
+            raise ServiceError("ALREADY_BOUND", "该鸟友号已设置独立密码，请直接登录", 409)
+        db.execute("UPDATE android_link SET code=NULL, until=NULL WHERE subject=?", (subject,))
+        db.execute(
+            "INSERT INTO android_binding(subject,code,until) VALUES(?,?,?) "
+            "ON CONFLICT(subject) DO UPDATE SET code=excluded.code,until=excluded.until",
+            (subject, digest(code), int(time.time()) + 120),
+        )
+    return {"code": code, "expires_in": 120, "purpose": "bind"}
+
+
 @router.post("/link")
 def issue(request: Request, response: Response, options: LinkOptions | None = None):
     subject = grantor(request)
     code = "".join(secrets.choice(ALPHABET) for _ in range(12))
     response.headers["Cache-Control"] = "no-store"
     with request.app.state.community.transaction() as db:
+        db.execute("DELETE FROM android_binding WHERE subject=? AND code IS NOT NULL", (subject,))
         db.execute(
             "INSERT INTO android_link(subject,code,until) VALUES(?,?,?) "
             "ON CONFLICT(subject) DO UPDATE SET code=excluded.code,until=excluded.until",
@@ -380,7 +406,7 @@ def issue(request: Request, response: Response, options: LinkOptions | None = No
             "ON CONFLICT(subject) DO UPDATE SET code=excluded.code",
             (subject, digest(code) if options and options.privateData else None),
         )
-    return {"code": code, "expires_in": 120}
+    return {"code": code, "expires_in": 120, "purpose": "pair"}
 
 
 @router.post("/session")
@@ -424,6 +450,7 @@ def revoke_device(request: Request):
 def revoke_all(request: Request):
     subject = grantor(request)
     with request.app.state.community.transaction() as db:
+        db.execute("DELETE FROM android_binding WHERE subject=? AND code IS NOT NULL", (subject,))
         db.execute("DELETE FROM android_private_access WHERE subject=?", (subject,))
         db.execute("DELETE FROM android_book_access WHERE subject=?", (subject,))
         db.execute("DELETE FROM android_link WHERE subject=?", (subject,))

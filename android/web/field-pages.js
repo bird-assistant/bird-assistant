@@ -426,7 +426,7 @@ const FieldPages=(()=>{
    shown=true;f.tab=t;present();
    tabs.innerHTML=['认识它','出现地点','相关记录'].map((v,i)=>'<button aria-pressed="'+(i===t)+'" data-act="fp:tab,'+i+'">'+v+'</button>').join('');
    Motion.segment(tabs,!quiet&&!!tabs.dataset.bound);tabs.dataset.bound='yes';
-   if(t===0)info.innerHTML=(Number.isInteger(f.b.i)?row('fp:full','记录与对比','添加观察、对比鸟种或查看历史','journal'):'')+
+   if(t===0)info.innerHTML=(Number.isInteger(f.b.i)?Creek.audio(f.b.i)+row('fp:full','记录与对比','添加观察、对比鸟种或查看历史','journal'):'')+
     identity(f.b,f.b.guide||{})+link(f,(f.b.guide||{}).markUrl,'识别资料')+link(f,(f.b.guide||{}).sourceUrl,'性状来源')+
     '<div class="field-pair">'+btn('fp:where','地图鸟讯','secondary','pin')+btn('fp:find','去找鸟','primary','search')+'</div>';
    else if(t===1){

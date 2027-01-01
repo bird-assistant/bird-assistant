@@ -14,7 +14,9 @@ const Itinerary=(()=>{
    time:clean(k&&k.time,24),action:clean(k&&k.action,200),done:!!k&&k.done===true
   })).filter(k=>k.action);
   const cautions=rows(r.cautions).slice(0,4).map(k=>clean(k,180)).filter(Boolean);
-  if(steps.length)schedule.route={steps,cautions,source:r.source==='records'?'records':'advisor'};
+  const stops=rows(r.stops).slice(0,10).map(v=>({name:clean(v&&v.name,80),why:clean(v&&v.why,200)})).filter(v=>v.name);
+  const sources=rows(r.sources).slice(0,10).map(v=>clean(v,120)).filter(Boolean);
+  if(steps.length)schedule.route={steps,cautions,...(stops.length?{stops}:{}),...(sources.length?{sources}:{}),source:r.source==='records'?'records':'advisor'};
   return schedule;
  }
  function project(r){
@@ -28,7 +30,8 @@ const Itinerary=(()=>{
   if(!steps.length)for(const action of rows(brief.watchFor))steps.push({time:'留意',action});
   for(const action of rows(brief.preparation))steps.push({time:'准备',action});
   if(!steps.length&&r.answer)steps.push({time:'建议',action:r.answer});
-  return {source:r.engine==='public-records'?'records':'advisor',steps,cautions:rows(brief.uncertainty)};
+  const stops=rows(r.referenceMap).map(p=>({name:p.name,why:(rows(r.visits).find(v=>v.destination===p.id)||{}).why}));
+  return {stops,sources:rows(r.sources).map(v=>v.label),source:r.engine==='public-records'?'records':'advisor',steps,cautions:rows(brief.uncertainty)};
  }
  let active={},original='';
  function signature(){
@@ -40,25 +43,24 @@ const Itinerary=(()=>{
  function values(){
   if(!active.time)return {};
   const {time,hours,radius}=active;
-  if(signature()!==original)return {};
-  if(!active.route)return {time,hours,radius};
+  if(!active.route||signature()!==original)return {time,hours,radius};
   return options(active);
  }
  function refresh(){
+  Daylight.link();
   const box=$('#plan-route');
   if(!box)return;
   if(!active.time){box.innerHTML='';return;}
-  if(signature()!==original){
-   box.innerHTML='<p class="trip-change">条件已更改，保存时将移除原来的时段和建议。恢复原条件可继续查看。</p>';
-   return;
-  }
-  const {route:r,time,hours,radius}=active;
+  const {route:r,time,hours,radius}=values();
+  const warning=active.route&&!r?'<p class="trip-change">条件已更改，保存会保留时段并移除旧建议。恢复原条件即可重新查看。</p>':'';
   const done=r?r.steps.filter(k=>k.done).length:0;
-  box.innerHTML='<section class="route-paper"><div class="route-title"><div><small>北京时间 · '+hours+' 小时 · '+radius+' km</small><h3>'+time+' 出发</h3></div>'+
+  box.innerHTML=warning+'<section class="route-paper"><div class="route-title"><div><small>北京时间 · '+hours+' 小时 · '+radius+' km</small><h3>'+time+' 出发</h3></div>'+
     (r?'<b role="status">'+done+' / '+r.steps.length+'</b>':'')+'</div>'+
     (r?'<small>'+(r.source==='records'?'公开鸟讯检索':'出行顾问建议')+' · 请核实开放时间与实际路况</small>'+
     r.steps.map((k,i)=>'<label><input class="route-step" type="checkbox" data-index="'+i+'" '+(k.done?'checked':'')+'><span>'+
     (k.time?'<time>'+esc(k.time)+'</time>':'')+esc(k.action)+'</span></label>').join('')+
+    (r.stops?.length?'<details><summary>建议地点 · '+r.stops.length+'</summary>'+r.stops.map(t=>'<p><b>'+esc(t.name)+'</b> '+esc(t.why)+'</p>').join('')+'</details>':'')+
+    (r.sources?.length?'<details><summary>建议依据 · '+r.sources.length+'</summary>'+r.sources.map(t=>'<p>'+esc(t)+'</p>').join('')+'</details>':'')+
     r.cautions.map(t=>'<p>'+esc(t)+'</p>').join(''):'')+'</section>';
  }
  document.addEventListener('change',e=>{

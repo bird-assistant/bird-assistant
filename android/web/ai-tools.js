@@ -7,6 +7,8 @@ const AiTools=(()=>{
  const mine=()=>owner()?all().filter(t=>t&&t.owner===owner()&&typeof t.body==='string'&&
    typeof t.title==='string'&&typeof t.kind==='string'&&typeof t.id==='string'):[];
  const commands=[
+  ['story','journal','逐图成页','1–4 张照片 · 在排版里生成手帐'],
+  ['observe','focus','看图笔记','识别照片后，选框核对外形与姿态'],
   ['journal','journal','手帐排版与改写','打开手帐 → 排版 → 页面助手'],
   ['forum','chat','帖子帮写','润色、分享或整理鉴定求助'],
   ['notes','quill','随手记问答','打开笔记，按摘录回答并核对出处'],
@@ -33,12 +35,12 @@ const AiTools=(()=>{
  function open(){
   const f=FieldPages.push('千问助手','ai-hub');
   const logged=!!owner();
-  f.body.innerHTML='<button class="ai-land" data-act="ai:story"><span><strong>逐图成页</strong><small>选 1–4 张照片，在排版里生成手帐</small></span>'+icon('right',20)+'</button>'+
+  f.body.innerHTML='<button class="ai-land" data-act="ai:edition"><span><strong>智能成册</strong><small>1–6 张照片 · 逐页排版、整册串写或单页拼贴</small></span>'+icon('right',20)+'</button>'+
    '<div class="box">'+commands.map(([key,k,title,desc])=>row('ai:'+key,title,desc,k)).join('')+'</div>'+
    section('本机与服务')+'<div class="box">'+
    (logged?row('ai:history','保留的文字',mine().length+' 条 · 仅本机','mark'):'')+
    row('ai:status','检查服务配置','查看写作、图像、听写与规划服务','refresh')+'</div>'+
-   '<p class="ai-note">千问提供草稿与参考线索。请核对鸟种、数量和地点，尤其注意保留不确定性。</p>'+
+   '<p class="ai-note">纯文字写作默认使用千问 Plus，带图请求默认使用千问视觉模型。实际配置请查看「服务配置」。生成前请核对将发送的内容，写作建议不能确认鸟种。</p>'+
    (logged?'':btn('ai:login','登录羽迹','primary top'));
  }
  function check(){
@@ -126,12 +128,13 @@ const AiTools=(()=>{
    return;
   }
   FieldPages.pop(true,true);
-  if(key==='login'||key==='forum'&&!owner()){
-   if(!online){online=true;native.permission(true);}
+  if(key==='login'){
    return SocialUI.act('account');
   }
+  if(key==='edition'){go('journal');return Studio.act('new.smart');}
+  if(key==='observe'){if(data.draft&&data.draft.photo){go('identify');return FieldAI.act('open');}return go('focus');}
   if(key==='notes')return Notebook.act('list');
-  if(key==='forum')return SocialUI.act('compose');
+  if(key==='forum')return SocialUI.act('writeNew');
   if(key==='journal'||key==='story'){
    go('journal');
    if(key==='story')return Studio.act('new.story');

@@ -1,0 +1,35 @@
+<page-meta page-style="{{uiPageStyle}}{{uiOverlayOpen ? 'overflow:hidden;' : ''}}"/>
+<app-header variant="map" title="迁移到安卓" back bindback="back"/>
+<view class="page move-page {{uiThemeClass}}" style="{{uiThemeStyle}}">
+  <view wx:if="{{code}}" class="move-ticket">
+    <view>{{label}} · {{seconds}} 秒内输入</view>
+    <view class="move-code">{{code}}</view>
+    <view class="move-hint">安卓「我的 → 从微信迁移」中选择{{binding ? '「为原鸟友号设置密码」' : label === '私人同步码' ? '「取回私人备份」' : '「临时连接鸟友号」'}}</view>
+    <button class="move-copy" bindtap="copyCode" disabled="{{busy}}">复制到剪贴板</button>
+    <view class="move-hint">请勿转发。使用后请清空剪贴板，切到后台会隐藏此码。</view>
+  </view>
+  <view wx:else class="move-ticket">
+    <view class="move-name">把手帐带到新设备</view>
+    <view class="move-hint">登录同一鸟友号可以继续讨论。只存在微信里的手帐和照片，需要另行导入。</view>
+  </view>
+  <view wx:if="{{status}}" class="move-note" role="status">{{status}}</view>
+  <view class="move-card">
+    <view class="move-title"><art-icon kind="download" size="20"/>带走本机资料</view>
+    <view class="move-body">微信空间不足？打开电脑上的 Start-Receiver.cmd，手机和电脑连同一私人 Wi-Fi。下一页扫码，自动分批传输，原件留在微信。</view>
+    <button class="primary wide" disabled="{{busy}}" bindtap="file">选择资料并导出</button>
+  </view>
+  <view class="move-card">
+    <view class="move-title">用账号备份迁移</view>
+    <view class="move-body">先核对账号并备份。备份完成后返回这里生成私人同步码。安卓「我的 → 从微信迁移 → 取回私人备份」，选择刚保存的版本。</view>
+    <button class="quiet wide" disabled="{{busy}}" bindtap="backup">1　检查或创建私人备份</button>
+    <button class="primary wide spaced" disabled="{{busy}}" bindtap="issue" data-kind="private">2　连接安卓并允许私人同步</button>
+  </view>
+  <view class="move-card">
+    <view class="move-title">只需沿用鸟友号</view>
+    <view class="move-body">临时连接有效一小时。想长期使用，在安卓端为原账号设置密码，已有密码可直接登录。</view>
+    <button class="quiet wide" disabled="{{busy}}" bindtap="issue" data-kind="pair">连接羽迹安卓端</button>
+    <button class="quiet wide spaced" disabled="{{busy}}" bindtap="issue" data-kind="bind">为原鸟友号设置独立登录</button>
+    <button class="text-button wide spaced" disabled="{{busy}}" bindtap="issue" data-kind="revoke">断开临时连接并撤销未使用的码</button>
+  </view>
+  <view class="move-body">新码会替换上一次未用的码。核对完安卓端的原图、记录和手帐前，请保留微信里的原件。</view>
+</view>

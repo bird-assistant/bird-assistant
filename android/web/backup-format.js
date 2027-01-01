@@ -32,21 +32,24 @@ const BackupFormat=(()=>{
    return d;
   });
   const records=s.records.map(r=>{
-   const item={id:r.id,name:r.name,latin:r.latin,date:r.date,place:r.place,note:r.note,
+   const item={id:r.id,name:r.name,latin:r.latin,date:r.date,observedTime:r.observedTime||'',place:r.place,note:r.note,
     fav:!!r.fav,photo:asset(r.photo),theme:r.theme,point:r.point,width:r.width,height:r.height,
     sourceWidth:r.sourceWidth,sourceHeight:r.sourceHeight,sourcePhoto:asset(r.sourcePhoto)};
+   if(Outing.valid(r.quantity))item.quantity=r.quantity;
    if(r.identification)item.identification=r.identification;
+   if(r.wechatResult)item.wechatResult=r.wechatResult;
+   if(r.clip)item.clip={type:r.clip.type,src:asset(r.clip.src)};
    if(r.sound){
     const {src,startMs,endMs,durationMs,bird}=r.sound;
     item.sound={src:asset(src),startMs,endMs,durationMs,bird};item.adoptedSound=!!r.adoptedSound;
    }
    return item;
   });
-  const observations=records.filter(r=>r.photo).map(r=>({
-   id:r.id,birdName:r.name||'待辨认',notes:r.note||'',imagePath:r.photo,source:'album',
-   createdAt:stamp((r.date||'')+'T00:00:00Z'),observedAt:null,observedDate:r.date||null,
-   timePrecision:r.date?'date':'unknown',timeSource:r.date?'manual':'unknown',
-   placeName:r.place||'',placeSource:r.place?'manual':'unknown',mediaKind:'photo',visibility:'private',sync:'local-only'
+  const observations=records.filter(r=>r.photo||r.clip).map(r=>({
+   id:r.id,birdName:r.name||'待辨认',notes:r.note||'',imagePath:r.photo||r.clip.src,source:'album',
+   createdAt:created,observedAt:r.date&&r.observedTime?r.date+'T'+r.observedTime+':00+08:00':null,observedDate:r.date||null,
+   timePrecision:r.date?(r.observedTime?'minute':'date'):'unknown',timeSource:r.date?'manual':'unknown',
+   placeName:r.place||'',placeSource:r.place?'manual':'unknown',mediaKind:r.photo?'photo':r.clip.type,visibility:'private',sync:'local-only'
   }));
   const folders=[],memos=s.memos.map(n=>{
    const note={id:n.id,body:n.body,title:n.title,date:n.date,pin:n.pin,tags:n.tags,folder:n.folder,location:n.location,link:n.link,time:n.time,rev:n.rev};
@@ -59,6 +62,7 @@ const BackupFormat=(()=>{
    });
    return note;
   });
+  for(const name of (s.memoFolders||[]).slice(0,32))if(name&&name.length<=20&&!folders.some(f=>f.name===name))folders.push({id:'f'+folders.length,name});
   const notes=memos.map(n=>{
    const name=(n.folder||'').slice(0,20),updated=stamp(n.time||0);
    let folder=folders.find(f=>f.name===name);
@@ -69,9 +73,9 @@ const BackupFormat=(()=>{
     deletedAt:'',revision:n.rev||1,location:portablePoint(n.location)};
   });
   const places=s.places.map((v,i)=>({...portablePoint({name:v.name,point:v.p}),id:'place-'+i,address:'',createdAt:created,updatedAt:created}));
-  if(!s.plan&&![records,journals,memos,places,s.stars,s.trips].some(a=>a.length))throw Error('暂无可备份的资料');
+  if(!s.plan&&![records,journals,memos,folders,places,s.stars,s.trips].some(a=>a.length))throw Error('暂无可备份的资料');
   if(paths.length>512)throw Error('素材超过 512 份，请分批保存或导出 ZIP');
-  const android={version:1,records,memos,stars:s.stars.map(i=>birds[i]&&birds[i][1]).filter(Boolean),
+  const android={version:1,records,memos,memoFolders:s.memoFolders||[],stars:s.stars.map(i=>birds[i]&&birds[i][1]).filter(Boolean),
    places:s.places,plan:s.plan,trips:s.trips};
   const manifest={kind,version:7,created,media,places,journals,observations,notes,folders,posts:[],android};
   if(new Blob([JSON.stringify(manifest)]).size>6*1024*1024)throw Error('备份目录超过 6 MiB，请改用本机 ZIP');
@@ -84,27 +88,57 @@ const BackupFormat=(()=>{
   if(m.android){
    ensure(m.android.version===1&&m.version===7);
    for(const k of ['records','memos','places','trips','plan'])out[k]=m.android[k];
+   out.memoFolders=m.android.memoFolders||[];
    out.stars=m.android.stars.map(latin=>birds.findIndex(x=>x[1]===latin)).filter(i=>i>=0);
   }else{
    // Only project known mini-program fields. Archive strings are not HTML,
    // media locations or instructions to change the active account.
    const folders=new Map((m.folders||[]).map(f=>[f.id,f.name]));
+   out.memoFolders=Array.from(new Set(folders.values())).filter(s=>typeof s==='string'&&s.trim()&&s.length<=24).slice(0,32);
    for(const n of m.notes||[]){
-    if(n.deletedAt){skipped.push('回收站笔记');continue;}
     const v=n.location;
-    out.memos.push({id:n.id,title:n.title,body:n.body,folder:folders.get(n.folderId)||'',
+    out.memos.push({id:n.id,removed:!!n.deletedAt,title:n.title,body:n.body,folder:folders.get(n.folderId)||'',
      date:n.updatedAt.slice(0,10),time:Date.parse(n.updatedAt),rev:n.revision,pin:!!n.pinned,
      link:n.observationId,tags:n.tags.join('、'),location:v?{name:v.name,point:Atlas.inverse([v.latitude,v.longitude])}:null});
    }
+   let omitted=0;
    for(const r of m.observations||[]){
-    if((r.mediaKind&&r.mediaKind!=='photo')||!names[r.imagePath]){
-     skipped.push('非照片或不支持的观察');continue;
-    }
-    out.records.push({id:r.id,name:r.birdName,note:r.notes,photo:r.imagePath,
-     date:r.observedDate||r.createdAt.slice(0,10),place:r.placeName||''});
+    const type=r.mediaKind||'photo',file=names[r.imagePath];
+    const ok=file&&(type==='audio'?/\.(mp3|m4a|aac|wav|ogg|mp4)$/.test(file):
+     type==='video'?/\.(mp4|mov)$/.test(file):type==='photo'&&/\.(jpg|png|webp)$/.test(file));
+    if(!ok){omitted++;continue;}
+    const media=type==='photo'?{photo:r.imagePath}:{clip:{type,src:r.imagePath}};
+    out.records.push({id:r.id,name:r.birdName,note:r.notes,...media,wechatResult:r.analysis,
+     date:r.observedDate||'',observedTime:r.timePrecision==='minute'&&typeof r.observedAt==='string'&&r.observedAt.slice(0,10)===r.observedDate?r.observedAt.slice(11,16):'',place:r.placeName||''});
+   }
+   if(omitted)skipped.push(omitted+' 条格式不支持的观察');
+   const special=(m.media||[]).filter(e=>/^[.](gif|bmp|heic|heif)$/.test(e.extension));
+   const unsupported=new Set(special.filter(e=>!/[.]png$/.test(names['bird-backup:'+e.id]||'')).map(e=>'bird-backup:'+e.id));
+   out.converted=special.length-unsupported.size;
+   if(unsupported.size){
+    out.excluded=[];
+    out.books=m.journals.filter((b,i)=>{
+     const refs=P.journalMedia(P.portableJournal(b)).filter(a=>unsupported.has(a.src));
+     if(!refs.length)return true;
+     const formats=new Set(refs.map(a=>m.media.find(e=>'bird-backup:'+e.id===a.src).extension));
+     out.excluded.push('第 '+(i+1)+' 本 · '+String(b.title||'未命名手帐').slice(0,48)+' · '+Array.from(formats).join(' / '));
+     return false;
+    });
+    if(out.books.length!==m.journals.length)skipped.push((m.journals.length-out.books.length)+' 份包含不支持图片的手帐');
    }
    for(const v of m.places)out.places.push({name:v.name.slice(0,45),p:Atlas.inverse([v.latitude,v.longitude])});
-   if(m.posts&&m.posts.length)skipped.push('小程序帖子草稿');
+   out.wechatPosts=[];
+   const seen=new Set();
+   for(const p of m.posts||[]){
+    if(!p||p.version!==2||typeof p.id!=='string'||!/^[-_a-zA-Z0-9]{1,160}$/.test(p.id)||seen.has(p.id)||
+     typeof p.title!=='string'||p.title.length>500||typeof p.body!=='string'||p.body.length>50000||
+     !Array.isArray(p.images)||p.images.length>9||!p.images.every(a=>a&&['photo','journal'].includes(a.kind)&&
+      typeof a.path==='string'&&/^bird-backup:media-[0-9]{1,5}$/.test(a.path)&&/\.(jpg|png|webp)$/.test(names[a.path]||''))){
+     skipped.push('不完整或格式不支持的帖子草稿');continue;
+    }
+    seen.add(p.id);
+    out.wechatPosts.push({id:p.id,title:p.title,body:p.body,images:p.images.map(a=>({src:a.path,label:typeof a.label==='string'?a.label.slice(0,200):'照片'}))});
+   }
   }
   out.warning=Array.from(new Set(skipped)).join('、');
   return out;

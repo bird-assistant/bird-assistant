@@ -95,6 +95,8 @@ def review(browser, w, h, dark):
     drop()
     # A confirmed central classification predates the first manual box.
     ev("receive('photo',JSON.stringify({photo:'mandarin-water.jpg',width:1600,height:900,ranks:[[166,152]],targets:[]}))")
+    assert p.locator('.rec-weak summary').is_visible()
+    p.locator('.rec-weak summary').click()
     click('pick:166')
     click('rec:review')
     ev("""() => {Field.classifyRegion=(photo,box,ticket)=>receive('region',JSON.stringify({

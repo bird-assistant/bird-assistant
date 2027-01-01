@@ -182,7 +182,7 @@ def exercise(client, app, classpath):
                         ("adopt", "login"),
                     ]:
                         code = client.post(
-                            ROOT + "android/link", headers=headers
+                            ROOT + ("android/binding-code" if steps[0] == "adopt" else "android/link"), headers=headers
                         ).json()["code"]
                         process.stdin.write(code + "\n")
                         process.stdin.flush()

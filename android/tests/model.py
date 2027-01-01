@@ -5,7 +5,7 @@ import numpy as np
 from ai_edge_litert.interpreter import Interpreter
 from PIL import Image, ImageOps
 
-apk=Path(__file__).resolve().parents[1]/'.build/Yuji-0.5.25.apk'
+apk=Path(__file__).resolve().parents[1]/'.build/Yuji-0.5.34.apk'
 with zipfile.ZipFile(apk) as z:
     labels=json.loads(z.read("assets/birds.json"))
     net=Interpreter(model_content=z.read('assets/bird.tflite'))
@@ -14,13 +14,20 @@ with zipfile.ZipFile(apk) as z:
     out=net.get_output_details()[0]
     assert list(inp['shape'])==[1,224,224,3] and inp['dtype']==np.uint8
     assert list(out['shape'])==[1,965] and out['quantization']==(1/256,0)
+    def check_views(tile,latin):
+        views=[]
+        for view in [tile,ImageOps.mirror(tile)]:
+            net.set_tensor(inp['index'],np.asarray(view)[None])
+            net.invoke()
+            views.append(net.get_tensor(out['index'])[0].astype(np.int32))
+        for scores in [views[0],views[0]+views[1]]:
+            index=int(scores.argmax())
+            assert index<964 and labels[index][1]==latin,(latin,index)
+        return index
     for photo,latin in [('mandarin-water','Aix galericulata'),('common-kingfisher','Alcedo atthis')]:
         src=Image.open(io.BytesIO(z.read('assets/'+photo+'.jpg'))).convert('RGB')
         tile=ImageOps.fit(src,(224,224),Image.Resampling.BILINEAR)
-        net.set_tensor(inp['index'],np.asarray(tile)[None])
-        net.invoke()
-        index=int(net.get_tensor(out['index'])[0].argmax())
-        assert index<964 and labels[index][1]==latin
+        index=check_views(tile,latin)
         print(photo,labels[index][0],latin)
 
     detector=Interpreter(model_content=z.read('assets/detector.tflite'))
@@ -45,8 +52,5 @@ with zipfile.ZipFile(apk) as z:
             x=max(0,min(w-side,round((r+l)*w/2-side/2)))
             y=max(0,min(h-side,round((b+t)*h/2-side/2)))
             tile=im.crop((x,y,x+side,y+side)).resize((224,224),Image.Resampling.BILINEAR)
-            net.set_tensor(inp['index'],np.asarray(tile)[None])
-            net.invoke()
-            index=int(net.get_tensor(out['index'])[0].argmax())
-            assert index<964 and labels[index][1]==latin,(photo,index,labels[index])
+            check_views(tile,latin)
         print('Detector + crop + classifier',photo,latin or 'no bird')

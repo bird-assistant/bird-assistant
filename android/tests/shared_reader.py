@@ -37,7 +37,8 @@ def run(p,w,h):
             fire('touchend',dx,dy);
         }""",[dx,dy,cancel])
     def check(i):
-        p.wait_for_timeout(260)
+        p.wait_for_selector(".leaving-paper",state="detached")
+        p.wait_for_timeout(100)
         assert not errors,errors
         assert ev("""()=>{const el=document.querySelector('.leaf-preview'),r=el.getBoundingClientRect();
             return el.querySelector('img').naturalWidth && el.scrollWidth<=el.clientWidth+1 && el.scrollHeight<=el.clientHeight+1&&

@@ -112,6 +112,17 @@ def page(b,w,h):
     ev("act('fp:tab,0');act('fp:tab,1')")
     p.wait_for_timeout(440)
     assert abs(ev('boxes()[3]'))<1.1
+    # A full species page exits synchronously. Only the read-only observation
+    # sheet may leave a transient, inert copy on the screen.
+    assert ev("""()=>{
+        const full=FieldPages.current().el;
+        if(!full.matches('.species-page')||full.firstChild.clientHeight!==innerHeight)return false;
+        back();
+        return !FieldPages.active()&&!full.isConnected&&!document.querySelector('.field-departing')&&!root.hasAttribute('inert');
+    }""")
+    ev("""FieldPages.record({key:'demo',name:'鸳鸯',date:'2026-12-28',mine:true,
+        r:{speciesName:'鸳鸯',title:'湖上的鸳鸯'}},'',true,true)""")
+    assert ev("FieldPages.current().el.matches('.inspector')&&root.hasAttribute('inert')")
     assert ev("""()=>{back();const v=document.querySelector('.field-departing');return !FieldPages.active()&&v?.hasAttribute('inert')&&
        getComputedStyle(v).pointerEvents==='none'&&!v.querySelector('[data-act],[id]');}""")
     ev("FieldPages.bird(BirdIndex.find('普通翠鸟'))")

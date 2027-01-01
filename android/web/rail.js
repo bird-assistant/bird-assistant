@@ -9,28 +9,105 @@ const Rail=(()=>{
   {name:'星野号',label:'珍藏观察',sky:'#192b4a',far:'#58678b',mid:'#344c72',near:'#203d57',pine:'#112939',sun:'#ffedbb'}
  ];
  const wheels=x=>'<path transform="translate('+x+' 0)" stroke="#092a2d" stroke-width="3.5" stroke-linecap="round" d="M4 51h.1M8 51h.1M20 51h.1M24 51h.1"/>';
- const carriage=x=>'<g transform="translate('+x+' 0)">'+wheels(0)+
-  '<rect y="41.4" width="28" height="9" rx="1.3" fill="#ffde9e"/><path stroke="#204642" stroke-width="3.5" stroke-dasharray="3 1.8" d="M2 45.2h24"/>'+
-  '<path stroke="#bc6043" stroke-width="1.6" d="M0 49h28"/><path stroke="#cca96d" d="M0 41h28"/></g>';
+ const carriage=(x,line)=>'<g transform="translate('+x+' 0)">'+wheels(0)+
+  '<rect y="41.4" width="28" height="9" rx="1.3" fill="'+['#ffde9e','#ffcd7d','#4e7896'][line]+'"/><path stroke="'+(line===2?'#ffecaf':'#204642')+'" stroke-width="3.5" stroke-dasharray="3 1.8" d="M2 45.2h24"/>'+
+  '<path stroke="'+['#bc6043','#9c4135','#f4b760'][line]+'" stroke-width="1.6" d="M0 49h28"/><path stroke="#cca96d" d="M0 41h28"/></g>';
+ let lampId=0;
+ function lamp(){
+  // Separate gradients for each passing engine and for the stand-alone souvenir SVG.
+  const id='lamp-'+(++lampId);
+  return '<defs><radialGradient id="'+id+'" cx="0" cy=".5" r="1" gradientTransform="translate(0 .25) scale(1 .5)">'+
+   '<stop stop-color="#fffbd5" stop-opacity=".9"/><stop offset=".52" stop-color="#ffe3a0" stop-opacity=".36"/>'+
+   '<stop offset="1" stop-color="#ffd087" stop-opacity="0"/></radialGradient></defs>'+
+   [1,.75,.48,.26].map(scale=>'<path transform="translate(231 45) scale(1 '+scale+')" fill="url(#'+id+')" opacity=".34" d="M0-1L58-11V11L0 1Z"/>').join('')+
+   '<ellipse cx="231" cy="45" rx="6" ry="4" fill="#fff3ab" opacity=".12"/><circle cx="231" cy="45" r="1.6" fill="#fffbe4"/>';
+ }
+ function bird(x,y,k,i){
+  return '<g transform="translate('+x+' '+y+') scale('+k+')"><g class="rail-bird bird-'+i+'">'+
+   '<path class="pinion" d="M0 .4Q-3-3-10-2Q-4-1-1 2L1 2Q3-3 10-6Q3-5 0 .4Z"/>'+
+   '<path d="M-5 3L-1 1Q.8-.6 2.2.6L4 .9 1.6 1.5Q0 3-2 2.5Z"/></g></g>';
+ }
+ function engine(line){
+  return (
+   '<g class="rail-engine" data-line="'+line+'">'+carriage(107,line)+carriage(137,line)+carriage(167,line)+wheels(200)+
+   '<path fill="#ffd99b" d="M200 50V39h-1v-2h14v2h-1v4h10l-2-7h7l-2 7h3l4 7z"/><path stroke="#14413b" stroke-width="4" d="M202 42h7"/>'+
+   '<path stroke="#b55837" stroke-width="2" d="M200 49h28"/><path fill="#fff1b5" d="M228 43l4 1-1 3h-2z"/>'+
+   (line===2?lamp():'')+
+   '<path class="rail-steam" fill="#fff5dc" opacity=".72" d="M223 34C211 25 196 37 181 27Q176 24 166 25Q177 21 190 23C203 25 205 20 217 28Z"/></g>');
+ }
  function landscape(line=0){
   const l=lines[line];
   const pine=(x,y,h)=>'<path transform="translate('+x+' '+y+') scale('+h+')" d="M0 0l-4 9h2l-5 8h3l-6 9H10l-6-9h3L2 9h2Z"/>';
-  const sparks=line===2?'<path fill="#fff3c5" d="M94 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM313 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>'+
-   '<path stroke="#fcf0c5" stroke-width="1.3" stroke-linecap="round" d="M122 14h.1m15-9h.1m14 14h.1m18-12h.1m9 6h.1m84-9h.1m34 4h.1M45 9h.1M67 18h.1"/>':'';
+  const sparks='<path fill="#fff3c5" d="M94 4l1 3 3 1-3 1-1 3-1-3-3-1 3-1zM313 3l1 2 2 1-2 1-1 2-1-2-2-1 2-1z"/>'+
+   '<path stroke="#fcf0c5" stroke-width="1.3" stroke-linecap="round" d="M122 14h.1m15-9h.1m14 14h.1m18-12h.1m9 6h.1m84-9h.1m34 4h.1M45 9h.1M67 18h.1"/>';
   return '<svg class="rail-scene" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 64" preserveAspectRatio="xMidYMax meet" aria-hidden="true">'+
-   '<circle cx="278" cy="28" r="18" fill="'+l.sun+'"/>'+sparks+
-   '<path fill="'+l.far+'" d="M0 31L47 16 64 25 90 21 139 41 205 18 228 25 247 17 288 37 344 16 360 21V64H0Z"/>'+
-   '<path fill="'+l.mid+'" d="M0 7L34 23 59 28 87 36 106 31 156 42 198 38 226 31 246 35 282 32 312 18 349 9 360 12V64H0Z"/>'+
-   '<path fill="'+l.near+'" d="M0 29Q49 24 103 47T231 41Q323 36 360 17V64H0Z"/>'+
-   '<path class="rail-wings" fill="#ffe9bb" d="M240 8q6-1 8 2 2-5 10-6-7 3-9 9zM216 9q4 0 6 2 3-4 8-4-5 2-7 6zM258 18q4 0 5 2 2-4 6-4-3 2-5 6z"/>'+
-   '<g fill="'+l.pine+'">'+[[6,4,2],[21,19,1.4],[35,30,1],[51,32,1],[303,32,1],[314,26,1.3],[325,11,2],[341,18,1.5],[356,3,2.3]].map(v=>pine(...v)).join('')+'</g>'+
-   '<path fill="'+l.pine+'" d="M0 54H360V64H0Z"/><path stroke="#e4bc7c" d="M0 53H360"/>'+
+   '<circle data-color="sun" cx="278" cy="28" r="18" fill="'+l.sun+'"/><g class="rail-stars" opacity="'+(line===2?1:0)+'">'+sparks+'</g>'+
+   '<path data-color="far" fill="'+l.far+'" d="M0 31L47 16 64 25 90 21 139 41 205 18 228 25 247 17 288 37 344 16 360 21V64H0Z"/>'+
+   '<path data-color="mid" fill="'+l.mid+'" d="M0 7L34 23 59 28 87 36 106 31 156 42 198 38 226 31 246 35 282 32 312 18 349 9 360 12V64H0Z"/>'+
+   '<path data-color="near" fill="'+l.near+'" d="M0 29Q49 24 103 47T231 41Q323 36 360 17V64H0Z"/>'+
+   '<g class="rail-wings" fill="#ffe9bb">'+bird(249,10,1,0)+bird(224,13,.78,1)+bird(261,19,.64,2)+'</g>'+
+   '<g data-color="pine" fill="'+l.pine+'">'+[[6,4,2],[21,19,1.4],[35,30,1],[51,32,1],[303,32,1],[314,26,1.3],[325,11,2],[341,18,1.5],[356,3,2.3]].map(v=>pine(...v)).join('')+'</g>'+
+   '<path data-color="pine" fill="'+l.pine+'" d="M0 54H360V64H0Z"/><path stroke="#e4bc7c" d="M0 53H360"/>'+
    '<path fill="#ffdfaa" opacity=".31" d="M226 57h72v.9h-72zm28 3h57v1h-57zm-15 2h25v.6h-25z"/>'+
-   '<g class="rail-engine">'+carriage(107)+carriage(137)+carriage(167)+wheels(200)+
-   '<path fill="#ffd99b" d="M200 50V39h-1v-2h14v2h-1v4h10l-2-7h7l-2 7h3l4 7z"/><path stroke="#14413b" stroke-width="4" d="M202 42h7"/>'+
-   '<path stroke="#b55837" stroke-width="2" d="M200 49h28"/><path fill="#fff1b5" d="M228 43l4 1-1 3h-2z"/>'+
-   (line===2?'<path fill="#ffe3a5" opacity=".22" d="M231 44l37-6v14l-37-6z"/>':'')+
-   '<path class="rail-steam" fill="#fff5dc" opacity=".72" d="M223 34C211 25 196 37 181 27Q176 24 166 25Q177 21 190 23C203 25 205 20 217 28Z"/></g></svg>';
+   engine(line)+'</svg>';
+ }
+ // Positions are in viewBox units. Keep a headway even when a second tap
+ // arrives between two frames. Coalesce only trains still wholly offstage.
+ function dispatch(view,line,animate){
+  const svg=view.querySelector('svg'),now=performance.now();
+  const fleet=view.fleet||(view.fleet=[]),last=fleet[fleet.length-1];
+  const moving=last&&last.x<0,fast=moving||now-view.changed<620;
+  view.changed=now;
+  const quiet=Motion.less()||!animate;
+  view.style.setProperty('--ride-time',quiet?'0s':fast?'360ms':'760ms');
+  view.style.backgroundColor=lines[line].sky;
+  svg.querySelectorAll('[data-color]').forEach(el=>el.setAttribute('fill',lines[line][el.dataset.color]));
+  svg.querySelector('.rail-stars').setAttribute('opacity',line===2?1:0);
+  if(!fleet.length){
+   svg.querySelector('.rail-engine').remove();
+  }else if(quiet){
+   for(const trip of fleet)trip.node.remove();
+   fleet.length=0;
+  }else{
+   if(last.x<=(last.node.dataset.line==='2'?-290:-232)){last.node.remove();fleet.pop();}
+   for(const trip of fleet){
+    trip.leaving=true;
+    if(fast)trip.express=true;
+   }
+  }
+  const template=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  template.innerHTML=engine(line);
+  const node=template.firstElementChild;
+  const lead=fleet[fleet.length-1];
+  const x=quiet?0:Math.min(line===2?-290:-238,lead?lead.x-174:0);
+  const train={node,x,v:fast?880:510,brake:fast?5000:1950,leaving:false};
+  fleet.push(train);
+  node.setAttribute('transform','translate('+x+' 0)');svg.appendChild(node);
+  if(quiet||view.frame)return;
+  let tick=now;
+  function step(time){
+   view.frame=0;
+   if(!view.isConnected)return;
+   if(Motion.less())return dispatch(view,Number(fleet[fleet.length-1].node.dataset.line),false);
+   const dt=Math.max(0,Math.min(.05,(time-tick)/1000));tick=time;
+   let limit=Infinity;
+   for(const car of fleet){
+    if(car.leaving){
+     car.v=Math.min(car.express?1320:620,car.v+dt*(car.express?4300:1330));
+     car.x=Math.min(limit,car.x+dt*car.v);
+    }else{
+     // Brake continuously into the station. A new tap inherits this velocity.
+     car.v=Math.min(car.v,Math.sqrt(-car.x*car.brake));
+     car.x=Math.min(limit,0,car.x+dt*car.v);
+     if(car.x===0)car.v=0;
+    }
+    limit=car.x-174;
+    car.node.setAttribute('transform','translate('+car.x.toFixed(2)+' 0)');
+   }
+   while(fleet.length>1&&fleet[0].x>258)fleet.shift().node.remove();
+   if(fleet.length>1||fleet[0].x<0)view.frame=requestAnimationFrame(step);
+  }
+  view.frame=requestAnimationFrame(step);
  }
  function ticket(total){
   return '<section class="rail-pass" aria-label="清溪号观鸟车票"><button data-act="rail:ride" class="rail-board" aria-label="乘清溪号，回顾观鸟旅程">'+
@@ -72,6 +149,23 @@ const Rail=(()=>{
  const valid=v=>/^[012]$/.test(v)?Number(v):0;
  const suffix=line=>line?','+line:'';
  let lastMonth='',lastLine=0;
+ // Stop-count changes must not make the line buttons jump during repeated taps.
+ // Keep the current footprint briefly, then let the sheet fit the new list again.
+ function holdPlatform(panel){
+  const height=panel.getBoundingClientRect().height;
+  clearTimeout(panel.releaseHeight);
+  if(panel.settle)panel.settle.cancel();
+  panel.style.height=height+'px';
+  panel.releaseHeight=setTimeout(()=>{
+   if(!panel.isConnected)return;
+   const from=panel.offsetHeight;
+   panel.style.height='';
+   const to=panel.offsetHeight;
+   if(from!==to&&panel.animate&&!Motion.less()){
+    panel.settle=Motion.playEffect(panel,[{height:from+'px'},{height:to+'px'}],{duration:245,easing:'ease-out'});
+   }
+  },1250);
+ }
  function ride(month,animate=false,line=0){
   const days=route(line),dates=[...days.keys()].sort().reverse(),months=[...new Set(dates.map(d=>d.slice(0,7)))];
   if(!months.includes(month))month=months[0];
@@ -82,10 +176,9 @@ const Rail=(()=>{
   const hint=['有日期的观察会成为沿途的车站。','每个鸟名只停靠首次记录的那一天。','在观察详情点「珍藏」，沿途再看一次。'][line];
   const extra=suffix(line);
   const cards=lines.map((l,i)=>'<button data-act="rail:line,'+i+'" aria-pressed="'+(line===i)+'"><b>'+l.name+'</b><small>'+l.label+'</small></button>').join('');
-  sheet(lines[line].name+' · 观鸟列车',dates.length?(line===1?'同一鸟名只看首次记录日':'共停靠 '+dates.length+' 个观察日')+' · 点一站回到当天':hint,
-   '<section style="--rail-tint:'+lines[line].sky+'" class="rail-trip line-'+line+(animate&&!Motion.less()?' boarding':'')+'"><div class="rail-window">'+landscape(line)+'<b>已检票</b>'+
-    (month?'<button class="annual-entry" data-act="rail:year,'+month+extra+'">四季羽笺 '+icon('right',14)+'</button>':'')+'</div>'+
-   '<div class="rail-lines" role="group" aria-label="切换车次">'+cards+'</div>'+
+  const title=lines[line].name+' · 观鸟列车',note=dates.length?(line===1?'同一鸟名只看首次记录日':'共停靠 '+dates.length+' 个观察日')+' · 点一站回到当天':hint;
+  const annual=month?'<button class="annual-entry" data-act="rail:year,'+month+extra+'">四季羽笺 '+icon('right',14)+'</button>':'';
+  const routeBody=
    (dates.length?'<label class="rail-month">选择月份<select aria-label="观鸟月份">'+months.map(m=>'<option '+(m===month?'selected':'')+'>'+m+'</option>').join('')+'</select></label>'+
     '<div class="trail-pair">'+(hasPhoto?btn('rail:book,'+month+extra,'旅行手帐','','journal'):'')+btn('rail:ledger,'+month+extra,'本月鸟单','','tally')+'</div>'+
     '<div class="rail-stops">'+stops.map(d=>{
@@ -95,7 +188,27 @@ const Rail=(()=>{
       (pic?'<img alt="" loading="lazy" decoding="async" src="'+esc(tileSource(pic.photo))+'">':'')+icon('right',16)+'</button>';
     }).join('')+'</div>':line&&records().length?btn('rail:all',line===1?'查看观察，补充鸟名或日期':'前往观察，珍藏一条记录','primary top','journal'):btn('rail:start','去识别，记录第一站','primary top','focus'))+
     (hidden?btn('rail:all',hidden+' 条日期缺失或无效 · 查看记录','secondary top'):'')+
-    btn('rail:print','领取纪念车票',dates.length?'secondary top':'secondary top rail-extra','image')+'</section>');
+    btn('rail:print','领取纪念车票',dates.length?'secondary top':'secondary top rail-extra','image');
+  let trip=overlay.querySelector('.rail-trip');
+  if(!trip){
+   sheet(title,note,'<section class="rail-trip"><div class="rail-window">'+landscape(line)+'<b>已检票</b></div>'+
+    '<div class="rail-lines" role="group" aria-label="切换车次">'+cards+'</div><div class="rail-route"></div></section>');
+   trip=overlay.querySelector('.rail-trip');
+   trip.parentNode.classList.add('rail-panel');
+   if(animate&&!Motion.less())trip.classList.add('boarding');
+  }else{
+   if(animate)holdPlatform(trip.parentNode);
+   $('#sheetTitle').textContent=title;
+   $('#sheetTitle').nextElementSibling.textContent=note;
+  }
+  const view=trip.querySelector('.rail-window'),old=view.querySelector('.annual-entry');
+  if(old)old.remove();
+  if(annual)view.insertAdjacentHTML('beforeend',annual);
+  lines.forEach((l,i)=>trip.classList.toggle('line-'+i,i===line));
+  trip.style.setProperty('--rail-tint',lines[line].sky);
+  trip.querySelectorAll('.rail-lines button').forEach((button,i)=>button.setAttribute('aria-pressed',line===i));
+  trip.querySelector('.rail-route').innerHTML=routeBody;
+  if(!view.fleet||animate)dispatch(view,line,animate);
   const select=$('.rail-month select');
   if(select)select.onchange=()=>{ride(select.value,false,line);$('.rail-month select').focus({preventScroll:true});};
  }

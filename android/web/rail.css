@@ -10,9 +10,8 @@
 .rail-pass .metrics::after{left:auto;right:-8px}
 .rail-pass .metric{min-width:0;letter-spacing:.04em;min-height:49px}
 .rail-pass .metric small{font-size:12px}
-.rail-window{position:relative;overflow:hidden;height:auto;padding-bottom:calc(17.77778% + 40px);background:linear-gradient(112deg,#143c38,#3d7460);border-radius:16px}
-.line-1 .rail-window{background:linear-gradient(112deg,#552f35,#a35c3d)}
-.line-2 .rail-window{background:linear-gradient(112deg,#182341,#31486a)}
+@media(max-width:366px){.sheet.rail-panel>#sheetTitle+p{font-size:13px}}
+.rail-window{position:relative;overflow:hidden;height:auto;padding-bottom:calc(17.77778% + 40px);background:linear-gradient(115deg,#04222c4a,#fff3af1a 74%,#fff2b305),var(--rail-tint);border-radius:16px}
 .rail-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-top:10px}
 .rail-lines button{border:1px solid var(--line);border-radius:12px;flex-direction:column;padding:7px 0 6px;line-height:1.4;min-height:56px}
 .rail-lines button b{letter-spacing:.05em;font-size:14px}
@@ -23,9 +22,8 @@
 .line-1 .rail-window b{background:#5c3635}
 .line-2 .rail-window b{background:#192b4a}
 @media(max-width:360px){.rail-board{padding-left:12px;padding-right:12px;gap:5px}.rail-board b{font-size:16px;letter-spacing:.04em}.rail-board strong{gap:0}}
-@keyframes rail-drift{0%{opacity:0;transform:translate(-26px,3px)}100%{opacity:1;transform:none}}
 @keyframes rail-breath{0%,30%{opacity:.12;transform:translateX(5px)}75%{opacity:.9;transform:translateX(-3px)}}
-@media(prefers-reduced-motion:no-preference){.boarding .rail-wings{animation:rail-drift 1.45s ease-out both}.boarding .rail-steam{animation:rail-breath 1.35s ease-out both}}
+@media(prefers-reduced-motion:no-preference){.boarding .rail-steam{animation:rail-breath 1.35s ease-out both}}
 .rail-window b{position:absolute;left:6%;top:13px;font-size:15px;line-height:26px;background:#14483f;color:#ffdb9d;outline:1px solid;outline-offset:3px;transform:rotate(-11deg)}
 .rail-month{display:flex;align-items:center;justify-content:space-between;padding:0;margin:14px 0 10px;gap:10px}
 .rail-month select{width:55%;margin:0;min-height:44px;padding:8px 12px;font-size:15px;font-variant-numeric:tabular-nums}
@@ -49,9 +47,8 @@
 .rail-stops b,.rail-stops small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rail-stops img{width:48px;height:48px;object-fit:cover;border-radius:12px}
 .rail-print img{display:block;width:100%;border-radius:12px;margin-bottom:14px}
-@keyframes rail-ride{0%{transform:translateX(-234px)}72%{transform:translateX(7px)}100%{transform:translateX(0)}}
 @keyframes rail-stamp{0%,54%{transform:scale(1.7) rotate(-18deg);opacity:0}78%{transform:scale(.92) rotate(-11deg);opacity:1}}
-@media (prefers-reduced-motion:no-preference){.boarding .rail-engine{animation:rail-ride .95s ease-out both}.boarding .rail-window b{animation:rail-stamp 1s ease-out both}}
+@media (prefers-reduced-motion:no-preference){.boarding .rail-window b{animation:rail-stamp 1s ease-out both}}
 .rail-window .annual-entry{position:absolute;display:flex;align-items:center;gap:6px;right:4px;top:0;min-height:44px;padding:0 10px 6px 12px;color:#ffefce;font-size:14px;font-weight:600}
 .annual-bar,.annual-days>button,.annual-days span{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .annual-bar{margin:10px auto;color:var(--sub);font-size:13px}
@@ -75,3 +72,31 @@
  .annual-bar{margin:8px 0 0}
 }
 @media(prefers-reduced-motion:reduce){.annual-months button{transition:none}}
+
+/* Scenic layers share a clock. Changing the line never restarts a bird mid-flight. */
+@keyframes rail-glide{
+ 0%{transform:translate(-445px,10px) rotate(-11deg)}
+ 23%{transform:translate(-252px,1px) rotate(5deg)}
+ 44%{transform:translate(-81px,6px) rotate(-5deg)}
+ 63%{transform:translate(0,0) rotate(1deg)}
+ 79%{transform:translate(69px,5px) rotate(-4deg)}
+ 100%{transform:translate(204px,-8px) rotate(-11deg)}
+}
+@keyframes rail-flap{
+ 0%,32%,64%,100%{transform:scaleY(1)}
+ 12%,44%{transform:scaleY(-.66)}
+ 74%{transform:scaleY(.8)}
+}
+.rail-window .rail-scene{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.quiet) .rail-window{transition:background-color var(--ride-time) ease}
+ body:not(.quiet) .rail-window b{transition:background-color var(--ride-time) ease}
+ body:not(.quiet) .rail-window [data-color]{transition:fill var(--ride-time) ease}
+ body:not(.quiet) .rail-window .rail-stars{transition:opacity var(--ride-time) ease}
+ body:not(.quiet) .rail-window .rail-bird{animation:rail-glide 11.4s linear -5.8s infinite}
+ body:not(.quiet) .rail-window .bird-1{animation-duration:13.5s;animation-delay:-6.5s}
+ body:not(.quiet) .rail-window .bird-2{animation-duration:15.6s;animation-delay:-8.4s}
+ body:not(.quiet) .rail-window .pinion{animation:rail-flap 2.45s ease-in-out infinite}
+ body:not(.quiet) .rail-window .bird-1 .pinion{animation-delay:-.29s;animation-duration:2.8s}
+ body:not(.quiet) .rail-window .bird-2 .pinion{animation-delay:-.77s;animation-duration:2.1s}
+}

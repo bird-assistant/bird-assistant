@@ -119,7 +119,11 @@ const SharedPages=(()=>{
     toggle.setAttribute('aria-label','第 '+(at+1)+' 页，共 '+source.pics.length+' 页，'+(zoom?'还原':'放大'));
     return;
    }
-   case 'next':case 'prev':zoom=false;at=Math.max(0,Math.min(source.pics.length-1,at+(op==='next'?1:-1)));return render();
+   case 'next':case 'prev':{
+    const previous=at;
+    zoom=false;at=Math.max(0,Math.min(source.pics.length-1,at+(op==='next'?1:-1)));
+    return glidePaper('.leaf-preview img',at-previous);
+   }
   }
  }
  return {reader,act,message,link,list,mount,reset:()=>{source=null;find='';scope='all';offset=0;}};

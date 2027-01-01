@@ -208,6 +208,7 @@ const Reading=(()=>{
   arrows[0].disabled=!i;arrows[1].disabled=i+1===b.pages.length;
   let start;
   face.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null;};
+  face.ontouchcancel=()=>{start=null;};
   face.ontouchend=e=>{
    if(zoom||!start)return;
    const end=e.changedTouches[0],dx=end.clientX-start.clientX;
@@ -225,7 +226,8 @@ const Reading=(()=>{
  }
  function turn(i){
   if(i<0||i>=opened.pages.length||i===opened.at)return;
-  zoom=false;opened.at=i;render();
+  const delta=i-opened.at;
+  zoom=false;opened.at=i;glidePaper('#reading-paper',delta);
  }
  function contents(){
   sheet('目录与书签',opened.pages.length+' 页','<input id="book-find" type="search" placeholder="查找文字或标题"><div id="toc"></div>');

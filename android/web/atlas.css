@@ -18,7 +18,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-filters button:first-child{background:var(--action);color:white;border-radius:12px}
 .atlas-filters svg{margin-left:4px;transform:rotate(90deg)}
 .atlas-tools{bottom:calc(var(--geo-end) + 45px);right:calc(var(--geo-side) + 10px);border-radius:16px;display:flex;flex-direction:column}
-.atlas-tools button{width:46px;min-height:45px;padding:10px}
+.atlas-tools button{border:0;border-radius:0;width:46px;min-height:45px;padding:10px}
 .atlas-tools img{width:21px;height:21px;object-fit:contain}
 .dark .atlas-tools img{filter:brightness(0) invert(.86)}
 .atlas-tools button+button{border-radius:0;border-top:1px solid var(--line)}
@@ -112,7 +112,6 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-tools{right:calc(var(--geo-side) + 12px);background:var(--paper);align-items:center;border-radius:22px}
 .atlas-tools .find-clue{font-size:11px;padding:4px;flex-direction:column}
 .atlas-tools .find-clue span{margin:1px 0 0}
-.atlas-tools .round{border:none;border-top:1px solid var(--line)}
 .atlas-dock{background:var(--paper);border-radius:22px 22px 0 0}
 .dock-grip:before{width:44px;height:5px;left:calc(50% - 22px)}
 .dock-grip{min-height:49px;font-size:18px}

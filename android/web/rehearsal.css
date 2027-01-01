@@ -34,7 +34,7 @@
 .quiz-finish span{font-size:15px}
 .quiz-privacy{display:block;margin:14px 0;line-height:1.7}
 .quiz-compare .field-scroll>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}
-.quiz-compare img{width:100%;height:min(25vh,230px);object-fit:contain;border-radius:12px;background:#132e26}
+.quiz-compare img{width:100%;height:min(25vh,230px);object-fit:contain;border-radius:0;background:none}
 .quiz-compare h2{margin:8px 0 12px;font-size:18px}
 .quiz-compare summary{font-size:12px;padding:8px 0;color:var(--sub)}
 .quiz-compare article{overflow-wrap:anywhere}

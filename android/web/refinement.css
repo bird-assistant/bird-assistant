@@ -40,6 +40,7 @@
 .sequence-row span{flex:1;min-width:0}
 #book-sequence{margin:0 0 12px}
 #book-sequence:empty{display:none}
+#book-sequence .sequence-tip+.sequence-row{border-radius:16px 16px 0 0}
 #book-sequence .sequence-row:last-child{border-radius:0 0 16px 16px}
 .book-list.shelf-grid{padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,46%),1fr));gap:12px;background:none}
 .book-list.shelf-grid .cell{position:relative;border:1px solid var(--line);margin:0;background:var(--paper);align-items:stretch;flex-direction:column;padding:7px;justify-content:flex-start;min-width:0;border-radius:16px;box-shadow:0 6px 15px #102f2510}
@@ -50,10 +51,7 @@
 .book-list .cell small{font-size:12px;font-weight:400}
 .book-list.shelf-grid .cell>svg{display:none}
 #shelf-mode{color:var(--green);font-size:14px}
-.rec-stage{background:radial-gradient(ellipse at 45% 40%,#5b796a,#1a3e35 74%,#112e29)}
-.rec-stage.rec-loading:after{color:white}
 .rec-layout .target-frame,.rec-layout .target-frame img{border-radius:0}
-.rec-layout .target-frame{box-shadow:0 0 26px #0b201a4a}
 .rec-score{display:flex;flex-direction:column;align-items:stretch;gap:4px}
 .rec-score i{display:block;height:4px;background:linear-gradient(to right,var(--green) var(--value),var(--line) var(--value));border-radius:4px}
 .rec-detail:not(.rec-crop){touch-action:none;overscroll-behavior:contain}
@@ -99,6 +97,7 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--green);outlin
 .sequence-row.lifted{z-index:2;background:var(--pale);box-shadow:0 4px 14px #001a111c;outline:1px solid var(--green);border-radius:10px}
 .sequence-row.lifted .sequence-grip{cursor:grabbing}
 .sequence-sort,.sequence-undo{font-size:13px;color:var(--green);font-weight:600;padding:6px}
-.sequence-tip{min-height:44px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
+#book-sequence .section{margin-bottom:0}
+.sequence-tip{min-height:34px;margin:0 0 4px;font-size:13px;display:flex;align-items:center;justify-content:space-between}
 @media(prefers-reduced-motion:no-preference){body:not(.quiet) .sequence-row:not(.lifted){transition:transform .14s ease}}
 @media(max-width:359px){.sequence-row .round,.sequence-row i{width:41px}.sequence-row img{margin:0 6px}.sequence-tip{font-size:12px}}

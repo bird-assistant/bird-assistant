@@ -147,7 +147,7 @@ body.deck-lit:after{opacity:1;visibility:visible;transition-delay:0s}
 
 }
 /* Keep the paper fixed during selection. Only the controls below the tabs scroll. */
-main[data-page=studio]{--ground:#edf3ed;--inset:16px;--tray:204px;padding:0!important;max-width:760px;height:100vh;display:flex;flex-direction:column;background:var(--ground)}
+main[data-page=studio]{--ground:#edf3ed;--inset:16px;--tray:232px;padding:0!important;max-width:760px;height:100vh;display:flex;flex-direction:column;background:var(--ground)}
 .dark main[data-page=studio]{--ground:#112923}
 .kit-bar,.studio-bar,.tabs,.page-line,.item-line,.ink-line,.font-row,.page-turn{display:flex;align-items:center}
 .kit-bar,.studio-bar{flex:none;padding:0 8px;height:52px}
@@ -209,10 +209,23 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
 #kit-context .page-turn .round svg{display:block;margin:0;width:22px;height:22px}
 .inspector[data-view^="item:"] .page-line:last-child{border-top:1px solid var(--line);margin-top:8px}
 .ink-swatch{width:20px;height:20px;border-radius:50%;border:1px solid var(--line)}
+.kit-pages{display:flex;position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;align-items:center;gap:13px;padding:13px 10px 9px 2px;scrollbar-width:none}
+.kit-pages::-webkit-scrollbar{display:none}
+.page-slot{position:relative;flex:none}
+#kit-context .page-ticket,#kit-context .page-blank{display:flex;flex-direction:column;gap:1px;flex:none;width:63px;height:51px;padding:0;border-radius:11px;border:1px solid var(--line);color:var(--sub)}
+#kit-context .page-ticket[aria-current]{box-shadow:inset 0 0 0 1px var(--green);border-color:var(--green);background:var(--pale);color:var(--green)}
+#kit-context .page-blank{border:1.5px dashed var(--sub);color:var(--green)}
+.page-ticket b{font:600 17px/19px Arial,sans-serif;font-variant-numeric:tabular-nums}
+.page-ticket small{color:inherit;font-size:11px;line-height:15px}
+#kit-context .page-x{position:absolute;right:-12px;top:-12px;min-width:34px;min-height:34px;padding:0;background:transparent}
+.page-x svg{color:white;background:#ad4841;width:19px;height:19px;border-radius:50%;stroke-width:2.6;padding:3px;box-shadow:0 0 0 2px var(--paper)}
+.page-actions [data-act="sd:done"]{flex-direction:row-reverse;font-weight:600}
+.page-actions [data-act="sd:done"] svg{width:16px;height:16px}
+.page-actions [data-act="sd:done"] span{margin:0 2px 0 0}
 .kit-tools{grid-gap:8px;padding:6px 0 0;border-top:1px solid var(--line)}
-.kit-tools button{min-height:62px;min-width:0;background:var(--pale);color:var(--green);font-weight:500;scroll-margin:4px;border-radius:12px}
+.kit-tools button{display:grid;grid-template-rows:21px 18px;place-items:center;align-content:center;gap:4px;line-height:18px;min-height:60px;min-width:0;background:var(--pale);color:var(--green);font-weight:500;scroll-margin:4px;border-radius:12px}
 .kit-tools button svg{width:21px;height:21px}
-.page-actions{display:flex;justify-content:space-around;margin-top:22px;border-top:1px solid var(--line);padding-top:4px;flex-wrap:wrap}
+.page-actions{display:flex;justify-content:space-around;margin-top:6px;border-top:1px solid var(--line);flex-wrap:wrap}
 .page-actions button{font-size:13px;font-weight:500;color:var(--green);padding:0 6px;min-height:44px;scroll-margin:0}
 .inspector:not([data-view^="page:"]) .page-actions{display:none}
 .kit-tools button:active,.mode-row button:active{box-shadow:inset 0 0 0 1px var(--green)}
@@ -236,10 +249,11 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
  .item-line b{font-size:14px}
 }
 @media(min-height:785px){
- main[data-page=studio]{--tray:263px}
- .page-actions{margin-top:14px}
+ main[data-page=studio]{--tray:246px}
+ .page-actions{margin-top:8px}
 }
 @media(max-height:620px){
+ main[data-page=studio]{--tray:194px}
  .kit-bar,.studio-bar{height:46px}
  #caption{height:27px;line-height:24px}
 }
@@ -254,7 +268,7 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
  [data-page=studio] .kit-work{display:grid;grid-template-columns:minmax(310px,1.45fr) minmax(248px,1fr);grid-template-rows:minmax(0,1fr)}
  .kit-dock{height:100%;border-left:1px solid var(--line);border-radius:0;box-shadow:none}
  .kit-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
- .page-actions{margin-top:16px}
+ .page-actions{margin-top:8px}
  .studio-bar{padding:0 8px 0 4px}
  .studio-bar button span{padding:0 8px;font-size:13px}
  .studio-bar small{font-size:11px}
@@ -328,7 +342,7 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
 .plan-photos button{flex:none;padding:3px;margin-right:6px;position:relative;opacity:.6}
 .plan-photos img{width:50px;height:50px;border-radius:10px;object-fit:cover}
 .plan-photos [aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--green);border-radius:13px;opacity:1}
-.plan-photos [aria-pressed=true]:after{content:'✓';position:absolute;right:0;bottom:0;background:var(--action);color:white;font-size:12px;border-radius:50%;width:18px}
+.plan-photos [aria-pressed=true]:after{content:'✓';position:absolute;right:6px;bottom:6px;display:grid;place-items:center;background:var(--action);color:white;font:600 11px/1 sans-serif;border-radius:50%;width:16px;height:16px;box-shadow:0 0 0 1px white}
 #planWords{margin:0;min-height:45px;max-height:100px;font-size:14px}
 #planNote{display:block;line-height:1.5;margin:5px 0;color:var(--sub)}
 #planAnswer{font-size:14px}
@@ -343,8 +357,8 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
 /* The stage and the decisions stay within reach. Only the options can scroll. */
 .sheet.plan-sheet{position:relative;display:flex;flex-direction:column;padding:0 15px 8px;overflow:hidden}
 .plan-sheet>p:empty{display:none}
-.plan-sheet h2{font-size:17px;text-align:center;line-height:46px;flex:none}
-.plan-close{position:absolute;right:9px;top:0;height:46px;width:54px;font-size:14px;color:var(--green)}
+.sheet.plan-sheet>#sheetTitle{margin:0;font-size:17px;text-align:center;line-height:50px;flex:none}
+.plan-close{position:absolute;right:9px;top:1px;height:48px;width:54px;font-size:14px;color:var(--green)}
 #plan{display:flex;flex-direction:column;flex:1;min-height:0}
 .plan-stage,.plan-actions{flex:none}
 .plan-stage{border-bottom:1px solid var(--line)}
@@ -353,7 +367,7 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
 .plan-actions button,#planAnswer button,.plan-line .ratio{min-height:44px;padding:6px;border-radius:12px;font-size:14px}
 .plan-actions button{min-height:48px}
 .plan-actions button:disabled{opacity:.56}
-.plan-variants button{padding:3px 0;min-height:48px}
+.plan-variants button{padding:5px 0;gap:3px;min-height:53px;line-height:16px}
 .plan-line .kit-grid{display:flex;justify-content:flex-end;gap:0}
 .plan-line .ratio{width:54px;color:var(--sub)}
 .plan-line .ratio+.ratio{margin-left:4px}
@@ -512,7 +526,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 .book-split{display:flex;align-items:center;padding:10px 12px;margin:10px 0;background:var(--pale);border-radius:14px;line-height:1.5;font-size:14px}
 .book-split input{margin:0 12px 0 0;min-height:20px;width:20px;height:20px;accent-color:var(--action);flex:none}
 .kit-picks button[data-order]{position:relative}
-.kit-picks button[data-order]:after{content:attr(data-order);position:absolute;top:6px;right:6px;line-height:24px;width:24px;height:24px;display:block;background:var(--action);color:white;border-radius:50%;box-shadow:0 0 0 2px white}
+.kit-picks button[data-order]:after{content:attr(data-order);position:absolute;top:12px;right:12px;display:grid;place-items:center;font:700 13px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;width:22px;height:22px;background:var(--action);color:white;border-radius:50%;box-shadow:0 0 0 2px white}
 .book-split small{display:block;color:var(--sub);margin-top:3px}
 
 .dark #folio{background:radial-gradient(ellipse at 48% 42%,#335c4b 0%,#183c32 38%,var(--bg) 72%)}

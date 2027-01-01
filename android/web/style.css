@@ -218,7 +218,7 @@ body.hasSheet #toast{top:10px;bottom:auto}
 .trip div{padding-top:34px;background:linear-gradient(transparent,#092924ad 48%,#06251fe8)}
 .columns>.tasks,.columns>div+div{margin-top:18px}
 .tasks{padding:16px 15px 5px}
-.tasks .row{border-top:1px solid var(--line)}
+.tasks .row+.row{border-top:1px solid var(--line);border-radius:0}
 .tasks input:checked+span{color:var(--sub);text-decoration:line-through}
 #progress .between span{color:var(--green);font-weight:600}
 .progress{margin:11px 0 15px;display:grid;grid-template-columns:repeat(4,1fr);grid-gap:5px}
@@ -294,6 +294,13 @@ main[data-page=chat],main[data-page=post]{--edge:var(--page-pad)}
 .graph .dot{position:static;transform:none;display:inline-flex;align-items:center;justify-content:center;font-style:normal;color:white;font-size:14px;transition:background .16s}
 .dot.pick{background:#a34a0a;box-shadow:0 0 0 5px #e39a4657}
 .dot.cluster{width:36px;height:36px}
+/* Keep the native picker and its focus semantics, with a consistent inset on Android. */
+select:not([multiple]):not([size]){
+ -webkit-appearance:none;appearance:none;padding-right:36px!important;text-overflow:ellipsis;
+ background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 6.5 9 12l5.5-5.5' stroke='%23415f54' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
+ background-position:right 12px center!important;background-repeat:no-repeat!important;background-size:17px 17px!important
+}
+.dark select:not([multiple]):not([size]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 6.5 9 12l5.5-5.5' stroke='%23c8e4da' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
 .selectedSite{border-left:4px solid #d98135}
 .selectedSite p{margin:3px 0;font-size:14px}
 .sites .cell[aria-current]{background:var(--pale);border-color:var(--green)}
@@ -403,10 +410,9 @@ main[data-page=chat],main[data-page=post]{--edge:var(--page-pad)}
 .ornaments img{object-fit:contain}
 .ornaments button{background:#f1ecdf;color:#163e33}
 .kit-picks [aria-pressed=true]{border-color:var(--green);background:var(--pale)}
-.kit-picks [aria-pressed=true] span:before{content:'✓  '}
 .kit-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:9px 0}
 .kit-pair label{font-size:13px;font-weight:500;color:var(--sub);min-width:0}
-.kit-pair select{padding:8px 10px;margin-top:5px;color:var(--text);min-height:46px;display:block}
+.kit-pair select{padding:8px 12px;margin-top:5px;color:var(--text);min-height:46px;display:block}
 .kit-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .kit-grid .chip{padding:6px 2px}
 .kit-work .pairs{margin-top:10px}

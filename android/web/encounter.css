@@ -22,8 +22,8 @@ body.dark .enc-pill.warn{color:#ffd296}
 .enc-card-bar>button+button{margin-left:4px}
 .enc-card-bar button{flex:1;min-height:44px;min-width:44px;padding:4px 6px;font-size:12px}
 .enc-stage-box{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;margin:10px 0}
-.enc-photo-wrap{position:relative;width:100%;max-height:320px;display:grid;place-items:center;background:#0c1d1b;border-radius:12px;overflow:hidden;margin:8px 0}
-.enc-photo-wrap .target-frame{position:relative;display:inline-block;max-width:100%;max-height:320px}
+.enc-photo-wrap{position:relative;width:100%;max-height:320px;display:grid;place-items:center;overflow:hidden;margin:8px 0}
+.enc-photo-wrap .target-frame{position:relative;margin:0;border-radius:0;display:inline-block;max-width:100%;max-height:320px}
 .enc-photo-wrap img{display:block;max-width:100%;max-height:320px;width:auto;height:auto;object-fit:contain}
 .enc-photo-wrap .target-frame button{position:absolute;min-width:0;min-height:0;padding:0;border:2px solid #fff;border-radius:8px;background:rgba(255,213,125,.12);overflow:visible}
 .enc-photo-wrap .target-frame button[aria-pressed=true]{border-color:#ffd57d;background:rgba(255,213,125,.24)}

@@ -5,7 +5,7 @@
 #root[data-page=identify]>.bar{flex:none;min-height:52px}
 .rec-layout,.rec-info,.rec-visual{display:flex;flex-direction:column;min-height:0;min-width:0}
 .rec-layout,.rec-info{flex:1}
-.rec-visual{flex:0 1 48%}
+.rec-visual{flex:0 1 48%;max-height:var(--photo-cap,none)}
 .rec-stage{flex:1;display:grid;place-items:center;grid-template:100% / 100%;min-height:0;overflow:hidden}
 .rec-layout .target-frame,.rec-detail .target-frame{margin:0 auto;border-radius:14px}
 .rec-layout .target-frame img,.rec-detail img{height:100%;width:100%;object-fit:contain}
@@ -39,7 +39,7 @@
 @media(orientation:landscape) and (min-width:560px){
  #root[data-page=identify]{max-width:1100px}
  .rec-layout{flex-direction:row;gap:16px}
- .rec-visual{flex:0 1 49%}
+ .rec-visual{flex:0 1 49%;max-height:none}
 }
 .rec-inputs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0;margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--paper)}
 .rec-inputs button,.rec-tools button{min-width:44px;padding:7px;color:var(--green)}
@@ -75,7 +75,6 @@
 [data-page=focus] .notice{border-left:3px solid var(--green);border-radius:0;background:transparent;padding:1px 12px;color:var(--sub);margin:20px 0 12px}
 [data-page=focus] .enc-entry-card{margin-top:10px}
 [data-page=focus] .enc-entry-card .cell{border:1px solid var(--line)}
-.rec-stage{border-radius:16px;background:var(--pale);position:relative}
 .rec-stage.rec-loading:after{content:"正在读取照片…";position:absolute;pointer-events:none;color:var(--sub);font-size:14px}
 .rec-source{display:block;margin:0;color:var(--sub);line-height:1.5;font-size:13px}
 .rec-tools{margin:0}
@@ -113,7 +112,7 @@
 .scope-row.chosen{border-color:var(--green);background:var(--pale)}
 .scope-row button{width:100%;padding:0;display:block}
 .scope-row span{font-size:13px;display:block;padding:8px 0;color:var(--green)}
-.scope-row canvas,.scope-confirm canvas{display:block;width:100%;height:128px;object-fit:contain;border-radius:13px;background:#103b34}
+.scope-row canvas,.scope-confirm canvas{display:block;width:100%;height:128px;object-fit:contain;border-radius:0;background:none}
 .scope-confirm canvas{height:32vh;max-height:320px}
 .scope-row select,.fa-pane select,.fa-question input{width:100%;min-height:44px;min-width:0;border:1px solid var(--line);border-radius:12px;color:var(--text);background:var(--paper);font-size:14px;padding:6px}
 .scope-msg{display:block;margin-top:14px}
@@ -173,7 +172,8 @@
 .rec-scroll .range-check{display:flex;align-items:center;color:var(--green);font-size:14px;font-weight:600;min-height:44px;padding:6px 0}
 .range-query>small{display:block;padding:10px 0;line-height:1.5}
 .range-list{max-height:42vh;overflow-y:auto;overscroll-behavior:contain}
-.range-list button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;text-align:left;border-top:1px solid var(--line);padding:13px 0}
+.range-list button{display:flex;align-items:center;justify-content:space-between;width:100%;gap:12px;text-align:left;border:0;border-radius:0;padding:13px 0}
+.range-list button+button{border-top:1px solid var(--line)}
 .range-list button span{flex:1;overflow-wrap:anywhere;min-width:0}
 .range-list small{display:block;color:var(--sub);font-size:12px;line-height:1.35;margin-top:3px}
 .range-list b{flex:none;margin-left:6px;font-size:12px;color:var(--sub);font-weight:500}

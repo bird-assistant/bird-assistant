@@ -55,7 +55,9 @@ body.reading-field{overflow:hidden}
 .compact-bird .tiny-bird{display:block;flex:none;width:64px;height:64px;padding:0;border-radius:14px;margin-right:12px;overflow:hidden}
 .tiny-bird img{width:100%;height:100%;object-fit:cover}
 .species-heading .field-owner>div{overflow-wrap:anywhere}
-.inspector .field-segments{position:sticky;top:6px;z-index:2;box-shadow:0 -6px var(--bg),0 2px 0 5px var(--bg)}
+.species-page{background:var(--bg)}
+.species-page>.field-pane{max-width:720px;box-shadow:none}
+.inspector .field-segments,.species-page .field-segments{position:sticky;top:6px;z-index:2;box-shadow:0 -6px var(--bg),0 2px 0 5px var(--bg)}
 .place-total,.place-controls{display:flex;align-items:center;justify-content:space-between;font-size:14px;flex-wrap:wrap}
 .place-total strong{font-weight:600}
 .place-total .field-status{margin:0}

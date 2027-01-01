@@ -105,7 +105,7 @@ const FieldPages=(()=>{
   if(node.travel)node.travel.cancel();
   if(!node.animate||Motion.less())return;
   const pane=node.classList.contains('field-pane');
-  const from=pane?'translateY('+(dir*42)+'px)':'translateX('+(dir*24)+'px)';
+  const from=pane&&!node.parentElement.classList.contains('species-page')?'translateY('+(dir*42)+'px)':'translateX('+(dir*24)+'px)';
   node.travel=Motion.playEffect(node,[{opacity:pane ? .66 : .47,transform:from},{opacity:1,transform:'none'}],
    {duration:pane?285:238,easing:'cubic-bezier(.16,.78,.24,1)'});
  }
@@ -365,7 +365,7 @@ const FieldPages=(()=>{
   if(!b)return toast('这条记录尚未确定鸟种');
   const priorCard=cached(b.id);
   if(priorCard)b=priorCard;
-  const f=push('鸟种资料','inspector');
+  const f=push('鸟种资料','species-page');
   f.localFirst=!b.guide||canRead()||!online;f.b=b;f.places=[];f.related=[];f.links=[];f.offset=0;
   BirdIndex.visit(b.id);
   f.body.innerHTML='<section class="species-heading"></section><div class="species-status"></div><div class="field-segments"></div><section class="species-tab"></section>';

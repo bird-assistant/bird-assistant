@@ -23,7 +23,7 @@ const paths={
  expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
  plane:'M3 4l18 8-18 8 3-8zM6 12h15',
  calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1',
- compare:'M3 5h7v14H3zM14 5h7v14h-7z',
+ compare:'M6 7V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3M3 7h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM2 18l5-5 4 4 3-3 4 4M13 10.7h.2',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.4',
  storage:'M4 4h16l2 10v6H2v-6zM2 14h20M16 17h2',
  flag:'M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1',
@@ -166,6 +166,38 @@ function paperFace(id='',width=300,height=150){
  const attrs=(id?' id="'+id+'"':'')+' width="'+width+'" height="'+height+'"'+
   (id==='artboard'?' aria-label="手帐画布"':'');
  return legacyPaper?'<img draggable="false" alt=""'+attrs+'>':'<canvas'+attrs+'></canvas>';
+}
+// All readers use the same direction and distance. Only the pixels travel.
+// Do not reattach a live face with its async painter, event handlers or element ID.
+function glidePaper(selector,delta){
+ const old=$(selector);
+ if(!delta||!old||!old.animate||Motion.less())return render();
+ const prior=old.parentNode.querySelector('.leaving-paper')||old;
+ const sheet=document.createElement('canvas');
+ sheet.width=prior.naturalWidth||prior.width;sheet.height=prior.naturalHeight||prior.height;
+ try{sheet.getContext('2d').drawImage(prior,0,0);}catch{return render();}
+ render();
+ const next=$(selector);
+ if(!next)return;
+ const host=next.parentNode;
+ host.classList.add('gliding-paper');
+ sheet.className='leaving-paper';sheet.setAttribute('aria-hidden','true');host.appendChild(sheet);
+ const start=performance.now(),dir=Math.sign(delta);
+ function clear(){
+  sheet.remove();sheet.width=1;host.classList.remove('gliding-paper');
+ }
+ function ready(now){
+  if(!next.isConnected||Motion.less()||now-start>1800)return clear();
+  if(!(selector==='.leaf-preview img'?next.complete&&next.naturalWidth:next.dataset.ready==='yes')){
+   requestAnimationFrame(ready);return;
+  }
+  const travel=x=>'translate3d('+dir*x+'%,0,0)';
+  const timing={duration:285,easing:'cubic-bezier(.21,.73,.24,1)'};
+  Motion.playEffect(next,[{transform:travel(100)},{transform:travel(0)}],timing);
+  const slide=Motion.playEffect(sheet,[{transform:travel(0)},{transform:travel(-100)}],timing);
+  slide.onfinish=slide.oncancel=clear;
+ }
+ requestAnimationFrame(ready);
 }
 function paperBuffer(face){
  if(face.tagName==='CANVAS')return face;

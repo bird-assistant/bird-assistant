@@ -227,6 +227,12 @@ const Recognition=(()=>{
   const frame=stage.querySelector('.target-frame'),img=frame.querySelector('img');
   const w=img.naturalWidth||data.draft.width,h=img.naturalHeight||data.draft.height;
   if(!w||!h)return;
+  // Keep the controls next to a wide photo. The flex limit still protects the results on tall photos.
+  if(stage.classList.contains('rec-stage')&&stage.clientWidth){
+   const column=stage.parentElement;
+   const tools=Array.from(column.children).reduce((sum,node)=>sum+(node===stage?0:node.offsetHeight),0);
+   column.style.setProperty('--photo-cap',Math.ceil(stage.clientWidth*h/w+tools)+'px');
+  }
   const k=Math.min(stage.clientWidth/w,stage.clientHeight/h)*scale;
   frame.style.width=(k*w)+'px';frame.style.height=(k*h)+'px';
  }

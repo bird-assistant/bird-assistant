@@ -441,7 +441,7 @@ def change_password(body: PasswordChangeRequest, request: Request, response: Res
 
 @router.post("/adopt-wechat")
 def adopt_wechat(body: AdoptWechatRequest, request: Request, response: Response):
-    """Bind an independent username+password credential to an existing WeChat account via an explicit binding grant."""
+    """Use an explicit binding grant to add a username and password to an existing WeChat account."""
     _require_enabled(request)
     if not request.app.state.settings.android_link:
         raise ServiceError("LINK_DISABLED", "连接码迁移暂未开启", 503)

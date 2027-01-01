@@ -27,9 +27,9 @@
 .mine-tools>button+button{margin-left:6px}
 .mine-tools button{font-size:14px;min-height:44px;padding:7px 12px;gap:6px;border-radius:13px;color:var(--green)}
 .mine-tools button:last-child{color:var(--red)}
-.sign-in .policy-link{min-height:44px;color:var(--green);margin:0 auto;font-size:14px}
+.sign-in .policy-link{display:flex;min-height:44px;color:var(--green);margin:0 auto;font-size:14px}
 @media(max-height:670px){
- .account-dialog{padding:15px 16px 18px;max-height:94vh}
+ .account-dialog{padding:15px 16px 18px}
  .account-panel label{margin-top:8px}
  .account-panel input,.account-panel textarea{padding:8px 12px;min-height:44px}
  .account-panel .account-pref{margin-top:6px}

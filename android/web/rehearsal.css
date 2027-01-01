@@ -1,4 +1,4 @@
-.gl-cover .quiz-tag{position:absolute;top:9px;right:13px;z-index:1;border-radius:26px;color:#fff7dc;background:#10362eda;padding:5px 15px;min-height:43px;border:1px solid #fff3c455;font-size:14px;font-weight:600;letter-spacing:.08em}
+.gl-cover .quiz-tag{position:absolute;top:9px;right:13px;z-index:1;border-radius:26px;color:#fff7dc;background:#10362eda;padding:5px 15px;min-height:44px;border:1px solid #fff3c455;font-size:14px;font-weight:600;letter-spacing:.08em}
 .quiz-screen .field-scroll{padding:3px 18px 22px}
 .quiz-progress,.quiz-progress div,.quiz-prompt,.quiz-after{display:flex;align-items:center}
 .quiz-progress{margin:10px 0 17px;gap:16px}
@@ -11,7 +11,7 @@
 .quiz-photo{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0;width:100%;height:35vh;max-height:390px;background:#112d26;border-radius:22px}
 .quiz-photo img{width:100%;height:100%;object-fit:contain}
 .quiz-photo i{position:absolute;right:9px;bottom:9px;display:grid;place-items:center;color:#fff8e5;background:#051c17bf;width:34px;height:34px;border-radius:20px}
-.quiz-credit{display:block;width:100%;min-height:40px;font-size:12px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--sub);text-align:left;padding:6px 3px}
+.quiz-credit{display:block;width:100%;min-height:44px;font-size:12px;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;color:var(--sub);text-align:left;padding:6px 3px}
 .quiz-prompt{justify-content:space-between;margin:5px 0 11px}
 .quiz-prompt b{font-size:21px;font-family:serif;letter-spacing:.03em}
 .quiz-prompt button{background:var(--pale);border-radius:23px;padding:5px 13px;color:var(--green);font-size:14px}

@@ -61,7 +61,7 @@
 .rec-layout .rec-actions{padding-bottom:3px}
 .rec-layout .rec-heading{display:flex;align-items:center;justify-content:space-between}
 .rec-heading h2{min-width:0}
-.rec-heading .round{flex:none;padding:0;margin-right:5px}
+.rec-heading .round{flex:none;padding:0;min-width:44px;width:44px;height:44px;min-height:44px;margin-right:0}
 .rec-heading .round[aria-pressed=true]{background:var(--pale)}
 .rec-heading h2{flex:1}
 @media(orientation:portrait){.rec-layout.rec-more .rec-visual{flex-basis:30%}}
@@ -84,8 +84,9 @@ button:focus-visible,summary:focus-visible{outline:2px solid var(--green);outlin
 .field-quill svg{color:#f8d98e}
 .field-quill span{flex:1;margin-left:14px}
 .field-quill small{color:#e0ead9}
-.field-prompt{display:flex;justify-content:space-between;gap:6px;margin-top:9px}
-.field-prompt button{flex:1;font-size:14px;font-weight:500;color:var(--green);background:var(--pale);padding:6px}
+.field-prompt{display:grid;grid-template-columns:1fr 1fr;margin:10px 0 4px;border:1px solid var(--line);border-radius:14px;background:var(--paper)}
+.field-prompt button{min-height:44px;font-size:14px;font-weight:500;color:var(--green);padding:7px 3px;position:relative}
+.field-prompt button+button:before{content:"";position:absolute;left:0;top:11px;bottom:11px;width:1px;background:var(--line)}
 .proof-warning{background:var(--paper);padding:10px 14px;border-radius:9px;color:var(--red);border-left:3px solid currentColor}
 #post-progress:not(:empty){padding:12px;color:var(--green);background:var(--pale);border-radius:12px;text-align:center}
 @media(max-width:350px){.field-desk-grid button{padding:12px}.field-prompt button{font-size:13px}}

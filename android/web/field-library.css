@@ -7,6 +7,8 @@ main[data-page=guide]{padding-bottom:35vh}
 .gl-cover h1{font-size:24px;margin:0 0 3px;color:white;letter-spacing:.05em}
 .gl-tools{background:var(--bg);position:sticky;top:0;z-index:2;padding-top:10px}
 .gl-tools label{display:flex;align-items:center;margin:0;background:var(--paper);border-radius:17px;padding:0 12px;color:var(--sub);border:1px solid var(--line)}
+.gl-tools label:focus-within{box-shadow:0 0 0 2px var(--green)}
+.gl-tools label:focus-within input:focus{outline:none}
 .gl-tools input{padding:6px 8px;width:100%;min-width:0;height:44px;margin:0;background:none;color:var(--text);border:0;min-height:0;font-size:14px}
 .gl-tools>div,.gl-explore,.gl-layout,.gl-family,.gl-group header,.gl-species{display:flex;align-items:center}
 .gl-tools>div{border-bottom:1px solid var(--line)}

@@ -81,9 +81,9 @@ const Rail=(()=>{
   const hidden=line?0:records().filter(r=>!day(r.date)).length;
   const hint=['有日期的观察会成为沿途的车站。','每个鸟名只停靠首次记录的那一天。','在观察详情点「珍藏」，沿途再看一次。'][line];
   const extra=suffix(line);
-  const cards=lines.map((l,i)=>'<button style="--rail-tint:'+l.sky+'" data-act="rail:line,'+i+'" aria-pressed="'+(line===i)+'"><b>'+l.name+'</b><small>'+l.label+'</small></button>').join('');
+  const cards=lines.map((l,i)=>'<button data-act="rail:line,'+i+'" aria-pressed="'+(line===i)+'"><b>'+l.name+'</b><small>'+l.label+'</small></button>').join('');
   sheet(lines[line].name+' · 观鸟列车',dates.length?(line===1?'同一鸟名只看首次记录日':'共停靠 '+dates.length+' 个观察日')+' · 点一站回到当天':hint,
-   '<section class="rail-trip line-'+line+(animate&&!Motion.less()?' boarding':'')+'"><div class="rail-window">'+landscape(line)+'<b>已检票</b>'+
+   '<section style="--rail-tint:'+lines[line].sky+'" class="rail-trip line-'+line+(animate&&!Motion.less()?' boarding':'')+'"><div class="rail-window">'+landscape(line)+'<b>已检票</b>'+
     (month?'<button class="annual-entry" data-act="rail:year,'+month+extra+'">四季羽笺 '+icon('right',14)+'</button>':'')+'</div>'+
    '<div class="rail-lines" role="group" aria-label="切换车次">'+cards+'</div>'+
    (dates.length?'<label class="rail-month">选择月份<select aria-label="观鸟月份">'+months.map(m=>'<option '+(m===month?'selected':'')+'>'+m+'</option>').join('')+'</select></label>'+
@@ -95,7 +95,7 @@ const Rail=(()=>{
       (pic?'<img alt="" loading="lazy" decoding="async" src="'+esc(tileSource(pic.photo))+'">':'')+icon('right',16)+'</button>';
     }).join('')+'</div>':line&&records().length?btn('rail:all',line===1?'查看观察，补充鸟名或日期':'前往观察，珍藏一条记录','primary top','journal'):btn('rail:start','去识别，记录第一站','primary top','focus'))+
     (hidden?btn('rail:all',hidden+' 条日期缺失或无效 · 查看记录','secondary top'):'')+
-    btn('rail:print','领取纪念车票','secondary top','image')+'</section>');
+    btn('rail:print','领取纪念车票',dates.length?'secondary top':'secondary top rail-extra','image')+'</section>');
   const select=$('.rail-month select');
   if(select)select.onchange=()=>{ride(select.value,false,line);$('.rail-month select').focus({preventScroll:true});};
  }

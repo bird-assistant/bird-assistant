@@ -138,7 +138,7 @@ with sync_playwright() as engine:
     assert ev('data.received[2].at===1')
     book('online')
     ev("""() => {window.remote={id:'book_'+'a'.repeat(32),title:'荷塘手记',ownerName:'林间拾羽',owned:true,pages:2,available:true,sha256:'c'.repeat(64),publication:{status:'approved'}};
-      online=true;SocialUI.own=()=>true;SocialUI.call=async op=>op==='bookList'?{items:[remote]}:remote;OnlineBooks.refresh();}""")
+      online=true;SocialUI.own=()=>true;SocialUI.memberId=()=>'local-owner';SocialUI.call=async op=>op==='bookList'?{items:[remote]}:remote;OnlineBooks.refresh();}""")
     tap('netbook:select,0');shot('online')
     assert not p.locator('[data-act="netbook:save"]').count()
     tap('netbook:read');p.wait_for_selector('#reading-paper[data-ready=yes]');tap('back')
@@ -154,7 +154,7 @@ with sync_playwright() as engine:
           if(op==='bookAction'&&a.action==='web')return {...remote,url:'https://example.org/reading/'+remote.id};
           if(op==='bookAction'&&a.action==='webPair')return {authorized:true};
           if(op==='bookList')return {items:[remote]};
-          if(op==='preview')return {id:'checked'};
+          if(op==='preview')return {id:'preview_'+'c'.repeat(32)};
           return remote;
          };OnlineBooks.manage(remote);
         }""")
@@ -165,7 +165,7 @@ with sync_playwright() as engine:
         assert ev("api.some(([op,a])=>op==='bookAction'&&a.action==='webPair'&&a.code==='ABCD2345')")
         ev("OnlineBooks.manage(remote)");tap('netbook:post');p.fill('#book-body','荷塘清晨的两页记录');shot('post');tap('netbook:preview')
         assert ev("!api.some(x=>x[0]==='publish')")
-        tap('netbook:publish');assert ev("api.some(([op,a])=>op==='publish'&&a.preview==='checked')")
+        tap('netbook:publish');assert ev("api.some(([op,a])=>op==='publish'&&a.preview==='preview_'+'c'.repeat(32))")
         ev("remote.owned=false;OnlineBooks.manage(remote)");tap('netbook:collect')
         assert ev("api.some(([op,a])=>op==='bookAction'&&a.action==='collect')")
         ev("remote.owned=true;OnlineBooks.manage(remote)");tap('netbook:withdraw')

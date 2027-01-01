@@ -29,9 +29,29 @@ alignment=(here/'alignment.js').read_text()
 reach=(here/'reach.js').read_text()
 errors = []
 rows = []
-expected = set(re.findall(r'(?:^|,)\s*(\w+)(?=[:,])', (fixtures.assets/'app.js').read_text().split('const screens={')[1].split('};')[0]))
+# Bundling renames local variables and joins scripts. Enumerate the source
+# registry, then require each entry to render and report its name in the APK.
+entry = here.parent / "web" / "app.js"
+expected = set(re.findall(r'(?:^|,)\s*(\w+)(?=[:,])', entry.read_text(encoding='utf8').split('const screens={')[1].split('};')[0]))
 check = """() => {
  const issues=[];
+ const center=r=>r.left+r.width/2;
+ const oneRow=(selector,expected)=>{
+   const boxes=[...document.querySelectorAll(selector)].map(e=>e.getBoundingClientRect());
+   if(boxes.length!==expected||boxes.some(b=>Math.abs(b.top-boxes[0].top)>1||
+       Math.abs(b.bottom-boxes[0].bottom)>1))issues.push([selector,'inconsistent row']);
+ };
+ const title=document.querySelector('main>.bar>h2');
+ if(title&&title.offsetWidth&&Math.abs(center(title.getBoundingClientRect())-innerWidth/2)>1)
+   issues.push([page,'title off centre']);
+ if(page==='focus')oneRow('.rec-inputs button',4);
+ if(page==='received')oneRow('.reed-chips button',5);
+ if(page==='composePost')oneRow('.field-prompt button',2);
+ if(page==='notes'){
+   const note=document.querySelector('#memoResults .memo-entry'),tool=document.querySelector('.memo-manage');
+   if(note&&tool&&note.getBoundingClientRect().top-tool.getBoundingClientRect().bottom<4)
+     issues.push([page,'folder action touches first note']);
+ }
  for(const b of document.querySelectorAll('button')){
   const r=b.getBoundingClientRect();
   if(!r.width||b.disabled||b.closest('[hidden],#folio,.leaf-card,.targets,.target-frame'))continue;

@@ -1,5 +1,5 @@
 .reed-chips,.reed-photos{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 0 10px}
-.reed-chips button{flex:none;padding:7px 11px;border-radius:24px;font-size:13px;min-height:40px;background:var(--paper)}
+.reed-chips button{flex:none;padding:7px 11px;border-radius:24px;font-size:13px;min-height:44px;background:var(--paper)}
 .reed-chips button.current{background:var(--action);color:#fff}
 .reed-books label,.reed-options label,.reed-books small{display:block}
 .reed-books .allow-file{display:flex;gap:8px;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
@@ -10,8 +10,16 @@
 .reed-books,.reed-options,#batch-review{overflow-wrap:anywhere}
 #reed-import .reed-photos img{width:76px;height:76px;flex:none}
 #reed-import .reed-photos span{min-width:76px;max-width:120px;font-size:12px;color:var(--sub)}
-[data-page=received] .reed-chips{flex-wrap:wrap}
-[data-page=received] .reed-chips button{padding:7px 9px}
+/* A separate utility at the end keeps Backup out of the set of reading filters. */
+[data-page=received] .reed-chips{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr)) minmax(53px,1.2fr) minmax(44px,1fr) auto;grid-gap:4px;align-items:stretch;padding-top:10px}
+[data-page=received] .reed-chips button{padding:6px 3px}
+[data-page=received] .reed-chips [data-act="bk:backup"]{margin-left:4px;background:transparent;color:var(--green);border-left:1px solid var(--line);border-radius:0;padding-left:10px}
+[data-page=received] .reed-chips [data-act="bk:backup"] span{margin-left:4px}
+[data-page=received] .reed-chips [data-act="bk:backup"]:active{background:var(--pale)}
+#help-tabs{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));grid-gap:5px}
+#help-tabs button{padding:6px 1px;min-width:44px}
+@media(max-width:339px){#help-tabs{grid-template-columns:repeat(3,minmax(44px,1fr))}}
+@media(max-width:309px){[data-page=received] .reed-chips{display:flex;flex-wrap:wrap}}
 .reed-options h3{margin:18px 0 6px;font-size:16px}
 .reed-options .book-split{display:flex;align-items:center;gap:9px;margin:10px 0}
 .reed-options select{min-width:0;padding:10px;width:100%}

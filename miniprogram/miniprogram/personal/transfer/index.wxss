@@ -5,6 +5,13 @@
 .move-card,.move-note{background:var(--ui-surface,#fff);padding:16px;border:1px solid var(--ui-line,#dae7de);border-radius:18px;margin:13px 0}
 .move-title{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:600}
 .move-body{font-size:14px;line-height:1.65;margin:7px 0 13px}
-.move-card button,.move-copy{min-height:46px;line-height:1.5;font-size:14px;padding:11px 8px;text-align:center}
+.move-card button,.move-copy{box-sizing:border-box;display:flex;align-items:center;justify-content:center;min-height:46px;line-height:1.5;font-size:14px;padding:10px 12px;text-align:center}
+.move-page .move-card button+button{margin-top:10px}
+.move-page .move-card .quiet{border:1px solid var(--ui-line,#dae7de);background:var(--ui-surface,#fff);color:var(--ui-accent,#295746)}
+.move-page .move-card .move-revoke{background:transparent;border:0;font-size:13px;color:var(--ui-danger,#a34e42)}
+.move-page .move-revoke::after{border:0}
+.move-page .move-note,.move-page .move-footnote{margin:14px 2px;border:0;border-left:3px solid #c6984b;border-radius:2px 12px 12px 2px;padding:10px 12px;background:rgba(206,158,75,.10);color:var(--ui-ink,#274437);font-size:13px;line-height:1.65}
+.move-page .move-body{overflow-wrap:anywhere}
+@media(max-width:350px){.move-page{padding:14px 13px 32px}.move-ticket{padding:16px}.move-card{padding:14px}.move-card button{padding:10px 6px}}
 .move-code{font-family:monospace;font-size:clamp(20px,6vw,28px);letter-spacing:1px;font-weight:bold;margin:10px 0}
 .move-copy{border-radius:14px;background:#edf5de;color:#164733;margin:12px 0}

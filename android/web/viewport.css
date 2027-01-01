@@ -3,7 +3,7 @@ textarea{resize:none;overflow-y:auto;overscroll-behavior:contain}
 body.typing nav{display:none}
 body.typing .reply-dock,.typing .shade,.typing .writing-shade,.typing .atlas{bottom:var(--covered,0px)}
 body.typing main[data-page=thread]{height:calc(100vh - var(--covered,0px))}
-body.typing .sheet{max-height:calc(100vh - var(--covered,0px) - 14px)}
+body.typing .sheet{min-height:0;max-height:75%}
 body.typing input,body.typing textarea{scroll-margin:12px 0}
 body.typing .audit-note{display:none}
 body.typing .responding,body.typing .reply-context{margin-top:0}

@@ -423,7 +423,7 @@ const FieldPages=(()=>{
     if(!f.tab&&film)photoIndex=film.index||0;
    }
    const dir=shown?Math.sign(t-f.tab):1;
-   shown=true;f.tab=t;present();
+   shown=true;f.tab=t;
    tabs.innerHTML=['认识它','出现地点','相关记录'].map((v,i)=>'<button aria-pressed="'+(i===t)+'" data-act="fp:tab,'+i+'">'+v+'</button>').join('');
    Motion.segment(tabs,!quiet&&!!tabs.dataset.bound);tabs.dataset.bound='yes';
    if(t===0)info.innerHTML=(Number.isInteger(f.b.i)?Creek.audio(f.b.i)+row('fp:full','记录与对比','添加观察、对比鸟种或查看历史','journal'):'')+
@@ -436,6 +436,9 @@ const FieldPages=(()=>{
     if(f.b.features&&f.b.features.speciesPosts&&!posts.loaded&&!posts.busy&&!posts.error)loadPosts();
     else related();
    }
+   // The detail pane fits its content. Measure the photo against this
+   // tab's available height, after replacing the previous (often shorter) list.
+   present();
    if(!quiet){
     f.body.scrollTop=scrolls[t];if(dir)motion(info,dir);
    }

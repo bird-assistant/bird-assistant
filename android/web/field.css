@@ -104,7 +104,7 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
 .reply-tools img.wiggle{animation:flick .36s ease-out}
 .dark .reply-tools img{filter:brightness(0) invert(.9)}
 .bubble small{margin-top:6px;color:inherit;text-align:left;display:block}
-.contextual.sheet{position:absolute;border-radius:19px;max-width:332px;width:calc(100% - 16px);padding:8px 12px;max-height:calc(100vh - 16px);animation:emerge .16s ease-out;background:var(--paper);box-shadow:0 6px 24px #0d231c21}
+.contextual.sheet{position:absolute;border-radius:19px;max-width:332px;width:calc(100% - 16px);padding:8px 12px;max-height:72%;animation:emerge .16s ease-out;background:var(--paper);box-shadow:0 6px 24px #0d231c21}
 .contextual .reaction-picker{margin:0 0 5px;grid-template-columns:repeat(6,minmax(0,1fr));grid-gap:1px}
 .contextual .reaction-picker button{border:1px solid transparent;border-radius:50%}
 .contextual .reaction-picker button[aria-pressed=true]{border-color:var(--green)}
@@ -310,4 +310,12 @@ main[data-page=thread] .bar>*:nth-child(2){overflow:hidden;text-overflow:ellipsi
  .match-3 .compare-detail b{font-size:14px}
  .match-3 .match-names{font-size:12px}
  .match-3 .match-credit span{font-size:11px}
+}
+/* Keep the bird-call count with its unit in narrow comparison columns. */
+.match-rail .compare-card [data-act^="creek:calls,"]{font-size:13px;padding:6px 1px;border:none;background:var(--pale);min-height:44px}
+.match-rail .compare-card [data-act^="creek:calls,"] span{margin-left:4px;line-height:1.45}
+.match-rail .compare-card [data-act^="creek:calls,"] svg{width:16px;height:16px}
+@media(max-width:365px){
+ .match-rail .compare-card [data-act^="creek:calls,"] svg{display:none}
+ .match-rail .compare-card [data-act^="creek:calls,"] span{margin-left:0}
 }

@@ -144,7 +144,7 @@ const Notebook=(()=>{
    '<input type="search" id="memoFind" autocomplete="off" placeholder="搜索鸟种、地点或笔记" aria-label="搜索笔记" value="'+esc(query)+'">'+
    '<div class="note-filter">'+[['all','全部'],['free','笔记'],['fav','已珍藏'],['bin','回收站']].map(([k,t])=>btn('lib:'+k,t,k===tab?'on':'')).join('')+'</div>'+
    '<button class="cell memo-pref" data-act="memo:toggle" role="switch" aria-checked="'+!!data.floatMemo+'"><img src="'+Reed.face()+'" alt=""><span class="body">悬浮随手记</span><span class="toggle"><i></i></span></button>'+
-   btn('memo:folders','管理文件夹','secondary top','fileMove')+
+   btn('memo:folders','管理文件夹','memo-manage','fileMove')+
    '<div id="memoGroups">'+groups()+'</div><div id="memoResults">'+contents()+'</div>';
  }
  function save(){
@@ -195,7 +195,8 @@ const Notebook=(()=>{
   // Fit the user's chosen rectangle to the available viewport. The keyboard
   // can change that viewport repeatedly without becoming a resize gesture.
   const wide=clamp(preferred.w||g.w||Math.min(394,w-26),Math.min(284,w-12),w-12);
-  const high=clamp(preferred.h||g.h||Math.min(475,h*.76),Math.min(250,h-14),h-14);
+  const limit=Math.floor(h*.75);
+  const high=clamp(preferred.h||g.h||Math.min(475,Math.round(h*.68)),Math.min(250,limit),limit);
   pose={w:wide,h:high,x:clamp(preferred.x==null?(w-wide)/2:preferred.x,6,w-wide-6),y:clamp(preferred.y==null?(h-high)/2:preferred.y,6,h-high-6)};
   applyBox(box,pose);
  }
@@ -220,7 +221,8 @@ const Notebook=(()=>{
    if(kind==='size'){
     d.now.w=clamp(ww-dx,Math.min(284,d.w0-12),d.x+ww-6);
     d.now.x=d.x+ww-d.now.w;d.now.y=d.y;
-    d.now.h=clamp(hh+dy,Math.min(250,d.h0-12),d.h0-d.y-6);
+    const limit=Math.min(Math.floor(d.h0*.75),d.h0-d.y-6);
+    d.now.h=clamp(hh+dy,Math.min(250,limit),limit);
    }
    cancelAnimationFrame(raf);
    raf=requestAnimationFrame(()=>{

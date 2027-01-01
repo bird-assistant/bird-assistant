@@ -27,8 +27,19 @@
 @keyframes rail-breath{0%,30%{opacity:.12;transform:translateX(5px)}75%{opacity:.9;transform:translateX(-3px)}}
 @media(prefers-reduced-motion:no-preference){.boarding .rail-wings{animation:rail-drift 1.45s ease-out both}.boarding .rail-steam{animation:rail-breath 1.35s ease-out both}}
 .rail-window b{position:absolute;left:6%;top:13px;font-size:15px;line-height:26px;background:#14483f;color:#ffdb9d;outline:1px solid;outline-offset:3px;transform:rotate(-11deg)}
-.rail-month{display:flex;align-items:center;justify-content:space-between;padding:10px 0;gap:10px}
-.rail-month select{width:60%;margin:0;min-height:44px;font-variant-numeric:tabular-nums}
+.rail-month{display:flex;align-items:center;justify-content:space-between;padding:0;margin:14px 0 10px;gap:10px}
+.rail-month select{width:55%;margin:0;min-height:44px;padding:8px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.rail-trip .trail-pair{background:var(--pale);border-color:transparent;padding:0 2px}
+.rail-trip .trail-pair button+button::before{background:currentColor;opacity:.24}
+.rail-trip .trail-pair button:active{background:var(--paper)}
+.rail-trip .rail-lines [aria-pressed=false]{background:var(--paper)}
+.rail-trip .rail-lines [aria-pressed=false]:active{background:var(--pale)}
+.rail-trip [data-act="rail:all"].secondary,.rail-print [data-act="rail:ride"]{background:transparent;color:var(--green);font-size:14px;border:none}
+.rail-trip [data-act="rail:print"]{background:var(--rail-tint);color:#fff8df;border:none}
+.rail-trip [data-act="rail:print"]:active{opacity:.84}
+.rail-trip [data-act="rail:print"] svg{color:#ffde94}
+.rail-trip [data-act="rail:print"].secondary.rail-extra{background:var(--paper);border:1px solid var(--line);color:var(--text)}
+.rail-trip [data-act="rail:print"].secondary.rail-extra svg{color:var(--green)}
 .rail-stops{position:relative;margin-top:10px}
 .rail-stops::before{content:"";position:absolute;left:10px;top:33px;bottom:33px;border-left:2px dashed var(--sub)}
 .rail-stops button{position:relative;display:flex;align-items:center;min-height:68px;width:100%;gap:9px;text-align:left;padding:8px 3px}

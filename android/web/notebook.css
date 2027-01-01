@@ -9,7 +9,9 @@
 #tripGoals button{color:var(--green);background:var(--pale);margin:3px 6px 0 0;font-size:14px}
 [data-page=notes] .note-filter{display:flex;justify-content:space-between;flex-wrap:wrap}
 [data-page=notes] .note-filter button{padding:4px 10px;margin:0;min-width:48px}
-.memo-pref{background:var(--pale);min-height:52px;border-radius:15px;margin-bottom:14px;padding:4px 12px}
+.memo-pref{background:var(--paper);min-height:54px;border-radius:15px;margin-bottom:5px;padding:6px 12px}
+.memo-manage{display:flex;margin:0 0 6px auto;min-height:44px;padding:6px 5px;color:var(--green);font-size:14px}
+#memoGroups:not(:empty){margin-bottom:10px}
 .memo-pref img{width:37px;height:37px;object-fit:contain}
 .memo-card,.memo-pad{background:var(--paper);background-image:repeating-linear-gradient(0deg,transparent 0,transparent 26px,#977c4720 26px,#977c4720 27px)}
 .memo-card{border-radius:12px 12px 22px 12px;box-shadow:0 4px 8px #4e45150c}

@@ -156,7 +156,7 @@ const Walk=(()=>{
   const el=[...root.querySelectorAll(selector)].find(e=>e.offsetWidth&&e.offsetHeight);
   const W=innerWidth,H=innerHeight;
   const width=Math.min(H<480?294:344,W-28);
-  card.style.width=width+'px';card.style.maxHeight=(H-24)+'px';
+  card.style.width=width+'px';card.style.maxHeight=Math.floor(H*.72)+'px';
   if(!el){
    spot.hidden=true;host.classList.add('walk-missing');
    card.style.top=Math.max(12,(H-card.offsetHeight)/2)+'px';card.style.left=(W-width)/2+'px';return;
@@ -176,7 +176,7 @@ const Walk=(()=>{
   if(beside)card.style.width=Math.min(width,room)+"px";
   const below=H-base>=top;
   const space=beside?H-24:Math.max(H-base,top)-26;
-  card.style.maxHeight=Math.max(100,space)+'px';
+  card.style.maxHeight=Math.min(Math.floor(H*.72),Math.max(100,space))+'px';
   const x=beside?(left>W-right?14:W-card.offsetWidth-14):Math.max(14,Math.min(W-width-14,(left+right-width)/2));
   const y=beside?(H-card.offsetHeight)/2:below?base+12:top-card.offsetHeight-12;
   Object.assign(card.style,{top:Math.min(H-card.offsetHeight-10,Math.max(10,y))+'px',left:x+'px'});

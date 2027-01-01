@@ -29,7 +29,7 @@
     <view class="move-body">临时连接有效一小时。想长期使用，在安卓端为原账号设置密码，已有密码可直接登录。</view>
     <button class="quiet wide" disabled="{{busy}}" bindtap="issue" data-kind="pair">连接羽迹安卓端</button>
     <button class="quiet wide spaced" disabled="{{busy}}" bindtap="issue" data-kind="bind">为原鸟友号设置独立登录</button>
-    <button class="text-button wide spaced" disabled="{{busy}}" bindtap="issue" data-kind="revoke">断开临时连接并撤销未使用的码</button>
+    <button class="move-revoke wide spaced" disabled="{{busy}}" bindtap="issue" data-kind="revoke">断开临时连接并撤销未使用的码</button>
   </view>
-  <view class="move-body">新码会替换上一次未用的码。核对完安卓端的原图、记录和手帐前，请保留微信里的原件。</view>
+  <view class="move-body move-footnote">新码会替换上一次未用的码。核对完安卓端的原图、记录和手帐前，请保留微信里的原件。</view>
 </view>

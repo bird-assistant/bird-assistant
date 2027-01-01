@@ -51,7 +51,7 @@ const Creek=(()=>{
  const species=i=>birds[i]&&birds[i][4]&&birds[i][4].id;
  function audio(i,small){
   const n=typeof callIndex!=='undefined'&&callIndex[species(i)];
-  return n?btn('creek:calls,'+i,'听鸟鸣 · '+n+' 段',small?'secondary':'secondary top','mic'):'';
+  return n?btn('creek:calls,'+i,'听鸟鸣 · '+n+'\u00a0段',small?'secondary':'secondary top','mic'):'';
  }
  function stop(){
   request++;

@@ -1133,7 +1133,13 @@ const Atlas=(()=>{
  function gesture(){
   const surface=$('.atlas-surface');
   let drag=null,raf=0;
+  // When the expanded list overlays the map, even a swipe starting in the
+  // exposed strip belongs to the drawer. A side-by-side map remains usable.
+  const dock=stage.querySelector('.atlas-dock');
+  const covered=()=>!!overlay.firstElementChild||!!stage.querySelector('.taxon-results')||
+   (dock.dataset.open==='2'&&dock.offsetWidth>=stage.clientWidth-1);
   function start(x,y,n=0){
+   if(covered())return;
    stopSlide();
    drag={x,y,n,z,origin:displayCenter(),started:false};
   }
@@ -1229,7 +1235,7 @@ const Atlas=(()=>{
   surface.onmousedown=e=>start(e.clientX,e.clientY);
   surface.onmousemove=e=>{if(e.buttons===1)move(e.clientX,e.clientY);};
   surface.onmouseup=surface.onmouseleave=stop;
-  surface.onwheel=e=>{e.preventDefault();const r=surface.getBoundingClientRect();zoom(e.deltaY<0?1:-1,e.clientX-r.left,e.clientY-r.top);};
+  surface.onwheel=e=>{e.preventDefault();if(covered())return;const r=surface.getBoundingClientRect();zoom(e.deltaY<0?1:-1,e.clientX-r.left,e.clientY-r.top);};
  }
  function collapse(){
   if($('.taxon-results')){dismissSearch();return true;}

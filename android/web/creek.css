@@ -8,7 +8,18 @@
 .creek-warning{background:rgba(223,146,75,.13);border:1px solid rgba(190,123,43,.32)}
 .creek-warning label{display:flex;align-items:center;gap:9px}
 .creek-warning input[type=checkbox]{flex:0 0 21px;height:21px}
-.creek-filter summary{cursor:pointer;font-weight:600}
+/* Keep a compact row while the complete disclosure stays tappable. */
+details.creek-filter{background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:0 13px}
+details.creek-filter[open]{padding-bottom:12px}
+.creek-filter>summary{display:flex;align-items:center;justify-content:space-between;min-height:46px;padding:10px 0;font-size:14px;line-height:1.5;font-weight:600;cursor:pointer;list-style:none}
+.creek-filter>summary::-webkit-details-marker{display:none}
+.creek-filter>summary::after{content:"";flex:none;width:7px;height:7px;border-right:2px solid var(--sub);border-bottom:2px solid var(--sub);margin:0 4px 4px 10px;transform:rotate(45deg)}
+.creek-filter[open]>summary::after{transform:rotate(225deg);margin:4px 4px 0 10px}
+.creek-filter .creek-pair label{margin:3px 0}
+.creek-filter .creek-pair input[type=date]{padding:9px 6px;font-size:14px;font-weight:400;margin-top:5px}
+.sheet>[data-act="sd:gallery"]{background:var(--pale);border-color:transparent;font-size:14px}
+.sheet>#bookTitle~.section{margin:14px 0 4px}
+.sheet>#bookTitle~.section+details{margin-top:4px}
 .month-grid button.creek-checked{position:relative;opacity:1}
 .month-grid .creek-checked:after{content:"✓";position:absolute;top:-1px;right:1px;font-weight:800;font-size:11px;color:currentColor}
 #creek-help{margin:14px 0 5px}
@@ -18,7 +29,7 @@
 .review-progress{padding:14px 14px 4px;margin:12px 0;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
 .review-progress>small{display:block;margin-top:5px}
 .review-progress .creek-pair{align-items:center}
-.feed-entry .plate,.story .plate,.plate .flip-target,.plate .pivot,.plate .front-photo,.plate .spec-back{border-radius:17px}
+.feed-entry .plate,.story>.plate{border-radius:17px}
 .preview-grid button{border-radius:13px}
 .feed-entry .plate .turn-label,.feed-entry .plate .number{background:rgba(15,42,36,.83)}
 .feed-entry .plate .turn-label{padding:0 13px;bottom:11px;left:11px}

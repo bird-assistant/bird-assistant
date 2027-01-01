@@ -19,7 +19,7 @@ const Recognition=(()=>{
  function hub(){
   return '<button class="rec-live" data-act="photo:live"><span><small>'+icon('focus',19)+' 本机取景</small>'+
    '<b>实时识别</b><em>跟踪 60 秒 · 可再次开启</em></span><i aria-hidden="true">'+icon('forward',24)+'</i></button>'+
-   choices()+'<div class="rec-inputs">'+btn('photo:video','视频选帧','','video')+btn('photo:record','现场录音','','mic')+
+   choices()+'<div class="rec-inputs" role="group" aria-label="视频、鸟鸣与手动记录">'+btn('photo:video','视频选帧','','video')+btn('photo:record','现场录音','','mic')+
    btn('photo:audio','导入录音','','storage')+btn('manual','手动记录','','edit')+'</div>'+
    FieldSession.entry()+'<div class="enc-entry-card trail-pair">'+btn('enc:open','相遇对照','','compare')+
    btn('trail:open',data.outing?'继续点数':'野外点数','','tally')+'</div>';
@@ -98,7 +98,7 @@ const Recognition=(()=>{
     btn('rec:cloud','重新在线复核','secondary top')+'</div>';
   }
   return (photoError?'<small class="rec-err">'+esc(photoError)+'</small>':'')+
-   btn('rec:cloud','在线照片复核（可选）','secondary top');
+   btn('rec:cloud','在线照片复核（可选）','secondary top','image');
  }
  function marker(t,i,d){
   return `<button data-act="target:${i}" aria-label="选择第 ${i+1} 只鸟" aria-pressed="${i===active(d)}"
@@ -214,12 +214,14 @@ const Recognition=(()=>{
     ${btn('rec:range','查本机识别范围','range-check','search')}
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
     ${d.sound?SoundEvidence.summary(d):''}
-    ${btn('fa:open','千问看图笔记 · 先预览','secondary top','quill')}
-    <div class="cloud-slot" aria-live="polite">${cloudSection(d)}</div>
-    ${btn('enc:fromIdentify','加入相遇对照（多图/图声复核）','secondary top','compare')}
+    <div class="rec-checks" role="group" aria-label="更多识别工具">
+     ${btn('fa:open','千问看图笔记 · 先预览','secondary top','quill')}
+     <div class="cloud-slot" aria-live="polite">${cloudSection(d)}</div>
+     ${btn('enc:fromIdentify','加入相遇对照（多图/图声复核）','secondary top','compare')}
+    </div>
     ${targets[active(d)]&&targets[active(d)].manual?btn('rec:remove','移除手选框','danger top'):''}
     </div><div class="rec-actions">${btn('guide','自己查找','secondary','search')}${selected(d).length?
-      btn('rec:finish','记录已选 '+selected(d).length+' 只','primary','check'):btn('unknown','待辨认','secondary')}</div></section></div>`;
+      btn('rec:finish','记录已选 '+selected(d).length+' 只','primary','check'):btn('unknown','暂记为待辨认','secondary')}</div></section></div>`;
  }
  function fit(stage,scale=1){
   const frame=stage.querySelector('.target-frame'),img=frame.querySelector('img');
@@ -388,6 +390,7 @@ const Recognition=(()=>{
  function enlarge(crop){
   const d=data.draft;
   if(crop&&(d.targets||[]).length>=6)return toast('已达到 6 个目标，请先移除手选框。');
+  document.body.classList.add('hasSheet');
   overlay.innerHTML=`<div class="rec-viewer" role="dialog" aria-modal="true" aria-label="核对原图">
    <div>${btn('close','返回','','back')}<b>${crop?'拖框选中一只鸟':'放大查看'}</b>
    ${crop?btn('rec:apply','识别',''):btn('rec:scale','放大','')}</div>

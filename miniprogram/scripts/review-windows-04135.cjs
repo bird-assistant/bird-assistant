@@ -45,7 +45,7 @@ async function measure({state,profile,scroll,pull}){
    if(item&&strip)strip.scrollLeft+=item.getBoundingClientRect().left-strip.getBoundingClientRect().left-1;
  }
  if(state==='composePhotos')q('.post-media-grid')?.scrollIntoView({block:'center'});
- const target=state==='journalPickerOpen'?q('.journal-picker .sheet-scroll'):state==='photoAssistant'?q('.ai-sheet .sheet-scroll'):state==='mapTripSetup'?document.scrollingElement:null;
+ const target=state==='journalPickerOpen'?q('.journal-picker .sheet-scroll'):state==='photoAssistant'?q('.ai-sheet .sheet-scroll'):['mapTripSetup','personalTransfer','backupReady'].includes(state)?document.scrollingElement:null;
  if(state==='photoRetry'){const id=q('.ai-sheet .sheet-scroll')?.getAttribute('scroll-into-view');if(id)document.getElementById(id)?.scrollIntoView({block:'start'});}
  if(state==='photoAssistant'||state==='photoClear')q('.ai-photo-line')?.scrollIntoView({block:'center'});
  if(state.startsWith('editor')){
@@ -138,9 +138,19 @@ async function measure({state,profile,scroll,pull}){
    }
    check(first.length===(innerWidth<320?2:3),'column count');
  }
+ if(state==='personalTransfer'){
+   const buttons=all('.move-card button');
+   check(buttons.length===6,'migration choices');
+   for(const button of buttons){
+     const b=button.getBoundingClientRect(),p=button.parentNode.getBoundingClientRect();
+     check(b.height>=44&&Math.abs(b.left-p.left-(p.right-b.right))<1&&button.scrollWidth<=button.clientWidth+1,'migration button bounds');
+   }
+ }
  if(state==='pickerSelected'){
    const pin=need('marker','.fixture-pin'),map=r('wx-map.picker');
-   need('locate','.picker-locate');need('confirm','.picker-panel button:last-child');
+   need('locate','.picker-near');need('confirm','.picker-panel .picker-confirm');
+   const dismiss=need('cancel','.picker-actions .picker-cancel');
+   check(dismiss&&dismiss[3]-dismiss[1]>=44&&Math.abs(dismiss[1]-v.confirm[1])<1,'picker actions aligned');
    check(pin&&map&&Math.abs((pin[0]+pin[2]-map[0]-map[2])/2)<.6&&Math.abs(pin[3]-(map[1]+map[3])/2)<.6,'map fixture centre');
  }
  if(state==='comparisonPage'){
@@ -285,7 +295,7 @@ async function run(){
        for(const a of animations){a.pause();a.currentTime=180;}
      });
      else await page.addStyleTag({content:'*{animation-duration:0s!important;transition-duration:0s!important}'});
-     const phases=['composePhotos','editorPages','journalPickerOpen','photoAssistant','mapTripSetup'].includes(state)?[false,true]:[false];
+     const phases=['composePhotos','editorPages','journalPickerOpen','photoAssistant','mapTripSetup','personalTransfer','backupReady'].includes(state)?[false,true]:[false];
      let initial;
      for(const scroll of phases){
       const data=await page.evaluate(measure,{state,profile,scroll,pull:process.env.BIRD_REVIEW_PULL_PX});

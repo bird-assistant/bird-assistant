@@ -447,6 +447,7 @@ if(delivery0498&&process.env.BIRD_LAYOUT_MAP_COLORS==='1')followupKinds.push(
 if(delivery0489)followupKinds.splice(0,followupKinds.length,...new Set(followupKinds));
 if(delivery0498)Object.assign(interactionAliases,{sharedSingle:'sharedJournal',journalPickerOpen:'compose',journalPickerClosed:'compose',photoAssistant:'journalAI',photoRetry:'journalAI',photoClear:'journalAI',flock:'forum'});
 if(delivery0498)followupKinds.push('editorSquareFit','editorSquareSelected','editorSquareZoom','editorSquarePan','editorMixedStory','sharedSingle','journalPickerOpen','journalPickerClosed','photoAssistant','photoRetry','photoClear','flock','journalAI','journalLast','journalShareLandscape');
+if(delivery0498&&!followupKinds.includes('personalTransfer'))followupKinds.push('personalTransfer');
 if(process.env.BIRD_LAYOUT_STATES){const requested=process.env.BIRD_LAYOUT_STATES.split(',');if(requested.some(k=>!followupKinds.includes(k)))throw new Error('Unknown review state: '+requested.filter(k=>!followupKinds.includes(k)).join(','));followupKinds.splice(0,followupKinds.length,...requested);}
 if(actionReplay)followupKinds.splice(0,followupKinds.length,...(actionReplay.frames||[actionReplay]).map((_,i)=>'actionReplay'+i));
 let projectedSafeBottom=0,projectedStatusHeight=24,projectedProfile={},projectedActualHeight=0,cachedReviewFonts;

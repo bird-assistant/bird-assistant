@@ -25,10 +25,13 @@ const Typing=(()=>{
  function reveal(){
   const el=document.activeElement;
   if(!accepts(el)||!el.isConnected)return;
-  const rect=el.getBoundingClientRect(),box=el.closest('.writing-content,.plan-options,.sheet,.memo-content,.send-box,.reply-dock,.field-scroll');
+  const rect=el.getBoundingClientRect();
+  let box=el.closest('.writing-content,.plan-options,.sheet,.memo-content,.send-box,.reply-dock,.field-scroll');
+  if(box&&box.matches('.writing-content,.plan-options')&&getComputedStyle(box).overflowY==='visible')box=box.closest('.writing,.sheet');
   const head=document.querySelector('#root>header,#root>.bar'),sticky=head&&getComputedStyle(head).position==='sticky';
   const limit=box?box.getBoundingClientRect():null,offset=vv?vv.offsetTop:0;
-  const fixed=box&&box.querySelector('.tool-heading');
+  const heading=box&&box.querySelector('.account-panel>#sheetTitle');
+  const fixed=heading&&getComputedStyle(heading).position==='sticky'?heading:box&&box.querySelector('.tool-heading,.writing-top');
   const y0=Math.max(offset,fixed?fixed.getBoundingClientRect().bottom:limit?limit.top:sticky?head.getBoundingClientRect().bottom:0)+9;
   const y1=Math.min(height()+offset,limit?limit.bottom:innerHeight)-9;
   if(rect.top>=y0-1&&rect.bottom<=y1+1||rect.height>y1-y0)return;
@@ -287,7 +290,7 @@ const PhotoLayout=(()=>{
  }
  document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey)return;
-  if($('#framer'))return; // Framing owns a separate nested tab order.
+  if($('#framer')||document.body.classList.contains('writing-open'))return; // Nested editors own their tab order.
   const panel=dialog();
   if(e.key==='Tab')usingKeys=true;
   if(!panel)return;
@@ -307,7 +310,7 @@ const PhotoLayout=(()=>{
   if(panel){
    panel.setAttribute('aria-modal','true');
    if(el&&el.matches('button,summary')&&!overlay.contains(el)&&!$('#framer'))opener=el;
-   if(usingKeys&&!panel.contains(el)&&!$('#framer')){
+   if(usingKeys&&!panel.contains(el)&&!$('#framer')&&!document.body.classList.contains('writing-open')){
     panel.tabIndex=-1;panel.focus({preventScroll:true});
    }
   }else{

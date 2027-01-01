@@ -75,7 +75,7 @@
 .vote-pair button:first-child{flex:1;min-width:0;justify-content:space-between;background:var(--paper);position:relative;overflow:hidden;color:var(--text)}
 .vote-pair button:first-child span{flex:none;font-weight:400}
 .vote-pair button:first-child[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--green)}
-.vote-pair i{position:absolute;inset:0 auto 0 0;background:var(--green);opacity:.12;pointer-events:none}
+.vote-pair i{position:absolute;top:0;right:auto;bottom:0;left:0;background:var(--green);opacity:.12;pointer-events:none}
 .desk-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
 .desk-grid label,.desk-grid select,.desk-grid input{width:100%;min-width:0;font-size:14px}
 .desk-grid select,.desk-grid input{padding:4px}

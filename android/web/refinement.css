@@ -44,7 +44,7 @@
 .book-list.shelf-grid{padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(135px,46%),1fr));gap:12px;background:none}
 .book-list.shelf-grid .cell{position:relative;border:1px solid var(--line);margin:0;background:var(--paper);align-items:stretch;flex-direction:column;padding:7px;justify-content:flex-start;min-width:0;border-radius:16px;box-shadow:0 6px 15px #102f2510}
 .book-list.shelf-grid .stock-icon{width:100%;height:139px;margin:0;position:relative;background:linear-gradient(145deg,var(--pale),var(--bg));color:var(--green)}
-.book-list.shelf-grid .stock-icon:after{content:'';position:absolute;inset:0;border-left:6px solid #112a2324;box-shadow:inset 8px 0 1px #ffffff45}
+.book-list.shelf-grid .stock-icon:after{content:'';position:absolute;top:0;right:0;bottom:0;left:0;border-left:6px solid #112a2324;box-shadow:inset 8px 0 1px #ffffff45}
 .book-list.shelf-grid .cell>.body{margin:0;padding:9px 3px 4px;font-size:15px;width:100%}
 .book-list.shelf-grid .cell>.body b{display:-webkit-box;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .book-list .cell small{font-size:12px;font-weight:400}

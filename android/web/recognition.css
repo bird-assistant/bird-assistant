@@ -28,7 +28,7 @@
 .rec-actions>button+button{margin-left:8px}
 .rec-actions{display:flex;align-items:stretch;flex:none;padding-top:6px;border-top:1px solid var(--line)}
 .rec-actions button{flex:1;min-width:0;padding:8px 4px;font-size:14px}
-.rec-viewer{position:fixed;inset:0;z-index:7;display:flex;flex-direction:column;background:#0c1d1b;color:#f9faf3}
+.rec-viewer{position:fixed;top:0;right:0;bottom:0;left:0;z-index:7;display:flex;flex-direction:column;background:#0c1d1b;color:#f9faf3}
 .rec-viewer>div:first-child{padding:6px 10px}
 .rec-viewer button:disabled{opacity:.45}
 .rec-detail{flex:1;min-height:0;overflow:auto;display:flex}
@@ -133,7 +133,7 @@
 .lens-pair{display:flex;justify-content:center;gap:9px}
 .lens-pair>div{width:calc(50% - 5px);max-width:min(22vh,242px);position:relative;background:#061b17;border-radius:16px;overflow:hidden}
 .lens-pair>div:before{display:block;content:'';padding-top:100%}
-.lens-pair img,.lens-pair canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.lens-pair img,.lens-pair canvas{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:contain}
 .lens-pair span{position:absolute;bottom:5px;left:6px;padding:3px 8px;background:#051916bb;border-radius:20px;font-size:11px;color:#fff7e3}
 .lens-bottom,.lens-foot{flex:none;min-width:0}
 .lens-bottom small,.lens-foot small{display:block;color:#cfe1d6;padding:10px 0;line-height:1.5;text-align:center}

@@ -17,14 +17,14 @@
 .reed-options select{min-width:0;padding:10px;width:100%}
 .reed-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
 .reed-faces label{position:relative;font-size:12px;text-align:center}
-.reed-faces input{width:100%;height:100%;opacity:0;position:absolute;inset:0;margin:0}
+.reed-faces input{width:100%;height:100%;opacity:0;position:absolute;top:0;right:0;bottom:0;left:0;margin:0}
 .reed-faces img{display:block;margin:0 auto 6px;width:46px;height:46px;object-fit:contain;border-radius:15px;transform:scale(var(--reed-scale,1))}
 .reed-faces input:checked+img,.reed-faces input:focus-visible+img{outline:2px solid var(--green);outline-offset:1px}
 #warbler img{border-radius:11px;transform:scale(var(--reed-size,1))}
 @media(prefers-reduced-motion:no-preference){#warbler.bobbing:not(.dragging) img{animation:reed-bird 4.8s ease-in-out infinite}}
 @keyframes reed-bird{0%,75%,100%{transform:scale(var(--reed-size,1))}88%{transform:translateY(-3px) rotate(-6deg) scale(var(--reed-size,1))}}
 .reed-cover{isolation:isolate;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;min-height:clamp(122px,20vh,188px);border-radius:22px;color:white;padding:16px 16px 14px 19px;background:#25483b;margin:10px 0 14px}
-.reed-cover img,.reed-cover:before{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;z-index:-2}
+.reed-cover img,.reed-cover:before{position:absolute;top:0;right:0;bottom:0;left:0;height:100%;width:100%;object-fit:cover;z-index:-2}
 .reed-cover:before{content:"";z-index:-1;background:linear-gradient(0deg,#001f19dc,transparent 83%)}
 .reed-cover b,.reed-cover small{display:block;color:white;line-height:1.4}
 .reed-cover b{font-size:22px;letter-spacing:.06em;margin-top:4px}

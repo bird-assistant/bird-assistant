@@ -41,20 +41,51 @@ with sync_playwright() as pw:
           cards[4].querySelector('.spec-back').textContent.includes('640')&&
           !cards[4].textContent.includes('Sony');
         }"""),errors
+        # Follow each actual transform, unwrapping 360° across the seam.
         ev("""()=>{
+         window.trace=(b,bursts)=>{
+          const pivot=b.querySelector('.pivot'),bounds=b.getBoundingClientRect();
+          const angle=()=>{
+           const m=new DOMMatrixReadOnly(getComputedStyle(pivot).transform);
+           return Math.atan2(m.m31,m.m11)*180/Math.PI;
+          };
+          let before=angle(),overflow=0,total=0;
+          const sample=()=>{
+           const next=angle(),delta=(next-before+540)%360-180;
+           const r=pivot.getBoundingClientRect();
+           overflow=Math.max(overflow,bounds.top-r.top,r.bottom-bounds.bottom,bounds.left-r.left,r.right-bounds.right);
+           before=next;total+=delta;
+           return delta;
+          };
+          for(const portion of bursts){
+           b.click();
+           const a=pivot.flight;
+           a.pause();a.currentTime=0;
+           if(Math.abs(sample())>.02)throw Error('angle jumped at tap');
+           for(let j=1;j<=60;j++){
+            a.currentTime=a.effect.getTiming().duration*portion*j/60;
+            if(sample()<-.01)throw Error('turn reversed');
+           }
+          }
+          pivot.flight.finish();
+          return [total,overflow,b.getAttribute('aria-pressed')];
+         };
          window.b=document.querySelector('.flip-target');
-         window.pivot=b.querySelector('.pivot');b.click();pivot.flight.pause();
+         window.pivot=b.querySelector('.pivot');
         }""")
-        frames=ev("""()=>{
-         const result=[],bounds=b.getBoundingClientRect();
-         for(let i=0;i<=60;i++){
-          pivot.flight.currentTime=430*i/60;
-          const rect=pivot.getBoundingClientRect();
-          result.push(Math.max(bounds.top-rect.top,rect.bottom-bounds.bottom,bounds.left-rect.left,rect.right-bounds.right));
-         }
-         return result;
-        }""")
-        assert max(frames)<=.51,(w,max(frames))
+        def check(parts,degrees,back):
+            total,overflow,state=ev('parts=>trace(b,parts)',parts)
+            assert abs(total-degrees)<.02 and overflow<=.51,(w,total,overflow)
+            assert state==('true' if back else 'false')
+            page.wait_for_function("()=>!pivot.flight&&!b.closest('.plate').classList.contains('turning')")
+            assert ev("b.querySelector('.spec-back').getAttribute('aria-hidden')")!=state
+        check([1],180,True)
+        check([1],180,False)
+        check([.27,1],360,False)
+        check([.1,.08,1],180,True)
+        check([.36,1],360,True)
+        check([1],180,False)
+        ev("b.click();pivot.flight.pause()")
         for ms in [0,104,193,430]:
             ev('t=>{pivot.flight.currentTime=t}',ms)
             page.screenshot(path=out/f'{w}-{ms}.png')
@@ -63,11 +94,20 @@ with sync_playwright() as pw:
         ev("b.click()")
         page.wait_for_timeout(130)
         ev("b.click()")
-        page.wait_for_timeout(520)
-        assert ev("b.getAttribute('aria-pressed')==='true'&&!pivot.flight")
+        page.wait_for_function("()=>!pivot.flight")
+        assert ev("b.getAttribute('aria-pressed')==='true'")
         ev("data.quiet=true;b.click()")
         assert ev("!pivot.flight&&b.getAttribute('aria-pressed')==='false'")
+        ev("""()=>{
+          data.quiet=false;example.gallery=example.gallery.slice(0,1);
+          netPage='posts';network.posts={items:[example]};go('chat',true);
+        }""")
+        page.wait_for_selector('.feed-entry .flip-target')
+        ev("window.b=document.querySelector('.feed-entry .flip-target');window.pivot=b.querySelector('.pivot')")
+        check([1],180,True)
+        check([1],180,False)
+        check([.15,1],360,False)
         assert not errors,errors
-        print(w,'61 poses; worst edge overflow',max(frames),'px. Metadata ownership, reversal and reduced motion passed')
+        print(w,'feed, post, forward turns, burst taps, bounds, mixed media and reduced motion passed')
         page.close()
     browser.close()

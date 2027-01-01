@@ -173,6 +173,16 @@ def stage():
         return [t.get('common_name_zh') or english, n, english, t.get('family','')]
     data = [label(n,r[len(n)+2:-1]) for n,r in zip(names,rows)]
     data.extend(label(n,tax[n]['common_name_en']) for n in china if n in tax and n not in names)
+    # Keep saved favourites and the model's 964 indices stable. A handful
+    # of illustrated global entries are absent from both older lists.
+    present = {r[1] for r in data}
+    illustrated = set()
+    for filename in ("guide_wikimedia.json", "guide_gallery.json", "guide_photos.json"):
+        path = CAT / filename
+        if path.is_file():
+            illustrated.update(json.loads(path.read_text(encoding="utf-8")))
+    extras = sorted(n for n,t in tax.items() if n not in present and t["species_id"] in illustrated)
+    data.extend(label(n,tax[n]["common_name_en"]) for n in extras)
     offline_guide(data,tax)
     (A/"birds.json").write_text(json.dumps(data,ensure_ascii=False), encoding="utf8")
     (A/"catalog.txt").write_bytes((CAT/"README.md").read_bytes())
@@ -262,7 +272,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.38.apk"
+    out = B/"Yuji-0.5.39.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

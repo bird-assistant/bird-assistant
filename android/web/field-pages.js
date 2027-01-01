@@ -182,7 +182,7 @@ const FieldPages=(()=>{
  }
  function link(f,url,title='复制来源'){
   if(typeof url!=='string'||!/^https?:\/\/[^\s]{1,1900}$/.test(url))return '';
-  return btn('fp:link,'+(f.links.push(url)-1),title,'source-link','copy');
+  return btn((f.inline?'fp:albumCredit,':'fp:link,')+(f.links.push(url)-1),title,'source-link','copy');
  }
  function presentPost(id){
   if(!/^post_[0-9a-f]{32}$/.test(id)||!online)return toast('讨论暂时不可用');
@@ -345,7 +345,13 @@ const FieldPages=(()=>{
    }
    pics.unshift(...local);
   }
-  if(!pics.length)return '';
+  const external=/^https:\/\/search\.macaulaylibrary\.org\/catalog\?/.test(g.externalGallery||'')?
+   link(f,g.externalGallery,'复制康奈尔鸟种图库链接'):'';
+  if(!pics.length)return external;
+  const previews=pics.length<2?'':'<div class="guide-choices" role="group" aria-label="选择参考照片">'+pics.map((p,i)=>
+   '<button data-act="pc:choose" aria-label="查看第 '+(i+1)+' 张参考照片" aria-pressed="'+(!i)+'">'+
+   '<span>'+(i+1)+'</span><img loading="lazy" decoding="async" alt="" src="'+esc(p.url)+'"></button>'
+  ).join('')+'</div>';
   const credits=pics.map((p,i)=>{
    let by=p.credit||'';
    // Attribute the author without printing a whole Flickr URL in the caption.
@@ -359,7 +365,57 @@ const FieldPages=(()=>{
   });
   return '<div class="photo-run"><div class="guide-film" aria-label="参考照片">'+pics.map((p,i)=>
    '<div><button class="reply-pic guide-frame" data-act="pc:zoom" aria-label="放大第 '+(i+1)+' 张参考照片"><img alt="'+esc(b.name)+'" src="'+esc(p.url)+'" decoding="async" loading="'+(i<2?'eager':'lazy')+'"></button></div>'
-  ).join('')+'</div><div class="picture-footer">'+credits.join('')+PhotoLayout.controls(pics.length)+'</div></div>';
+  ).join('')+'</div>'+previews+'<div class="picture-footer">'+credits.join('')+PhotoLayout.controls(pics.length)+'</div>'+external+'</div>';
+ }
+ // Both the detail page and the identification picker keep the current
+ // slide and its decoded pixels while the rest of the gallery arrives.
+ function fillAlbum(f,node,index=0,after=''){
+  const prior=node.querySelector('.guide-film'),decoded=new Map();
+  if(prior){
+   prior.querySelectorAll('img').forEach(img=>{if(img.naturalWidth)decoded.set(img.src,img);});
+   if(prior.index!=null)index=prior.index;
+  }
+  f.links=[];
+  node.innerHTML=images(f)+after;
+  node.querySelectorAll('.guide-film img').forEach(img=>{
+   const old=decoded.get(img.src);
+   if(f.inline)img.classList.add('scene');
+   if(old)img.replaceWith(old);
+  });
+  node.querySelectorAll('.guide-choices img').forEach(img=>{
+   img.onerror=()=>{img.hidden=true;};
+   if(img.complete&&!img.naturalWidth)img.hidden=true;
+  });
+  return index;
+ }
+ function mountAlbum(i){
+  const node=$('.species-album'),notice=$('.album-status'),local=BirdIndex.all()[i];
+  if(!node||!local)return;
+  const previous=cached(local.id);
+  const f={inline:true,localFirst:true,b:previous||local};
+  node.album=f;
+  function paint(){
+   const index=fillAlbum(f,node);
+   const film=node.querySelector('.guide-film');
+   if(film)PhotoLayout.film(film,index);
+  }
+  paint();
+  if(previous||!native.fieldRead||!BirdIndex.remote(local.id))return;
+  f.refresh=async()=>{
+   if(!canRead()||f.busy||!node.isConnected)return;
+   f.busy=true;
+   notice.innerHTML=status('正在加载参考照片…');
+   try{
+    const card=await readGuide(local.id);
+    if(!node.isConnected||!canRead())return;
+    f.b={...local,...card};
+    paint();notice.textContent='';
+   }catch{
+    if(node.isConnected&&canRead())notice.innerHTML=btn('fp:albumRetry','在线照片未载入，重试','album-link','refresh');
+   }finally{f.busy=false;}
+  };
+  if(canRead())f.refresh();
+  else notice.innerHTML=btn('fp:albumAsk','联网查看更多参考照片','album-link','image');
  }
  function bird(b,initial=0){
   if(!b)return toast('这条记录尚未确定鸟种');
@@ -371,16 +427,8 @@ const FieldPages=(()=>{
   f.body.innerHTML='<section class="species-heading"></section><div class="species-status"></div><div class="field-segments"></div><section class="species-tab"></section>';
   const heading=f.body.firstChild,notice=f.body.children[1],tabs=f.body.children[2],info=f.body.lastChild;
   function paint(){
-   const prior=heading.querySelector('.guide-film');
-   const decoded=new Map();
-   if(prior)prior.querySelectorAll('img').forEach(img=>{if(img.naturalWidth)decoded.set(img.src,img);});
-   if(prior&&prior.index!=null)photoIndex=prior.index;
-   f.links=[];
    const b=f.b;
-   heading.innerHTML=images(f)+'<div class="field-owner"><div><h2>'+esc(b.name)+'</h2><i>'+esc(b.scientific)+'</i><small>'+esc([b.english,FieldKit.familyName(b.family)].filter(Boolean).join(' · '))+'</small></div>'+circle('fp:star','mark',BirdIndex.saved(b)?'取消收藏':'收藏鸟种',BirdIndex.saved(b))+'</div>';
-   heading.querySelectorAll('.guide-film img').forEach(img=>{
-    const old=decoded.get(img.src);if(old)img.replaceWith(old);
-   });
+   photoIndex=fillAlbum(f,heading,photoIndex,'<div class="field-owner"><div><h2>'+esc(b.name)+'</h2><i>'+esc(b.scientific)+'</i><small>'+esc([b.english,FieldKit.familyName(b.family)].filter(Boolean).join(' · '))+'</small></div>'+circle('fp:star','mark',BirdIndex.saved(b)?'取消收藏':'收藏鸟种',BirdIndex.saved(b))+'</div>');
    if(!f.tab){
     const film=heading.querySelector('.guide-film');
     if(film)PhotoLayout.film(film,photoIndex);
@@ -556,7 +604,17 @@ const FieldPages=(()=>{
   paint();switchTab(initial);if(!priorCard)f.load();
  }
  function act(arg){
-  const [cmd,value]=arg.split(','),i=+value,f=current();if(!f)return;
+  const [cmd,value]=arg.split(','),i=+value,f=current();
+  if(cmd.startsWith('album')){
+   const node=$('.species-album'),album=node&&node.album;
+   if(!album||page!=='bird'||f)return;
+   if(cmd==='albumCredit')return copy(album.links[i]);
+   if(cmd==='albumAsk')return sheet('读取参考照片','羽迹服务将收到鸟种编号，不会上传本机的照片和观察记录。',btn('fp:albumOnline','联网读取'));
+   if(cmd==='albumOnline'){closeSheet();native.permission(true);online=true;}
+   if((cmd==='albumOnline'||cmd==='albumRetry')&&album.refresh)return album.refresh();
+   return;
+  }
+  if(!f)return;
   const v=f.v,b=f.b;
   switch(cmd){
    case 'back':return back();
@@ -628,5 +686,5 @@ const FieldPages=(()=>{
   if(e.shiftKey&&focus===first){e.preventDefault();last.focus();}
   else if(!e.shiftKey&&focus===last){e.preventDefault();first.focus();}
  });
- return {push,back,pop,active,current,sequence,record,bird,act,link,status,motion,coord,presentPost,copy,forgetGuides};
+ return {push,back,pop,active,current,sequence,record,bird,mountAlbum,act,link,status,motion,coord,presentPost,copy,forgetGuides};
 })();

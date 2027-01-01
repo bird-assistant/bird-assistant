@@ -209,14 +209,15 @@ img#artboard,.leaf-card img,img#journal,img#send-preview{-webkit-user-drag:none;
 #kit-context .page-turn .round svg{display:block;margin:0;width:22px;height:22px}
 .inspector[data-view^="item:"] .page-line:last-child{border-top:1px solid var(--line);margin-top:8px}
 .ink-swatch{width:20px;height:20px;border-radius:50%;border:1px solid var(--line)}
-.kit-pages{display:flex;position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;align-items:center;gap:13px;padding:13px 10px 9px 2px;scrollbar-width:none}
+.kit-pages{--gutter:13px;display:flex;position:relative;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;align-items:center;padding:13px 10px 9px 2px;scrollbar-width:none}
 .kit-pages::-webkit-scrollbar{display:none}
-.page-slot{position:relative;flex:none}
-#kit-context .page-ticket,#kit-context .page-blank{display:flex;flex-direction:column;gap:1px;flex:none;width:63px;height:51px;padding:0;border-radius:11px;border:1px solid var(--line);color:var(--sub)}
+.page-slot+.page-slot{margin-left:var(--gutter)}
+.page-slot{position:relative;flex:none;width:calc((100% + var(--gutter))/var(--slots,4) - var(--gutter));height:51px}
+#kit-context .page-ticket,#kit-context .page-blank{display:flex;flex-direction:column;gap:1px;flex:none;width:100%;height:100%;padding:0;border-radius:11px;border:1px solid var(--line);color:var(--sub)}
 #kit-context .page-ticket[aria-current]{box-shadow:inset 0 0 0 1px var(--green);border-color:var(--green);background:var(--pale);color:var(--green)}
-#kit-context .page-blank{border:1.5px dashed var(--sub);color:var(--green)}
+#kit-context .page-blank{border-color:var(--line);color:var(--green);background:var(--paper)}
 .page-ticket b{font:600 17px/19px Arial,sans-serif;font-variant-numeric:tabular-nums}
-.page-ticket small{color:inherit;font-size:11px;line-height:15px}
+.page-blank small,.page-ticket small{color:inherit;font-size:11px;line-height:15px}
 #kit-context .page-x{position:absolute;right:-12px;top:-12px;min-width:34px;min-height:34px;padding:0;background:transparent}
 .page-x svg{color:white;background:#ad4841;width:19px;height:19px;border-radius:50%;stroke-width:2.6;padding:3px;box-shadow:0 0 0 2px var(--paper)}
 .page-actions [data-act="sd:done"]{flex-direction:row-reverse;font-weight:600}
@@ -525,8 +526,41 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;
 @media(max-width:355px){.originals .chip{font-size:13px}.originals .shape{margin-right:3px}.sheet.originals{padding:14px}}
 .book-split{display:flex;align-items:center;padding:10px 12px;margin:10px 0;background:var(--pale);border-radius:14px;line-height:1.5;font-size:14px}
 .book-split input{margin:0 12px 0 0;min-height:20px;width:20px;height:20px;accent-color:var(--action);flex:none}
-.kit-picks button[data-order]{position:relative}
-.kit-picks button[data-order]:after{content:attr(data-order);position:absolute;top:12px;right:12px;display:grid;place-items:center;font:700 13px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;width:22px;height:22px;background:var(--action);color:white;border-radius:50%;box-shadow:0 0 0 2px white}
+/* Let the number straddle the stroke at the midpoint of the 14px corner, including the last column. */
+#grove-selection{padding:10px 10px 3px 0;margin-right:-10px;gap:17px 16px}
+.kit-picks button[data-order]{position:relative;overflow:visible}
+.kit-picks button[data-order]:after{content:attr(data-order);position:absolute;top:-8px;right:-8px;display:grid;place-items:center;font:700 13px/22px Arial,sans-serif;font-variant-numeric:tabular-nums;width:22px;height:22px;background:var(--action);color:white;border-radius:50%;box-shadow:0 0 0 2px white}
 .book-split small{display:block;color:var(--sub);margin-top:3px}
 
 .dark #folio{background:radial-gradient(ellipse at 48% 42%,#335c4b 0%,#183c32 38%,var(--bg) 72%)}
+
+/* Page overview. Only the selected leaf's tools appear below the contact sheet. */
+.sheet.book-index{position:relative;max-width:540px}
+.book-index>#sheetTitle{display:flex;align-items:center;gap:10px;padding-right:42px}
+.book-index>#sheetTitle small{font-size:13px;color:var(--sub);font-weight:500}
+.sheet.book-index>#sheetTitle+p{margin:2px 38px 14px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.book-index>.round{position:absolute;top:13px;right:11px;color:var(--sub);background:transparent}
+.index-grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:12px 10px}
+.index-leaf{flex-direction:column;min-width:0;padding:0;gap:5px;color:var(--sub);font-size:13px}
+.index-paper{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:83px;height:clamp(63px,10vh,98px);border:1px solid var(--line);background:var(--paper);border-radius:12px;overflow:hidden}
+.index-paper canvas,.index-paper img{width:100%;height:100%;display:block;object-fit:contain}
+.index-paper i{position:absolute;font-weight:500;font-style:normal;font-size:12px;color:#465f57;background:#f9fbf3eb;border-radius:6px;line-height:20px;padding:0 5px}
+.index-paper i:empty{display:none}
+.index-leaf:not([data-ready=yes]) canvas,.index-leaf:not([data-ready=yes]) img{visibility:hidden}
+.index-leaf[aria-current] .index-paper{border-color:var(--green);box-shadow:0 0 0 1px var(--green)}
+.index-label{display:flex;align-items:center;min-height:20px;gap:4px;font-variant-numeric:tabular-nums}
+.index-label em{font-style:normal;font-size:11px;line-height:17px;padding:0 4px;background:#f6e7be;color:#6e4d17;border-radius:5px}
+.index-leaf[aria-current] .index-label{color:var(--green)}
+.index-current{display:flex;align-items:center;min-height:44px;border-top:1px solid var(--line);margin-top:14px}
+.index-current strong{margin-right:auto}
+.index-current button{font-size:14px;font-weight:500;color:var(--green);gap:3px;padding:0 9px}
+.index-current button:disabled{opacity:.35}
+.index-actions{display:flex;align-items:stretch;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:4px 0}
+.index-actions .index-tool{flex:1 1 0;min-width:0;flex-direction:column;gap:5px;font-weight:500;font-size:13px;padding:8px 0;color:var(--green)}
+.index-actions .index-delete{color:var(--red)}
+.index-actions .index-tool:active,.index-current button:active{background:var(--pale)}
+@media(max-width:370px){
+ .sheet.book-index{padding-left:14px;padding-right:14px}
+ .index-actions .index-tool{font-size:12px}
+ .index-grid{gap:9px 7px}
+}

@@ -59,7 +59,13 @@ check = """() => {
       !b.innerText.trim()&&!b.title&&!b.querySelector('img[alt]:not([alt=""])'))
    issues.push([b.dataset.act||b.id,'missing button label']);
   if(b.closest('.stream') && b.offsetWidth>=44 && b.offsetHeight>=44)continue;
-  if((r.left < -1 || r.right>innerWidth+1) && !b.closest('.scroller') || b.offsetWidth<44||b.offsetHeight<44)
+  // The gallery's second and later full-size photos live on a horizontal
+  // track. Only that track may extend, never the visible image or the page.
+  const film=b.closest('.guide-film');
+  const parked=film&&b.closest('[aria-hidden=true]')&&b.tabIndex===-1&&
+   film.scrollWidth>film.clientWidth&&getComputedStyle(film).overflowX==='auto'&&
+   film.getBoundingClientRect().left>=-1&&film.getBoundingClientRect().right<=innerWidth+1;
+  if((r.left < -1 || r.right>innerWidth+1) && !parked && !b.closest('.scroller') || b.offsetWidth<44||b.offsetHeight<44)
    issues.push([b.dataset.act||b.textContent.slice(0,8),Math.round(r.x),b.offsetWidth,b.offsetHeight]);
  }
  return {page,width:innerWidth,height:innerHeight,dark:data.dark,overflow:document.documentElement.scrollWidth-innerWidth,issues};

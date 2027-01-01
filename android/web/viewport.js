@@ -162,6 +162,12 @@ const PhotoLayout=(()=>{
   const counter=g.querySelector('.picture-step>span');
   if(counter)counter.textContent=(i+1)+' / '+len;
   g.querySelectorAll('.photo-by').forEach((node,n)=>node.hidden=n!==i);
+  const choices=g.querySelector('.guide-choices');
+  if(choices){
+   Array.from(choices.children).forEach((node,n)=>node.setAttribute('aria-pressed',String(i===n)));
+   const tile=choices.children[i],left=tile.offsetLeft,right=left+tile.offsetWidth;
+   choices.scrollLeft=Math.min(left,Math.max(choices.scrollLeft,right-choices.clientWidth));
+  }
   Array.from(slides).forEach((node,n)=>{
    node.setAttribute('aria-hidden',n!==i);
    node.querySelectorAll('button').forEach(b=>b.tabIndex=i===n?0:-1);
@@ -171,7 +177,7 @@ const PhotoLayout=(()=>{
   const w=strip.clientWidth;
   if(!w)return;
   const guide=strip.classList.contains('guide-film'),g=strip.parentNode;
-  const h=guide?Math.min(485,strip.closest('.field-scroll').clientHeight*.43):Math.min(630,innerHeight*.61);
+  const h=guide?Math.min(485,(strip.closest('.field-scroll')||document.documentElement).clientHeight*.43):Math.min(630,innerHeight*.61);
   const resized=strip.measuredWidth!==w;
   strip.measuredWidth=w;
   const oldSizes=strip.sizes||[];
@@ -215,10 +221,10 @@ const PhotoLayout=(()=>{
   strip.removeAttribute('aria-busy');
   job.counter.textContent=(strip.index+1)+' / '+strip.children.length;
  }
- function step(g,by){
+ function step(g,by,index){
   const strip=g.querySelector('.guide-film,.album-strip');
   const n=strip.children.length,base=strip.pendingImage?strip.pendingImage.index:strip.index;
-  const i=(base+n+by)%n;
+  const i=index==null?(base+n+by)%n:index;
   cancelPending(strip);
   if(i===strip.index)return;
   const image=strip.children[i].querySelector('.guide-frame img,.front-photo img');

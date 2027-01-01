@@ -433,14 +433,19 @@ const Studio=(()=>{
     (current===i?' aria-current="page"':'')+'><b>'+(i+1)+'</b><small>'+role+'</small></button>'+
     (pages.length>1?'<button class="page-x" aria-label="删除'+label+'" data-act="sd:removePage.'+i+'">'+icon('cross',12)+'</button>':'')+'</div>';
   });
-  if(pages.length<P.JOURNAL_PAGE_LIMIT)tiles.push('<button data-act="sd:quickPage" class="page-blank" aria-label="插入空白页">'+icon('plus',20)+'</button>');
+  if(pages.length<P.JOURNAL_PAGE_LIMIT)tiles.push('<div class="page-slot"><button data-act="sd:quickPage" class="page-blank" aria-label="插入空白页">'+icon('plus',19)+'<small>加页</small></button></div>');
   return '<div class="kit-pages" role="group" aria-label="手帐页面，共 '+pages.length+' 页">'+tiles.join('')+'</div>';
  }
  function revealPage(strip){
   const here=strip.querySelector('[aria-current=page]');
   if(!here)return;
   // Only pan the strip. scrollIntoView can also move the inspector or the entire WebView.
-  const left=here.parentElement.offsetLeft-4,right=left+here.offsetWidth+19;
+  // The editor dock can become a narrow side panel even on a wide screen.
+  const slots=clamp(Math.round(strip.clientWidth/72),3,8);
+  strip.style.setProperty('--slots',slots);
+  const slot=here.parentElement,add=strip.querySelector('.page-blank');
+  const last=add&&slot.nextElementSibling===add.parentElement?add.parentElement:slot;
+  const left=slot.offsetLeft-2,right=last.offsetLeft+last.offsetWidth+10;
   strip.scrollLeft=Math.min(left,Math.max(stripOffset,right-strip.clientWidth));
   stripOffset=strip.scrollLeft;
   strip.onscroll=()=>{if(strip.isConnected)stripOffset=strip.scrollLeft;};
@@ -510,7 +515,10 @@ const Studio=(()=>{
   paperTouches(pad);
   pad.onclick=ev=>{if(!ev.detail)toggle();};
  }
- window.addEventListener('resize',()=>viewport());
+ window.addEventListener('resize',()=>{
+  viewport();
+  const strip=$('#kit-context .kit-pages');if(strip)revealPage(strip);
+ });
 
  function bounds(){
   const e=sel(),box=$('#bounds');if(!box)return;
@@ -806,8 +814,51 @@ const Studio=(()=>{
   if(page!=='studio'||!assetJob){release(paths);return toast('手帐已关闭，请重新选择素材。');}
   change(()=>addAsset(item));assetJob='';release(paths);
  }
- function pageList(){
-  return P.journalPages(doc).map((p,i)=>chip('page.'+i,'第 '+(i+1)+' 页'+(p.id===doc.coverPageId?' · 封面':''),i===num())).join('');
+ // Render from a synced snapshot, including edits made since the last page turn.
+ // One small face at a time keeps the sheet interactive on large photo books.
+ async function paintIndex(root,book,pages){
+  for(const [i,tile] of root.querySelectorAll('.index-leaf').entries()){
+   await new Promise(requestAnimationFrame);
+   if(!root.isConnected||book!==doc)return;
+   try{
+    const face=tile.querySelector('canvas,img'),c=paperBuffer(face);
+    const leaf=P.journalPageDocument(book,pages[i].id);
+    c.getContext('2d').scale(c.width/leaf.width,c.height/leaf.height);
+    await P.renderJournal(c,leaf);
+    if(!root.isConnected||book!==doc)return;
+    await showPaper(face,c);
+    tile.dataset.ready='yes';
+   }catch{
+    tile.dataset.ready='error';tile.querySelector('i').textContent='无预览';
+   }
+  }
+ }
+ function pageIndex(){
+  const pages=P.journalPages(doc),n=pages.length,active=num(),editing=page==='studio';
+  const space=n<P.JOURNAL_PAGE_LIMIT,cols=n>6?4:3;
+  const leaves=pages.map((p,i)=>{
+   const cover=n===1||p.id===doc.coverPageId,here=i===active,empty=!p.elements.length;
+   return '<button class="index-leaf" data-act="sd:page.'+i+'" aria-label="第 '+(i+1)+' 页'+
+    (cover?'，封面':'')+(empty?'，空白页':'')+'"'+(here?' aria-current="page"':'')+'>'+
+    '<span class="index-paper">'+paperFace('',224,Math.round(224*doc.height/doc.width))+
+    '<i>'+(empty?'空白':'')+'</i></span><span class="index-label">'+
+    (here?icon('check',15):'')+(i+1)+(cover?'<em>封面</em>':'')+'</span></button>';
+  }).join('');
+  const move=(key,label,dir,blocked)=>'<button data-act="sd:'+key+'"'+(blocked?' disabled':'')+'>'+
+    (key==='earlier'?icon(dir,16)+label:label+icon(dir,16))+'</button>';
+  const tools=editing?'<div class="index-current"><strong>第 '+(active+1)+' 页</strong>'+
+   (n>1?move('earlier','前移','back',active===0)+move('later','后移','right',active===n-1):'')+
+   '</div><div class="index-actions">'+
+   (space?b('add','加空白页','index-tool','plus')+b('duplicate','复制','index-tool','copy'):'')+
+   b('quick.arrange','照片排版','index-tool','grid')+
+   (n>1?(doc.activePageId===doc.coverPageId?'':b('cover','设为封面','index-tool','mark'))+
+    b('removePage','删除','index-tool index-delete','discard'):'')+'</div>':'';
+  sheet('手帐页面',doc.title,'<div class="index-grid" style="--cols:'+cols+'">'+leaves+'</div>'+tools);
+  const root=overlay.querySelector('.sheet');
+  root.classList.add('book-index');
+  root.querySelector('#sheetTitle').insertAdjacentHTML('beforeend','<small>共 '+n+' 页</small>');
+  root.querySelector('.sheet-dismiss').outerHTML=circle('close','cross','关闭页面管理');
+  paintIndex(root,doc,pages);
  }
  function turn(i){
   if(i<0||i>=count()||i===num())return;
@@ -1252,9 +1303,7 @@ const Studio=(()=>{
    }
    case 'prev':case 'next':return turn(num()+(key==='next'?1:-1));
    case 'page':return turn(i);
-   case 'pages':return sheet('手帐页面',doc.title,grid(pageList())+
-    (page!=='studio'?'':(count()<P.JOURNAL_PAGE_LIMIT?pair(b('add','插入空白页')+b('duplicate','复制本页')):'')+b('quick.arrange','本页照片排版','secondary top')+
-     (count()===1?'':pair(b('earlier','前移一页')+b('later','后移一页'))+(doc.activePageId===doc.coverPageId?'':b('cover','将本页设为封面','secondary top'))+b('removePage','删除本页','danger top'))));
+   case 'pages':return pageIndex();
    default:return editorActions(key,i,arg,e);
   }
  }

@@ -26,7 +26,7 @@
 @media(prefers-reduced-motion:no-preference){.boarding .rail-steam{animation:rail-breath 1.35s ease-out both}}
 .rail-window b{position:absolute;left:6%;top:13px;font-size:15px;line-height:26px;background:#14483f;color:#ffdb9d;outline:1px solid;outline-offset:3px;transform:rotate(-11deg)}
 .rail-month{display:flex;align-items:center;justify-content:space-between;padding:0;margin:14px 0 10px;gap:10px}
-.rail-month select{width:55%;margin:0;min-height:44px;padding:8px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.rail-month select{width:auto;min-width:calc(7ch + 55px);max-width:65%;margin:0;min-height:44px;padding:8px 12px;font-size:15px;font-variant-numeric:tabular-nums}
 .rail-trip .trail-pair{background:var(--pale);border-color:transparent;padding:0 2px}
 .rail-trip .trail-pair button+button::before{background:currentColor;opacity:.24}
 .rail-trip .trail-pair button:active{background:var(--paper)}
@@ -52,7 +52,7 @@
 .rail-window .annual-entry{position:absolute;display:flex;align-items:center;gap:6px;right:4px;top:0;min-height:44px;padding:0 10px 6px 12px;color:#ffefce;font-size:14px;font-weight:600}
 .annual-bar,.annual-days>button,.annual-days span{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .annual-bar{margin:10px auto;color:var(--sub);font-size:13px}
-.annual-bar select{margin:0;width:106px;min-height:44px;padding:5px 8px}
+.annual-bar select{margin:0;width:auto;min-width:calc(4ch + 52px);min-height:44px;padding:5px 8px}
 .annual-frame,.annual-proof img{position:relative;border-radius:14px;box-shadow:0 5px 19px #0a211819;overflow:hidden}
 .annual-frame canvas,.annual-proof img{display:block;width:100%;height:auto}
 .annual-proof img{margin:0 auto 16px;width:min(100%,50vh)}

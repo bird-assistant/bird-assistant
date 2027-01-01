@@ -138,6 +138,10 @@ const PhotoCards=(()=>{
   anim.onfinish=anim.oncancel=()=>{if(pivot.flight===anim){pivot.flight=null;plate.classList.remove('turning');}};
  }
  function turn(b){
+  if(b.dataset.act==='pc:choose'){
+   const i=Array.prototype.indexOf.call(b.parentElement.children,b);
+   return PhotoLayout.step(b.closest('.photo-run'),0,i);
+  }
   if(b.dataset.act==='pc:prev'||b.dataset.act==='pc:next'){
    const view=b.closest('.photo-view'),by=b.dataset.act==='pc:next'?1:-1;
    return view?view.advance(by):PhotoLayout.step(b.closest('.photo-run'),by);

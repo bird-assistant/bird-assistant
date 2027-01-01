@@ -33,7 +33,10 @@ body.reading-field{overflow:hidden}
 .source-link svg{width:16px;height:16px}
 .guide-film .reply-pic,.guide-original.reply-pic{display:block;width:100%;height:auto;max-height:none;min-height:0;aspect-ratio:auto;margin:0 auto;padding:0;background:none;border-radius:0}
 .guide-film .reply-pic{flex:none;max-height:100%}
-.guide-film .reply-pic img{width:100%;height:100%;object-fit:contain;display:block}
+.guide-film .reply-pic img{width:100%;height:100%;object-fit:contain;display:block;max-height:none;border-radius:0}
+.album-status .album-link{color:var(--green);font-size:14px;padding:4px 0;gap:6px}
+.album-status .album-link span{margin:0}
+.album-status .field-status{font-size:13px;text-align:left}
 .guide-original.reply-pic{width:fit-content;max-width:100%}
 .guide-original .scene{width:auto;max-width:100%;height:auto;max-height:43vh;object-fit:contain;border-radius:0}
 .picture-footer{display:flex;align-items:center;margin-top:5px;justify-content:space-between}
@@ -87,3 +90,11 @@ body.reading-field{overflow:hidden}
 .guide-frame.awaiting-photo img{visibility:hidden}
 .species-status:not(:empty){margin:6px 0 10px}
 .species-status .secondary{min-height:44px}
+
+.guide-choices{position:relative;display:flex;gap:5px;margin:8px 0 2px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.guide-choices::-webkit-scrollbar{display:none}
+.guide-choices button{position:relative;flex:0 0 46px;height:46px;border:2px solid transparent;border-radius:11px;padding:2px;overflow:hidden;color:var(--sub);font-size:12px}
+.guide-choices button[aria-pressed=true]{border-color:var(--green)}
+.guide-choices img{position:absolute;inset:2px;top:2px;left:2px;width:38px;height:38px;object-fit:cover;border-radius:7px}
+.guide-choices img[hidden]{display:none}
+.compact-bird>.source-link{display:none}

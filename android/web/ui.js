@@ -13,6 +13,7 @@ function waitingTime(target){
  setTimeout(pulse,1000);
 }
 const paths={
+ discard:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
  quill:'M3 21l12-12M6 18l1-7 7-7c2-2 5-2 7-1 1 3 0 6-2 8l-3 3h-4l1 2-2 1zM15 20h6',
  draftPages:'M3 7h13v14H3z M7 3h13v14 M6 11h7 M6 15h6',
  discard:'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',

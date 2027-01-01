@@ -5,7 +5,7 @@
 .account-panel input,.account-panel select,.account-panel textarea{display:block;font-weight:400;margin-top:5px}
 .account-panel .account-pref,.day-count,.badge-head,#pins [data-pin]{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .account-panel .account-pref{margin-top:8px}
-.account-pref select{width:56%;font-size:15px;margin:0;min-height:44px;padding:7px 12px}
+.account-pref select{width:auto;max-width:60%;font-size:15px;margin:0;min-height:44px;padding:7px 12px}
 .account-panel [role=status]:not(:empty){display:block;color:var(--red);margin-top:10px}
 #checkDays{padding:14px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
 .day-count{justify-content:flex-start;font-size:14px;flex-wrap:wrap;gap:5px}

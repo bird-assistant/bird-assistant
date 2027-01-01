@@ -54,7 +54,13 @@ def run(browser,w,h):
            const sel=overlay.childElementCount?'.sheet button':'#root button,nav button,#root input:not([type=checkbox]),#root label.row,summary';
            document.querySelectorAll(sel).forEach(b=>{
              const r=b.getBoundingClientRect();if(!r.width)return;
-             if(r.x<-.5 || r.right>innerWidth+.5 || r.height<43.5 || r.width<43.5 || b.scrollWidth>b.clientWidth+2)
+             // A parked slide lives outside the viewport. Its containing track
+             // must clip it, and the selected slide still has to fit.
+             const track=b.closest('.guide-film');
+             const parked=track && b.closest('[aria-hidden=true]') && b.tabIndex===-1 &&
+               track.scrollWidth>track.clientWidth && getComputedStyle(track).overflowX==='auto' &&
+               track.getBoundingClientRect().left>=-.5 && track.getBoundingClientRect().right<=innerWidth+.5;
+             if((!parked && (r.x<-.5 || r.right>innerWidth+.5)) || r.height<43.5 || r.width<43.5 || b.scrollWidth>b.clientWidth+2)
               cuts.push([b.dataset.act||b.nodeName,r.x,r.width,r.height,b.scrollWidth,b.clientWidth]);
            });return cuts
         }""")
@@ -98,6 +104,17 @@ def run(browser,w,h):
     press('star');p.wait_for_timeout(460)
     assert ev("data.stars.filter(i=>i===166).length===1 && document.querySelector('.bookmarked span').textContent==='已收藏'")
     shot('star')
+    # Promote the previously off-screen photo and repeat every size check.
+    p.locator('.guide-choices button').nth(1).click()
+    p.wait_for_function('''()=>{
+      const film=document.querySelector('.guide-film');
+      const slide=film.children[1],button=slide.querySelector('button');
+      const r=button.getBoundingClientRect();
+      return film.index===1 && Math.abs(film.scrollLeft-film.clientWidth)<=1 &&
+        slide.getAttribute('aria-hidden')==='false' && button.tabIndex===0 &&
+        r.left>=-.5 && r.right<=innerWidth+.5 && slide.querySelector('img').naturalWidth>0;
+    }''')
+    shot('star-next')
     press('back');press('back');press('plan')
     p.fill('#where','圆明园 · 福海西岸');p.fill('#goal','黑天鹅和鸳鸯')
     for j in [0,2]:p.locator('.task').nth(j).check()

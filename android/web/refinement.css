@@ -59,11 +59,23 @@
 .rec-layout .rec-actions{padding-bottom:3px}
 .rec-layout .rec-heading{display:flex;align-items:center;justify-content:space-between}
 .rec-heading h2{min-width:0}
-.rec-heading .round{flex:none;padding:0;min-width:44px;width:44px;height:44px;min-height:44px;margin-right:0}
-.rec-heading .round[aria-pressed=true]{background:var(--pale)}
 .rec-heading h2{flex:1}
-@media(orientation:portrait){.rec-layout.rec-more .rec-visual{flex-basis:30%}}
-@media(orientation:landscape){.rec-layout.rec-more .rec-visual{flex-basis:36%}}
+@media(orientation:portrait),(max-width:559px){
+ .rec-layout.rec-more .rec-visual{flex-basis:30%;min-height:var(--photo-floor,0px)}
+}
+@media(orientation:landscape) and (min-width:560px){
+ .rec-layout.rec-more .rec-visual{flex-basis:36%;min-width:min(244px,46%)}
+}
+/* A landscape column can be narrower than a small phone. Adapt to the
+   actual toolbar width even on WebViews without container queries. */
+.rec-visual .rec-tools button{white-space:nowrap}
+.rec-tools.compact{gap:0}
+.rec-tools.compact button{padding:4px;font-size:13px}
+.rec-tools.compact button span{margin:0}
+.rec-tools.compact button:not(.round) svg{display:none}
+.rec-tools.tight button span{display:none}
+.rec-tools.tight button:not(.round) svg{display:block}
+.rec-tools.tight button{width:44px;flex:none;min-width:44px}
 @media(max-width:371px){
  .field-tray{padding:12px}
  .field-tray small{font-size:12px}

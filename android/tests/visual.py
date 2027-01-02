@@ -105,7 +105,7 @@ with sync_playwright() as engine:
             assert p.locator('#artboard').bounding_box()==a
             if w==360:
                 target={'.kit-bar':[0,0,360,52], '.studio-bar':[0,52,360,52],
-                        '#artboard':[55.5,116,249,332], '.kit-dock':[0,492,360,204],
+                        '#artboard':[66,116,228,304], '.kit-dock':[0,464,360,232],
                         '[data-act="sd:save"] span':[286,61,58,34]}
                 for key,goal in target.items():
                     actual=sizes[-1][key]
@@ -159,9 +159,9 @@ with sync_playwright() as engine:
             shot('type')
             sd('panel.page');sd('quick.duplicate')
             assert ev("data.books[0].pages.length===2")
-            sd('quick.cover')
+            sd('pages');sd('cover')
             assert ev("data.books[0].activePageId===data.books[0].coverPageId")
-            sd('prev')
+            sd('page.0')
             p.wait_for_selector('#artboard[data-ready=yes]')
             shot('multi')
         press('back')

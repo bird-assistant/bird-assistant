@@ -58,6 +58,8 @@ with sync_playwright() as engine:
     shot('single')
     click('back')
     click('back')
+    # Saving an observation now returns to the profile album.
+    click('journal')
     p.evaluate("""() => {
       const d=data.records[0];patch({records:[d,{...d,id:'y',name:'普通翠鸟',photo:'common-kingfisher.jpg'}]});render()
     }""")

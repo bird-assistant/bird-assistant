@@ -138,7 +138,12 @@ const FieldDesk=(()=>{
     (r.visits||[]).map(v=>'<b>'+esc(v.name)+'</b>'+hint(v.why)).join('')+
     (r.referenceMap||[]).map(x=>'<p>'+esc(x.name)+' · '+esc(x.km)+' 公里<small>'+esc(x.precisionLabel)+'</small></p>').join('')+
     ((r.sources||[]).length?'<details><summary>参考来源</summary>'+r.sources.map(x=>hint(x.label)).join('')+'</details>':'');
-   $('#ask-trip').value='';$('#ask-trip').placeholder='继续追问，或调整条件后重新咨询';
+   // Clearing a disabled textarea can leave the WebView editor unable to
+   // accept another composition, even after the disabled flag is removed.
+   const followUp=$('#ask-trip');
+   followUp.disabled=false;
+   followUp.value='';
+   followUp.placeholder='继续追问，或调整条件后重新咨询';
    button.querySelector('span').textContent='继续咨询';
    node.scrollIntoView({block:'start'});
   }catch(e){if(node.isConnected)node.innerHTML=hint(e===422?'请检查出发日期和时间，选择未来七天内的时段。':SocialUI.errorText(e));}

@@ -61,7 +61,8 @@ with sync_playwright() as pw:
    p.locator(selector).click()
    reduced=max(215,h-(325 if h>620 else 240))
    p.set_viewport_size(dict(width=w,height=reduced))
-   p.keyboard.press('Control+a')
+   # Select within the text field. On an empty mobile textarea Ctrl+A can select the entire page.
+   p.locator(selector).evaluate('el=>el.select()')
    p.keyboard.insert_text(text)
    p.wait_for_function("""id=>{
     const e=document.querySelector(id),r=e.getBoundingClientRect()

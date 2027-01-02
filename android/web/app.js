@@ -127,7 +127,7 @@ function recordList(list){
 }
 function album(){
  const list=matchingRecords();
- return (exactSpecies?bar('观察记录')+`<h1>${esc(exactSpecies)}</h1>`:head()+Studio.portal()+'<div class="between" id="logbook"><h2>观察记录</h2>'+circle('manual','plus','新建记录')+'</div>'+resume())+
+ return (exactSpecies?bar('观察记录')+`<h1>${esc(exactSpecies)}</h1>`:head()+Studio.portal()+'<div class="between" id="logbook"><h2>观察记录</h2><div class="record-tools">'+btn('photo:album','从相册添加','','image')+circle('manual','plus','新建记录')+'</div></div>'+resume())+
  `<div class="top"><input aria-label="搜索手帐" placeholder="搜索鸟名、地点或笔记" id="filter" value="${esc(filter)}"></div>
  ${exactSpecies?Duet.entry(exactSpecies)+btn('clearSpecies','查看全部鸟种','secondary top','back'):''}<div class="between top"><small id="count">共 ${list.length} 条</small>${btn('only','只看珍藏','chip'+(showOnly?' on':''),'mark')}</div><div id="items">`+
  recordList(list)+`</div>`;
@@ -149,8 +149,8 @@ function editor(){
  ${Creek.photoTime(d)}<label for="place">地点 · 选填</label><input id="place" maxlength="64" placeholder="例如，湖边的柳树下" value="${esc(d.place)}">
  ${btn('geo:pickEdit',d.point?'调整地图选点':'地图选点','map-pick','pin')}
  <label for="note">随手记 · 选填</label><textarea id="note" rows="3" maxlength="600" placeholder="它在做什么？">${esc(d.note)}</textarea>
- ${section('手帐纸色')}${styles(d.theme)}
- <div class="actions">${btn('commit','保存到手帐','primary','check')+btn('discard','放弃更改','danger')}</div>`;
+ ${section('分享卡配色')}<div class="record-colors">${styles(d.theme)}</div>
+ <div class="actions">${btn('commit','保存观察','primary','check')+btn('discard','放弃更改','danger')}</div>`;
 }
 function styles(index){return classes.map((label,i)=>btn('theme:'+i,label,'chip'+(i===index?' on':''))).join('');}
 let autosave=0;
@@ -171,9 +171,13 @@ function saveForm(){
 }
 function detail(){
  const r=byId(current);
- return bar('手帐详情',circle('fav','mark',r.fav?'取消珍藏':'珍藏',r.fav))+
- Postcard.frame(r)+SoundEvidence.summary(r,true)+
- `<div class="pairs">${btn('export','导出与分享','primary','share')+btn('modify','编辑记录','secondary','edit')}</div>`+
+ const src=r.sourcePhoto||r.photo;
+ const stamp=[r.date||'日期未知',r.observedTime?r.observedTime+' 北京时间':'',Outing.count(r),r.place].filter(Boolean).join(' · ');
+ return bar('观察详情',circle('fav','mark',r.fav?'取消珍藏':'珍藏',r.fav))+
+ (src?`<button class="record-view" data-act="pc:zoom" aria-label="放大观察照片"><img class="record-photo" src="${esc(src)}" alt="${esc(r.name)} · 完整画面"></button>`:'')+
+ `<div class="record-caption"><h2>${esc(r.name)}</h2><small>${esc(stamp)}</small>${r.note?'<p class="wrap">'+esc(r.note)+'</p>':''}</div>`+
+ SoundEvidence.summary(r,true)+
+ `<div class="pairs">${btn('modify','编辑观察','primary','edit')+btn('export','分享卡片','secondary','share')}</div>`+
  (r.clip?btn('playArchiveClip',r.clip.type==='video'?'播放原视频':'播放原录音','secondary top',r.clip.type==='video'?'video':'mic'):'')+
  (FieldSession.queue().length?FieldSession.entry():'')+Recognition.saved(r)+
  (r.photo?Duet.entry(r.name,r):'')+
@@ -181,8 +185,7 @@ function detail(){
  (SocialUI.own()?btn('fs:discuss',r.name==='待辨认'?'请鸟友帮忙辨认':'写成讨论草稿','secondary top','chat'):'')+
  CloudRecords.saveLink(r)+
  (r.point?row('geo:show','地图位置',r.place,'pin'):'')+
- section('完整记录')+`<div class="panel"><h3>${esc(r.name)}</h3><p>${esc([r.date||'日期未知',r.observedTime?r.observedTime+' 北京时间':'',Outing.count(r),r.place].filter(Boolean).join(' · '))}</p><div class="line"></div><div class="wrap">${esc(r.note||'还没有笔记。')}</div></div>`+
- (r.photo?section('完整画面')+`<img class="scene" style="object-fit:contain" src="${esc(r.photo)}" alt="">`:'')+
+ section('观察卡片')+Postcard.frame(r)+
  btn('delete','删除这条记录','danger top');
 }
 function share(){
@@ -239,7 +242,7 @@ function stats(preview=false){
  ${section('偏好')}<div class="box">${row('reed:preferences','常用工具与外观','快捷入口、悬浮鸟、日历与系统主题','palette')+row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.43','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.44','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -513,7 +516,7 @@ function privacy(){
   ['quill','千问与听写','生成时按选择发送文字、缩图或录音。手帐页缩图会包含页面上可见的文字。页面助手只发送选定的参数、允许的文字和参考摘录。建议需自行核实，不会自动发布。主动保留的文字会进入本机存储及本机备份。'],
   ['journal','手帐素材','手帐和观察可共用照片，删除最后一份引用后才移除副本。导入的音视频原文件副本可能含有元数据。整页导出会包含页面上所有可见文字。'],
   ['lock','谁能看到手帐？','同一系统用户下，能打开羽迹的人都能查看手帐。卸载或清除应用数据会丢失本机记录，请提前导出重要内容。'],
-  ['share','保存到其他位置的文件','另存的原始 JPEG 可能含有相机元数据。原图、导出的图片和发给其他应用的副本不会随手帐删除。']
+  ['share','保存到其他位置的文件','另存的原始 JPEG 可能含有相机元数据。手机相册原图、导出的图片和发给其他应用的副本不会随观察或手帐删除。']
  ];
  return bar('本机数据与联网')+`<div class="panel connection"><div class="eyebrow">公开内容</div>
  <h2>${online?'本次已允许联网':'当前离线'}</h2>
@@ -652,10 +655,10 @@ function start(action){
  if(data.draft&&!image)return sheet('还有一份草稿','先继续编辑，或放弃草稿后再开始。已保存的原记录不会受影响。',btn('resume','继续草稿')+btn('discard','放弃草稿','danger'));
  if(action==='audio'||action==='record')return SoundEvidence.begin(action);
  if(action==='camera'){
-  return sheet('拍照识别','照片只在本机识别。拍摄需要相机权限，也可以只从相册选择。',
+  return sheet('拍照识别','照片默认在本机识别，副本长边最多 1800 像素。需要保留高清原片时，请先用手机相机拍摄，再从相册导入。',
    '<div class="box cameraMenu">'+row('photo:finder','羽迹相机','点按对焦、变焦和曝光，按设备能力显示','focus')+
    row('photo:system','系统相机','使用手机自带的拍摄界面','camera')+
-   row('photo:album','从相册选取','也可导入手机相机拍下的高清照片','image')+'</div>');
+   row('photo:album','从相册选取','手机相册保留原片，羽迹保存去除元数据的副本','image')+'</div>');
  }
  if(action==='manual'){
   if(patch({draft:fresh()})) go('edit');
@@ -689,7 +692,7 @@ function commit(){
  if(!patch({records:[record,...records().filter(r=>r.id!==record.id)],draft:null}))return;
  Recognition.cancelOnline();SoundEvidence.cancelOnline();
  Studio.release(previous.concat(RecordPhoto.sources(d)));
- current=record.id;exactSpecies='';filter='';showOnly=false;historyStack=[['journal',0]];page='record';render();toast('已保存到本机手帐');
+ current=record.id;exactSpecies='';filter='';showOnly=false;historyStack=[['user',0]];page='record';render();toast('观察已保存到本机');
 }
 function findPage(){
  const name=data.draft;

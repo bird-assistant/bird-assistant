@@ -2,6 +2,7 @@
 // One local observation draft. A manual crop and each detector box have independent choices.
 const Recognition=(()=>{
  let resize, cropRequest=null, ticket=0, onlineSeq=0, photoJob=null, photoError='';
+ let expandedPhoto=null;
  const active=d=>d.target||0;
  const choice=(d,i)=>d.confirmedTargets&&d.confirmedTargets[i];
  const selected=d=>Object.values(d.confirmedTargets||{}).filter(Boolean);
@@ -102,7 +103,7 @@ const Recognition=(()=>{
  }
  function marker(t,i,d){
   return `<button data-act="target:${i}" aria-label="选择第 ${i+1} 只鸟" aria-pressed="${i===active(d)}"
-   style="left:${100*t.x}%;top:${100*t.y}%;width:${100*t.w}%;height:${100*t.h}%"><span style="${t.x>.85?'right:-2px;left:auto;':''}${t.y>.82?'bottom:-2px;top:auto;':''}">${i+1}</span></button>`;
+   style="left:${100*t.x}%;top:${100*t.y}%;width:${100*t.w}%;height:${100*t.h}%"><span hidden>${i+1}</span></button>`;
  }
  function plane(d){
   return `<div class="target-frame"><img decoding="async" fetchpriority="high" alt="所选照片" src="${esc(d.photo)}" draggable="false">
@@ -207,9 +208,12 @@ const Recognition=(()=>{
     <div class="rec-stage">${plane(d)}</div>
     <div class="rec-tools">${circle('rec:zoom','expand','放大查看')+circle('lens:open','lens','观羽镜 · 拖动放大与图鉴对照')+btn('rec:crop','手动选框','','focus')+(targets.length>1?btn('rec:board','同框核对','','list'):'')+circle('aud:open','mic','添加或对照鸟鸣')}</div>
     ${chips}</section>
-   <section class="rec-info"><div class="rec-scroll">
+   <section class="rec-info">
+    <div class="rec-heading"><h2>${esc(heading)}</h2>${weakCenter?'':compare}
+     <button data-act="rec:results" aria-controls="rec-list" aria-pressed="false"><span>展开列表</span>${icon('right',16)}</button>
+    </div>
+    <div class="rec-scroll" id="rec-list">
     <small class="rec-source" role="status">${esc(source(d))}${targets.length>1?' · 已选 '+selected(d).length+' / '+targets.length:''}</small>
-    <div class="rec-heading">${circle('rec:results','list','展开或收起候选列表')}<h2>${esc(heading)}</h2>${weakCenter?'':compare}</div>
     <small>${note}</small>${weakCenter?'<details class="rec-weak"><summary>查看中央裁切候选</summary><small>仅参考画面中央，分值不代表准确率。</small>'+candidates+compare+'</details>':candidates}
     ${btn('rec:range','查本机识别范围','range-check','search')}
     ${picked?btn('rec:undo','撤回本目标选择','secondary top'):''}
@@ -230,18 +234,72 @@ const Recognition=(()=>{
   // Keep the controls next to a wide photo. The flex limit still protects the results on tall photos.
   if(stage.classList.contains('rec-stage')&&stage.clientWidth){
    const column=stage.parentElement;
+   const toolbar=column.querySelector('.rec-tools'),width=toolbar.clientWidth;
+   toolbar.classList.toggle('compact',width<356);
+   toolbar.classList.toggle('tight',width<260);
    const tools=Array.from(column.children).reduce((sum,node)=>sum+(node===stage?0:node.offsetHeight),0);
    column.style.setProperty('--photo-cap',Math.ceil(stage.clientWidth*h/w+tools)+'px');
+   const floor=Math.min(106,innerHeight*.18,stage.clientWidth*h/w);
+   column.style.setProperty('--photo-floor',Math.ceil(floor+tools)+'px');
   }
   const k=Math.min(stage.clientWidth/w,stage.clientHeight/h)*scale;
   frame.style.width=(k*w)+'px';frame.style.height=(k*h)+'px';
+  if(!stage.classList.contains('rec-stage'))return;
+  placeNumbers(frame,k*w,k*h);
+ }
+ // Use the normalized button bounds in both confirmation and multi-photo review.
+ function placeNumbers(frame,fw=frame.clientWidth,fh=frame.clientHeight){
+  if(!fw||!fh)return;
+  const clamp=(v,max,size)=>Math.max(3,Math.min(v,max-size-3));
+  const size=Math.min(19,Math.max(13,Math.floor(Math.min(fw,fh)/5))),gap=3;
+  const boxes=Array.from(frame.querySelectorAll('button'),button=>{
+   const s=button.style,x=parseFloat(s.left)*fw/100,y=parseFloat(s.top)*fh/100;
+   return {x,y,r:x+parseFloat(s.width)*fw/100,b:y+parseFloat(s.height)*fh/100,badge:button.querySelector('span')};
+  });
+  const occupied=boxes.slice();
+  for(const {x,y,r,b,badge} of boxes){
+   const positions=[[x,y-size-gap],[x,b+gap],[r+gap,y],[x-size-gap,y],
+     [r-size,y-size-gap],[r-size,b+gap],[r+gap,b-size],[x-size-gap,b-size]];
+   badge.hidden=true;
+   for(const [px,py] of positions){
+    const left=clamp(px,fw,size),top=clamp(py,fh,size);
+    if(fw<size+6||fh<size+6||occupied.some(t=>left<t.r+1&&left+size+1>t.x&&top<t.b+1&&top+size+1>t.y))continue;
+    badge.style.setProperty('--badge-size',size+'px');
+    badge.style.left=(left-x-1)+'px';badge.style.top=(top-y-1)+'px';
+    occupied.push({x:left,y:top,r:left+size,b:top+size});
+    badge.hidden=false;
+    break;
+   }
+   // If there is no free margin, the numbered target picker remains available.
+  }
+ }
+ function resultControl(){
+  const toggle=$('[data-act="rec:results"]'),expanded=expandedPhoto===data.draft.photo;
+  $('.rec-layout').classList.toggle('rec-more',expanded);
+  toggle.setAttribute('aria-pressed',expanded);
+  toggle.querySelector('span').textContent=expanded?'收起列表':'展开列表';
+  // A short scroll on some WebViews still produces a synthetic click.
+  let start,dragged=false;
+  toggle.onpointerdown=e=>{start=[e.clientX,e.clientY];dragged=false;};
+  const track=e=>{
+   if(start&&Math.hypot(e.clientX-start[0],e.clientY-start[1])>7)dragged=true;
+  };
+  toggle.onpointermove=track;
+  toggle.onpointerup=e=>{track(e);start=null;};
+  toggle.onpointercancel=()=>{start=null;dragged=true;};
+  toggle.onclick=e=>{if(e.detail&&dragged){e.preventDefault();e.stopPropagation();}};
  }
  function mount(){
   if(resize)resize.disconnect();
-  if(page!=='identify')return;
+  if(page!=='identify'){expandedPhoto=null;return;}
   const stage=$('.rec-stage');
   if(!stage)return;
-  $('[data-act="rec:results"]').setAttribute('aria-pressed',$('.rec-layout').classList.contains('rec-more'));
+  if(expandedPhoto!==data.draft.photo)expandedPhoto=null;
+  resultControl();
+  for(const button of document.querySelectorAll('.rec-tools button:not(.round)')){
+   button.setAttribute('aria-label',button.textContent.trim());
+   button.title=button.textContent.trim();
+  }
   const image=stage.querySelector('img');
   if(!image)return;
   const adjust=()=>{if(stage.isConnected)fit(stage);};
@@ -252,7 +310,10 @@ const Recognition=(()=>{
    toast('照片不可读，仍可手动记录');
   };
   if(!image.complete)stage.classList.add('rec-loading');
-  if(window.ResizeObserver){resize=new ResizeObserver(adjust);resize.observe(stage);}
+  if(window.ResizeObserver){
+   resize=new ResizeObserver(adjust);
+   resize.observe(stage);resize.observe($('.rec-tools'));
+  }
   if(image.complete){if(image.naturalWidth)adjust();else image.onerror();}
   for(const chip of document.querySelectorAll('.rec-visual .targets button'))chip.setAttribute('aria-pressed',chip.classList.contains('on'));
  }
@@ -266,6 +327,7 @@ const Recognition=(()=>{
   const part=document.createElement('template');
   part.innerHTML=screen();
   $('.rec-info').replaceWith(part.content.querySelector('.rec-info'));
+  resultControl();
   for(const el of stage.querySelectorAll('button'))el.setAttribute('aria-pressed',el.dataset.act==='target:'+i);
   for(const el of document.querySelectorAll('.rec-visual .targets button')){
    const on=el.dataset.act==='target:'+i;
@@ -528,8 +590,8 @@ const Recognition=(()=>{
   if(key==='collect')return $('.scope-grid')?.collect();
   if(key==='inspect'){closeSheet();return target(+arg);}
   if(key==='results'){
-   const expanded=$('.rec-layout').classList.toggle('rec-more');
-   $('[data-act="rec:results"]').setAttribute('aria-pressed',expanded);
+   expandedPhoto=expandedPhoto===d.photo?null:d.photo;
+   resultControl();
    return;
   }
   if(key==='scale'){
@@ -598,5 +660,5 @@ const Recognition=(()=>{
    if(draft(change))render();
   }
  }
- return {requestBox,reviewAction,hub,evidence,saved,screen,mount,target,confirm,act,region,finish,edit,onlineResult,cancelOnline};
+ return {placeNumbers,requestBox,reviewAction,hub,evidence,saved,screen,mount,target,confirm,act,region,finish,edit,onlineResult,cancelOnline};
 })();

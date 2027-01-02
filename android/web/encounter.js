@@ -371,7 +371,7 @@ const Encounter=(()=>{
    const markers=subjects.map(t=>
     `<button data-act="enc:target,${t.rank}" aria-label="选择目标 ${t.rank}" aria-pressed="${s.target===t.rank}" `+
     `style="left:${t.box.x1*100}%;top:${t.box.y1*100}%;width:${(t.box.x2-t.box.x1)*100}%;height:${(t.box.y2-t.box.y1)*100}%">`+
-    `<span>${t.rank}</span></button>`
+    `<span hidden>${t.rank}</span></button>`
    ).join('');
    const chips=subjects.length?`<div class="enc-chips">${subjects.map(t=>
     btn('enc:target,'+t.rank,'目标 '+t.rank+(t.candidates[0]?' · '+t.candidates[0].name:''),'chip'+(s.target===t.rank?' on':''))
@@ -600,7 +600,19 @@ const Encounter=(()=>{
   }
  }
 
+ let frameObserver;
  function bind(){
+  if(frameObserver)frameObserver.disconnect();
+  const frame=$('.enc-photo-wrap .target-frame');
+  if(frame){
+   const place=()=>{if(frame.isConnected)Recognition.placeNumbers(frame);};
+   frame.querySelector('img').addEventListener('load',place,{once:true});
+   if(window.ResizeObserver){
+    frameObserver=new ResizeObserver(place);
+    frameObserver.observe(frame);
+   }
+   place();
+  }
   const t=$('#encTitle'), n=$('#encNote');
   if(t)t.oninput=()=>{if(draftObj){draftObj.title=t.value.slice(0,100);savedId='';void persist();}};
   if(n)n.oninput=()=>{if(draftObj){draftObj.note=n.value.slice(0,2000);savedId='';void persist();}};

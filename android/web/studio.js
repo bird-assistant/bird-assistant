@@ -441,11 +441,12 @@ const Studio=(()=>{
   if(!here)return;
   // Only pan the strip. scrollIntoView can also move the inspector or the entire WebView.
   // The editor dock can become a narrow side panel even on a wide screen.
-  const slots=clamp(Math.round(strip.clientWidth/72),3,8);
+  // Reserve at least 64 px per page so its center is clear of the corner action.
+  const slots=clamp(Math.floor((strip.clientWidth-2)/78),2,8);
   strip.style.setProperty('--slots',slots);
   const slot=here.parentElement,add=strip.querySelector('.page-blank');
   const last=add&&slot.nextElementSibling===add.parentElement?add.parentElement:slot;
-  const left=slot.offsetLeft-2,right=last.offsetLeft+last.offsetWidth+10;
+  const left=slot.offsetLeft-2,right=last.offsetLeft+last.offsetWidth+14;
   strip.scrollLeft=Math.min(left,Math.max(stripOffset,right-strip.clientWidth));
   stripOffset=strip.scrollLeft;
   strip.onscroll=()=>{if(strip.isConnected)stripOffset=strip.scrollLeft;};

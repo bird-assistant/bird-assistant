@@ -295,12 +295,35 @@ main[data-page=chat],main[data-page=post]{--edge:var(--page-pad)}
 .dot.pick{background:#a34a0a;box-shadow:0 0 0 5px #e39a4657}
 .dot.cluster{width:36px;height:36px}
 /* Keep the native picker and its focus semantics, with a consistent inset on Android. */
-select:not([multiple]):not([size]){
+select:not([multiple]):not([size]),input[type=date],input[type=time],input[type=month]{
  -webkit-appearance:none;appearance:none;padding-right:36px!important;text-overflow:ellipsis;
  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 6.5 9 12l5.5-5.5' stroke='%23415f54' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important;
  background-position:right 12px center!important;background-repeat:no-repeat!important;background-size:17px 17px!important
 }
-.dark select:not([multiple]):not([size]){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 6.5 9 12l5.5-5.5' stroke='%23c8e4da' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
+.dark select:not([multiple]):not([size]),.dark input[type=date],.dark input[type=time],.dark input[type=month]{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M3.5 6.5 9 12l5.5-5.5' stroke='%23c8e4da' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")!important}
+/* Date/time controls keep their native dialog. Hide only the duplicate system glyph. */
+input[type=date],input[type=time],input[type=month]{position:relative;min-width:0;max-width:100%;min-height:44px}
+input::-webkit-calendar-picker-indicator{position:absolute;right:0;top:0;bottom:0;width:40px;height:100%;margin:0;padding:0;opacity:0}
+input::-webkit-date-and-time-value{text-align:left;margin:0;min-height:1.35em}
+input::-webkit-datetime-edit{padding:0}
+@media(max-width:385px){
+ .creek-pair label input[type=date],.creek-pair label input[type=time],.creek-filter .creek-pair input[type=date]{
+  font-size:14px;font-weight:400;padding-left:8px;padding-right:28px!important;background-size:15px 15px!important;background-position:right 8px center!important}
+}
+.record-tools{display:flex;align-items:center;gap:8px}
+.record-tools button,.album-import{font-size:14px;color:var(--green);padding:6px;gap:5px;white-space:nowrap}
+.record-tools button svg+span,.album-import svg+span{margin:0}
+.record-tools button[data-act="lib:recordsHere"]{gap:1px;padding-right:0}
+.record-tools button[data-act="lib:recordsHere"] svg{width:16px}
+#logbook .record-tools button:not(.round){background:none}
+.record-view{display:block;width:100%;border-radius:0;padding:0}
+[data-page=edit] .creek-pair label>input{margin-top:6px}
+.record-colors{display:flex;flex-wrap:wrap;gap:8px}
+.record-colors .chip{margin:0}
+.record-photo{display:block;width:auto;height:auto;max-width:100%;max-height:54vh;margin:4px auto 0}
+.record-caption{overflow-wrap:anywhere;margin:16px 0}
+.record-caption h2{margin:0 0 4px}
+.record-caption p{margin:10px 0 0}
 .selectedSite{border-left:4px solid #d98135}
 .selectedSite p{margin:3px 0;font-size:14px}
 .sites .cell[aria-current]{background:var(--pale);border-color:var(--green)}
@@ -376,8 +399,8 @@ select:not([multiple]):not([size]){
 }
 .target-frame{position:relative;margin:10px auto;border-radius:18px;overflow:hidden}
 .target-frame img{display:block;width:100%}
-.target-frame button{position:absolute;border-radius:10px;background:transparent;border:2px solid #fff;box-shadow:0 0 0 1px #102921aa;padding:0;min-height:0;min-width:0}
-.target-frame button[aria-pressed=true]{border:3px solid #ffd980}
+.target-frame button{position:absolute;border-radius:6px;background:transparent;border:1px solid #fff;box-shadow:0 0 1px 1px #10292152;padding:0;min-height:0;min-width:0}
+.target-frame button[aria-pressed=true]{border:1.5px solid #ffd980}
 .targets{display:flex;flex-wrap:wrap;gap:8px}
 /* Paper tools */
 .kit-bar,.kit-pagination,#kit-context,.kit-flags,.kit-color,.kit-flags label{display:flex;align-items:center}

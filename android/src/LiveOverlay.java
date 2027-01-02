@@ -230,25 +230,38 @@ final class LiveOverlay extends View {
             int idx=2;
             for(BirdBoxes.Box other:track.others){
                 float ox=other.x*w,oy=other.y*h;
-                paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.5f*dp);
-                paint.setColor(0xb8f9faf3);
+                paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.15f*dp);
+                paint.setColor(0xd6f9faf3);
                 c.drawRoundRect(ox,oy,ox+w*other.w,oy+h*other.h,9*dp,9*dp,paint);
                 paint.setStyle(Paint.Style.FILL);paint.setColor(0xcc203632);
-                c.drawRoundRect(ox,Math.max(0,oy-22*dp),ox+24*dp,Math.max(20*dp,oy-2*dp),6*dp,6*dp,paint);
-                paint.setColor(Viewfinder.WHITE);
-                c.drawText(String.valueOf(idx++),ox+8*dp,Math.max(15*dp,oy-7*dp),paint);
+                drawLabel(c,String.valueOf(idx++),other,w,h,20*dp);
             }
         }
         String label=track.name.isEmpty()?(track.fading?"跟踪中":track.needsPhoto(SystemClock.elapsedRealtime())?"请拍照复核":track.others.isEmpty()?"核对鸟种中":"主目标 1"):target();
         float x=last.x*w,y=last.y*h;
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2*dp);paint.setColor(0xffd9f6a6);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(1.5f*dp);paint.setColor(0xffd9f6a6);
         if(track.fading)paint.setAlpha(135);
         c.drawRoundRect(x,y,x+w*last.w,y+h*last.h,10*dp,10*dp,paint);
 
         paint.setStyle(Paint.Style.FILL);paint.setColor(track.fading?0xa80b4436:0xec0b4436);
         String text=android.text.TextUtils.ellipsize(label,new android.text.TextPaint(paint),Math.max(1,w-24*dp),android.text.TextUtils.TruncateAt.END).toString();
-        float width=paint.measureText(text)+20*dp,l=Math.max(0,Math.min(x,w-width)),t=Math.max(0,y-32*dp);
-        c.drawRoundRect(l,t,l+width,t+28*dp,8*dp,8*dp,paint);
-        paint.setColor(Viewfinder.WHITE);c.drawText(text,l+10*dp,t+19*dp,paint);
+        drawLabel(c,text,last,w,h,28*dp);
+    }
+    private void drawLabel(Canvas c,String text,BirdBoxes.Box box,float w,float h,float height){
+        float textWidth=paint.measureText(text);
+        float width=Math.max(height,textWidth+(height<24*dp?9:20)*dp);
+        float gap=3*dp,x=box.x*w,y=box.y*h,bottom=y+h*box.h,right=x+w*box.w;
+        float l=x,t=y-height-gap;
+        if(t<gap){
+            if(bottom+height+2*gap<=h)t=bottom+gap;
+            else if(right+width+2*gap<=w){l=right+gap;t=y;}
+            else if(x>=width+2*gap){l=x-width-gap;t=y;}
+            else t=gap;
+        }
+        l=Math.max(gap,Math.min(w-width-gap,l));
+        t=Math.max(gap,Math.min(h-height-gap,t));
+        c.drawRoundRect(l,t,l+width,t+height,7*dp,7*dp,paint);
+        paint.setColor(Viewfinder.WHITE);
+        c.drawText(text,l+(width-textWidth)/2,t+(height-paint.ascent()-paint.descent())/2,paint);
     }
 }

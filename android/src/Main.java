@@ -336,6 +336,7 @@ public final class Main extends Activity {
     }
     private void select(String action){
         if("album".equals(action)){pick(false);return;}
+        if("tray".equals(action)){openFinder(action);return;}
         if("record".equals(action)||"narrate".equals(action)){
             if(checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)!=android.content.pm.PackageManager.PERMISSION_GRANTED){
                 requested=action;
@@ -350,12 +351,18 @@ public final class Main extends Activity {
             requestPermissions(new String[]{android.Manifest.permission.CAMERA},PERMIT);return;
         }
         if("system".equals(action)){pick(true);return;}
+        openFinder(action);
+    }
+    private void openFinder(String action){
         try{
             capture="capture-"+UUID.randomUUID()+".jpg";
             worker.execute(this::releaseModels);
             LiveReview.allow(online?social:null,capture);
             startActivityForResult(new Intent(this,Viewfinder.class).putExtra("dest",capture)
-                .putExtra("live","live".equals(action)),FINDER);
+                .putExtra("live","live".equals(action))
+                .putExtra("field",true).putExtra("night",nightPalette)
+                .putExtra("quick",!"finder".equals(action))
+                .putExtra("tray","tray".equals(action)),FINDER);
         }catch(Exception ex){capture=null;error("无法打开取景器，请选择系统相机或相册。");}
     }
     // Camera results use a separate flow from recognition. Only a confirmed
@@ -540,6 +547,7 @@ public final class Main extends Activity {
     // Temporary picker grant only. Never persist the original URI or read GPS.
     private volatile Uri photoGrant;
     private volatile String grantedPhoto;
+    private boolean nightPalette;
     private void inspectTime(String photo){
         Uri selected=photoGrant;
         if(selected==null||!photo.equals(grantedPhoto)){event("photoClock","");return;}
@@ -852,6 +860,25 @@ public final class Main extends Activity {
                 process(ImageDecoder.createSource(f),null);worker.execute(f::delete);return;
             }
             f.delete();
+            if(status==Viewfinder.ROUTE&&data!=null){
+                event("cameraRoute",data.getStringExtra("route"));return;
+            }
+            if(status==Viewfinder.USE&&data!=null){
+                File chosen=new CameraTray(getFilesDir()).find(data.getStringExtra("item"));
+                if(chosen==null){error("素材已不可用，请重新选择");return;}
+                try{
+                    if(chosen.getName().endsWith(".jpg")){
+                        process(ImageDecoder.createSource(chosen),null);
+                    }else if(chosen.getName().endsWith(".mp4")){
+                        showReview(new VideoReview(this,Uri.fromFile(chosen),(frame,detail)->process(null,null,false,frame,detail)));
+                    }else{
+                        // Only app-private camera clips. Use the same independent copy as an import.
+                        event("cameraSound","");
+                        showReview(new SoundReview(this,Uri.fromFile(chosen),null,0,0,false));
+                    }
+                }catch(Exception|OutOfMemoryError ex){error("未能打开素材，原件仍在复核素材中");}
+                return;
+            }
             if(status==Viewfinder.SYSTEM){select("system");return;}
             if(status==Viewfinder.PICKER){pick(false);return;}
             event("cancel","");return;
@@ -982,7 +1009,7 @@ public final class Main extends Activity {
     }
     public final class Bridge {
         // Keep the bars and the inset areas outside the WebView in the same
-        // palette. The camera activity has its own always-dark window.
+        // palette. Pass the same choice to the standalone viewfinder.
         @JavascriptInterface public boolean hasPhotoTime(String photo){return photoGrant!=null&&photo!=null&&photo.equals(grantedPhoto);}
         @JavascriptInterface public void readPhotoTime(String photo){if(photo!=null)inspectTime(photo);}
         @JavascriptInterface public boolean nightMode(){
@@ -992,6 +1019,7 @@ public final class Main extends Activity {
         @JavascriptInterface public void appearance(boolean dark){
             runOnUiThread(()->{
                 if(lost||isFinishing()||isDestroyed())return;
+                nightPalette=dark;
                 int shade=dark?0xff101f1d:0xfff8f8f1;
                 Window win=getWindow();
                 view.setBackgroundColor(shade);
@@ -1303,12 +1331,13 @@ public final class Main extends Activity {
             if("video".equals(which)||"audio".equals(which)){
                 runOnUiThread(()->MediaReview.pick(Main.this,"video".equals(which)));return;
             }
-            if("record".equals(which)||"live".equals(which)||"finder".equals(which)||"system".equals(which)||"album".equals(which)){
+            if("record".equals(which)||"field".equals(which)||"tray".equals(which)||"live".equals(which)||"finder".equals(which)||"system".equals(which)||"album".equals(which)){
                 runOnUiThread(()->select(which));
             }else if("mandarin-water".equals(which)||"common-kingfisher".equals(which)){
                 process(ImageDecoder.createSource(getAssets(),which+".jpg"),which+".jpg");
             }
         }
+        @JavascriptInterface public int cameraItems(){return new CameraTray(getFilesDir()).count();}
         @JavascriptInterface public String capturePermissions(){return capturePermissionsJson();}
         @JavascriptInterface public void requestCapturePermissions(String which){
             runOnUiThread(()->{

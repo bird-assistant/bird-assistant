@@ -46,6 +46,7 @@ final class LiveTrack {
         ArrayList<Box> nextOthers=new ArrayList<>();
         if(box!=null)nextOthers.add(box);
         for(Box b:others)if(b!=chosen&&nextOthers.size()<2)nextOthers.add(b);
+        epoch++; // Invalidate in-flight inference for the bird we just left.
         box=chosen;others=nextOthers;fading=false;name="";match.clear();
         return true;
     }

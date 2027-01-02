@@ -46,7 +46,9 @@ public class LiveTrackTest {
         expect(t.accept(t.epoch,20000,20040,A,"翠鸟",Arrays.asList(A,B,C)));
         expect(t.box==A&&t.others.size()==2&&t.others.get(0)==B&&t.others.get(1)==C);
         expect(!t.focusAt(.01f,.01f));
+        int oldTicket=t.epoch;
         expect(t.focusAt(B.x+B.w*.5f,B.y+B.h*.5f));
+        expect(!t.accept(oldTicket,21100,21200,A,"翠鸟",Arrays.asList(A,C)));
         expect(t.box==B&&t.name.isEmpty()&&t.others.size()==2&&t.others.contains(A)&&t.others.contains(C));
         // ROI region filtering keeps only detections centered inside the focus box
         expect(BirdBoxes.filterRegion(Arrays.asList(A,B,C),.25f,.05f,.40f,.50f).equals(Arrays.asList(C)));

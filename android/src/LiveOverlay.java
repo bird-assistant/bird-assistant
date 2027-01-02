@@ -35,9 +35,10 @@ final class LiveOverlay extends View {
         reset();
     }
     boolean tap(float px,float py){
-        if(!camera.live)return false;
+        if(!camera.live||camera.shooting)return false;
         int w=camera.preview.getWidth(),h=camera.preview.getHeight();
         if(w<2||h<2)return false;
+        track.expire(SystemClock.elapsedRealtime());
         if(track.focusAt(px/w,py/h)){
             camera.assist.reset();
             status("已切换追踪目标 · 稳住镜头");
@@ -51,14 +52,17 @@ final class LiveOverlay extends View {
         long now=SystemClock.elapsedRealtime();
         track.expire(now);
         if(track.box!=null){camera.main.postDelayed(timeout,Math.max(1L,track.until-now));return;}
-        invalidate();
+        camera.assist.reset();invalidate();
         if(camera.foreground&&camera.live&&camera.session!=null&&!camera.shooting)
             status(roi?"关注区内暂无鸟类 · 移入中央框":"正在寻找 · 试着拉近画面");
     }
     private void present(int ticket,long at,BirdBoxes.Box box,String name,List<BirdBoxes.Box> found){
         long now=SystemClock.elapsedRealtime();
+        BirdBoxes.Box prior=track.box;
         if(!camera.foreground||camera.session==null||!camera.live||camera.shooting||
             !track.accept(ticket,at,now,box,name,found))return;
+        if(prior!=null&&(track.fading||track.box==null||prior.overlap(track.box)<=BirdBoxes.CONTINUITY))
+            camera.assist.reset();
         camera.main.removeCallbacks(timeout);
         if(track.box!=null)camera.main.postDelayed(timeout,Math.max(1L,track.until-now));
         int total=(track.box!=null?1:0)+track.others.size();
@@ -97,8 +101,12 @@ final class LiveOverlay extends View {
     private void unavailable(){
         release();camera.live=false;camera.liveButton();camera.message("实时识别暂不可用，仍可拍照识别");
     }
+    String target(){
+        return track.box==null||track.fading||track.name.isEmpty()?"":"候选 · "+track.name;
+    }
     private void status(String text){
-        if(!text.contentEquals(camera.hint.getText()))camera.hint.setText(text);
+        if(camera.field!=null)camera.field.status(text);
+        else if(!text.contentEquals(camera.hint.getText()))camera.hint.setText(text);
     }
     void sample(){
         long now=SystemClock.elapsedRealtime();
@@ -120,8 +128,9 @@ final class LiveOverlay extends View {
         occupied=true;
         final int ticket=track.epoch;
         final boolean useRoi=roi;
-        final int scene=camera.assist.scene();
+        if(track.box!=null&&now>=track.until)camera.assist.reset();
         track.expire(now);
+        final int scene=camera.assist.scene();
         final BirdBoxes.Box previous=track.box;
         worker.execute(()->{
             try{
@@ -136,7 +145,8 @@ final class LiveOverlay extends View {
                         candidate=birds.getJSONArray(ranks.getJSONArray(0).getInt(0)).getString(0);
                     }
                 }
-                camera.assist.sample(frame,box,now,scene);
+                if(previous==null||box!=null&&previous.overlap(box)>BirdBoxes.CONTINUITY)
+                    camera.assist.sample(frame,box,now,scene);
                 final String name=candidate;
                 final List<BirdBoxes.Box> finalFound=found;
                 camera.main.post(()->{
@@ -183,16 +193,16 @@ final class LiveOverlay extends View {
                 c.drawText(String.valueOf(idx++),ox+8*dp,Math.max(15*dp,oy-7*dp),paint);
             }
         }
-        String label=track.name.isEmpty()?(track.others.isEmpty()?"发现鸟类":"主目标 1"):"可能是 "+track.name;
+        String label=track.name.isEmpty()?(track.others.isEmpty()?"发现鸟类":"主目标 1"):target();
         float x=last.x*w,y=last.y*h;
-        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2*dp);paint.setColor(Viewfinder.GOLD);
+        paint.setStyle(Paint.Style.STROKE);paint.setStrokeWidth(2*dp);paint.setColor(0xffd9f6a6);
         if(track.fading)paint.setAlpha(135);
         c.drawRoundRect(x,y,x+w*last.w,y+h*last.h,10*dp,10*dp,paint);
         if(track.fading)return;
-        paint.setStyle(Paint.Style.FILL);paint.setAlpha(255);
+        paint.setStyle(Paint.Style.FILL);paint.setColor(0xec0b4436);
         String text=android.text.TextUtils.ellipsize(label,new android.text.TextPaint(paint),Math.max(1,w-24*dp),android.text.TextUtils.TruncateAt.END).toString();
         float width=paint.measureText(text)+20*dp,l=Math.max(0,Math.min(x,w-width)),t=Math.max(0,y-32*dp);
         c.drawRoundRect(l,t,l+width,t+28*dp,8*dp,8*dp,paint);
-        paint.setColor(Viewfinder.INK);c.drawText(text,l+10*dp,t+19*dp,paint);
+        paint.setColor(Viewfinder.WHITE);c.drawText(text,l+10*dp,t+19*dp,paint);
     }
 }

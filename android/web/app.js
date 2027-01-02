@@ -109,7 +109,7 @@ function home(entering){
  +section('出门前看看')+`<div class="box">${row('guide','查鸟种','中文名、英文名或学名','search')}${row('creek:trip','千问出行顾问','时间、停留时长、范围与目标鸟种','quill')}${row('plan','出行清单',data.plan?data.plan.where+' · '+data.plan.done.filter(Boolean).length+'/4 项准备就绪':'离线整理目的地与随身物品','list')}</div>`;
 }
 function focus(){
- return head()+Recognition.hub()+resume()+
+ return head()+Recognition.hub()+(native.cameraItems?row('photo:tray','复核素材','本机原件 · '+native.cameraItems()+' 份','image'):'')+resume()+
  section('用样片试一试')+'<div class="pairs">'+sample('mandarin-water','湖上的鸳鸯')+sample('common-kingfisher','枝头的翠鸟')+'</div>'+
  '<div class="notice">本机可比对 964 种鸟，默认不上传。云端辅助、照片复核和 BirdNET 鸟鸣识别需登录后单独授权。</div>'+btn('rec:range','查询本机识别范围','secondary top','search');
 }
@@ -236,7 +236,7 @@ function stats(preview=false){
  ${section('偏好')}<div class="box">${row('reed:preferences','常用工具与外观','快捷入口、悬浮鸟、日历与系统主题','palette')+row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.40','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.41','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -505,7 +505,7 @@ function privacy(){
   ['pin','地图与定位','地图默认离线。勾选自动联网后，下次进入鸟讯地图会自动加载上次选择的底图。关闭底图或停止联网可取消。定位只在点按后执行一次，选中的坐标仅存本机。确认载入腾讯地图后，羽迹服务按当前视野读取公开鸟讯，并代理请求街道或卫星底图、地名建议与区县信息，不上传相册或手帐。'],
   ['lock','私人观察与公开范围','使用用户名或邮箱登录后，可逐条保存观察副本，或批量保存日期和鸟种。日期和已确认的鸟种会随副本保存。照片、地点、笔记由你选择。保存不会自动发布。地图和讨论需另行预览、确认，地图默认显示约十公里范围。删除本机原稿不影响云端副本。'],
   ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。可用用户名或邮箱和密码登录，也可使用微信小程序的一次性连接码。开启保持登录后，本机会加密保存登录凭证，下次打开时自动联网验证。连续 90 天未续期需重新登录。退出或停止联网会清除凭证。不会保存密码。账号资料、私信和临时草稿只在本次会话中保留。手动保存的讨论副本和原始附件在退出账号或发布后仍留在本机，同一账号可以打开或删除。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销微信连接。'],
-  ['focus','识别、相机与麦克风','离线识别在本机完成，不读取 GPS。取景器须单独确认才会向识别服务发送鸟类目标裁剪图，最多每两秒一张，拍照或切到后台即停止。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。听写仅在你主动选择时上传录音进行转写。鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
+  ['focus','识别、相机与麦克风','取景器的照片和录音录像原件保留在本机「复核素材」，可另存或删除，不随观察备份。离线识别在本机完成，不读取 GPS。取景器须单独确认才会向识别服务发送鸟类目标裁剪图，最多每两秒一张，拍照或切到后台即停止。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。听写仅在你主动选择时上传录音进行转写。鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
   ['quill','千问与听写','生成时按选择发送文字、缩图或录音。手帐页缩图会包含页面上可见的文字。页面助手只发送选定的参数、允许的文字和参考摘录。建议需自行核实，不会自动发布。主动保留的文字会进入本机存储及本机备份。'],
   ['journal','手帐素材','手帐和观察可共用照片，删除最后一份引用后才移除副本。导入的音视频原文件副本可能含有元数据。整页导出会包含页面上所有可见文字。'],
@@ -639,7 +639,7 @@ const PhotoIntake=(()=>{
 })();
 function start(action){
  if(data.draft&&action==='modify'&&data.draft.id===current)return go('edit');
- const image=['camera','finder','system','album','live','mandarin-water','common-kingfisher'].includes(action);
+ const image=['camera','field','tray','finder','system','album','live','mandarin-water','common-kingfisher'].includes(action);
  if(data.draft&&!image)return sheet('还有一份草稿','先继续编辑，或放弃草稿后再开始。已保存的原记录不会受影响。',btn('resume','继续草稿')+btn('discard','放弃草稿','danger'));
  if(action==='audio'||action==='record')return SoundEvidence.begin(action);
  if(action==='camera'){
@@ -893,6 +893,24 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,coverMode:'return',dark:false};}
 window.receive=(type,value)=>{
+ // Refresh just the count when a review opens on top of an existing draft.
+ // Rebuilding the whole page here would close the draft confirmation.
+ if(page==='focus'&&native.cameraItems&&['cameraSound','photo','error','cancel','cameraRoute'].includes(type)){
+  const count=root.querySelector('[data-act="photo:tray"] small');
+  if(count)count.textContent='本机原件 · '+native.cameraItems()+' 份';
+ }
+ if(type==='cameraSound'){
+  PhotoIntake.reset();
+  return SoundEvidence.begin('cameraSound');
+ }
+ if(type==='cameraRoute'){
+  busy=false;PhotoIntake.reset();
+  if(['home','journal','chat','user'].includes(value))return act(value);
+  if(value==='tools'){go('focus',true);return;}
+  if(['audio','record','album','video','manual'].includes(value))return start(value);
+  if(['enc:open','fs:tray','trail:open','rec:range','guide','stars'].includes(value))return act(value);
+  return;
+ }
  if(type==="photoClock")return Creek.clock(value);
  if(type==="systemTheme")return Reed.refreshTheme();
  if(type==='guideAudio')return Creek.sound(value);
@@ -950,6 +968,7 @@ window.receive=(type,value)=>{
  if(type==='importing'){busy=true;return toast('正在导入素材…');}
  if(type==='busy'){busy=true;return toast('正在本机识别…');}
  if(['denied','error','cancel'].includes(type))PhotoIntake.reset();
+ if(type==='cancel'&&page==='focus'&&native.cameraItems&&!overlay.firstChild)return render(window.scrollY,true);
  if(type==='denied')return sheet('还可以从相册识别','没有获得相机权限。你也可以先用手机自带相机拍照，再来这里选图。',
   btn('photo:album','从相册选择','primary','image')+btn('manual','手动记录','secondary top','edit'));
  if(type==='micDenied')return sheet('还可以导入已有录音','没有获得麦克风权限。你可以从本机文件中选择已有录音，或前往系统设置开启麦克风权限。',
@@ -965,6 +984,15 @@ document.addEventListener('click',e=>{
  if(!b||overlay.firstChild&&!overlay.contains(b))return;
  if(b.failedFrame)return PhotoCards.retry(b);
  if(b.dataset.act.startsWith('pc:')){if(b.dataset.act!=='pc:scale')PhotoCards.turn(b);return;}
+ // Only a deliberate tap on the central tab opens hardware. Tours, Back and
+ // internal links still open the permission-free tools page.
+ if(b.dataset.act==='focus'&&nav.contains(b)&&native.cameraItems){
+  if(!busy&&!Walk.end()){
+   go('focus',true);
+   start('field');
+  }
+  return;
+ }
  act(b.dataset.act);
 });
 document.addEventListener('input',e=>{

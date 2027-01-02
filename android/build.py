@@ -1,5 +1,5 @@
 """Build the Android pilot without a remote web frontend or a backend login."""
-import base64, csv, hashlib, json, os, secrets, shutil, subprocess, zipfile
+import base64, csv, hashlib, json, os, re, secrets, shutil, subprocess, zipfile
 from pathlib import Path
 
 os.chdir(Path(__file__).resolve().parent)
@@ -85,6 +85,41 @@ def offline_guide(data,tax):
         label.append(row)
     print("AVONET rows",count,"attributed photos",images)
 
+def guide_audio():
+    """Carry the mini-program's attribution and all available alternatives."""
+    from urllib.parse import urlsplit
+    source = (MP/"miniprogram/field/services/guide-audio-catalog.ts").read_text(encoding="utf-8")
+    def table(key):
+        body=source.split("const "+key,1)[1].split("=",1)[1].lstrip()
+        return json.JSONDecoder().raw_decode(body)[0]
+    if "const URL_PREFIXES" in source:
+        prefixes, strings = table("URL_PREFIXES"), table("STRINGS")
+        def url(p):
+            return p if isinstance(p,str) else prefixes[p[0]]+p[1]
+        primary = table("RECORDINGS")
+        extra = table("EXTRA_RECORDINGS")
+    else:
+        prefixes, strings = table("bases"), table("words")
+        def url(p):
+            return prefixes[int(p[0])]+p[1:]
+        primary = {"avibase-"+k:v for k,*v in table("rows")}
+        extra = {}
+    alternates=json.loads(Path("guide-alternates.json").read_text(encoding="utf-8"))
+    catalogue = {}
+    for id,first in primary.items():
+        records = [dict(u=url(audio),s=strings[source_id],c=strings[credit],l=strings[license_id],p=url(page))
+                   for audio,source_id,credit,license_id,page,_ in [first]+extra.get(id,[])]
+        if id not in extra:
+            records.extend(alternates.get(id,[]))
+        for record in records:
+            parsed=urlsplit(record["u"])
+            if parsed.scheme!="https" or parsed.netloc not in (
+                    "static.inaturalist.org","upload.wikimedia.org","xeno-canto.org","observation.org"):
+                raise ValueError(parsed.netloc)
+        catalogue[id]=records
+    (A/"calls.json").write_text(json.dumps(catalogue,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
+    (A/"calls-index.js").write_text("const callIndex="+json.dumps({i:len(r) for i,r in catalogue.items()})+";",encoding="utf-8")
+
 def stage():
     if not (CAT/"avilist_v2026_global.csv").is_file():
         raise RuntimeError("Set YUJI_CATALOG to the team's backend/config/catalog directory")
@@ -92,6 +127,7 @@ def stage():
         shutil.rmtree(B)
     D.mkdir(exist_ok=True)
     shutil.copytree("web", A)
+    guide_audio()
     for name in ("swan-ivory.png","swan-black.png","swan-cygnet.png"):
         shutil.copy(MP/"miniprogram/assets/companion"/name,A/name)
     for name in ("map-bookmark-gold","minus","plus","map-cluster"):
@@ -99,6 +135,7 @@ def stage():
     for name in ("count-frames.png","trip-dawn.jpg","trip-day.jpg","trip-dusk.jpg","trip-night.jpg"):
         shutil.copy(MP/("miniprogram/travel/assets/"+name),A/name)
     shutil.copy(MP/"miniprogram/assets/companion/warbler.png",A/"warbler.png")
+    run("node","renderer/prepare.cjs",Path("web").resolve(),A.resolve())
     run("node","renderer/bundle.cjs",MP.resolve(),A.resolve())
     (B/"res/drawable-nodpi").mkdir(parents=True)
     (B/"res/values").mkdir()
@@ -136,6 +173,16 @@ def stage():
         return [t.get('common_name_zh') or english, n, english, t.get('family','')]
     data = [label(n,r[len(n)+2:-1]) for n,r in zip(names,rows)]
     data.extend(label(n,tax[n]['common_name_en']) for n in china if n in tax and n not in names)
+    # Keep saved favourites and the model's 964 indices stable. A handful
+    # of illustrated global entries are absent from both older lists.
+    present = {r[1] for r in data}
+    illustrated = set()
+    for filename in ("guide_wikimedia.json", "guide_gallery.json", "guide_photos.json"):
+        path = CAT / filename
+        if path.is_file():
+            illustrated.update(json.loads(path.read_text(encoding="utf-8")))
+    extras = sorted(n for n,t in tax.items() if n not in present and t["species_id"] in illustrated)
+    data.extend(label(n,tax[n]["common_name_en"]) for n in extras)
     offline_guide(data,tax)
     (A/"birds.json").write_text(json.dumps(data,ensure_ascii=False), encoding="utf8")
     (A/"catalog.txt").write_bytes((CAT/"README.md").read_bytes())
@@ -152,11 +199,44 @@ def stage():
                     dst.write_bytes(z.read(p))
     print("Model labels",len(names),"Manual catalogue incl. model",len(data))
 
+def pack_web():
+    """Batch adjacent classic scripts and sheets without changing their order or strictness."""
+    source = Path("web")
+    html = (source/"index.html").read_text(encoding="utf-8")
+    for suffix, tag in (("css", '<link rel="stylesheet" href="{}">'), ("js", '<script src="{}"></script>')):
+        pattern = re.escape(tag).replace(re.escape("{}"), r"([a-z0-9-]+\." + suffix + ")")
+        names = re.findall(pattern, html)
+        if not names or len(names) != len(set(names)):
+            raise ValueError("Missing or repeated " + suffix + " entry")
+        batch = []
+        def flush():
+            nonlocal html
+            if len(batch) > 1:
+                code = b"\n;\n" if suffix == "js" else b"\n"
+                fn = "group-" + batch[0]
+                markup = "\n".join(map(tag.format, batch))
+                if markup not in html:
+                    raise ValueError("Group crosses a markup boundary: " + fn)
+                (A/fn).write_bytes(code.join((A/name).read_bytes() for name in batch))
+                html = html.replace(markup, tag.format(fn))
+                for name in batch:
+                    (A/name).unlink(missing_ok=True)
+            batch.clear()
+        for name in names:
+            path = source/name
+            if not path.is_file() or (suffix == "js" and not path.read_bytes().startswith(b"'use strict';")):
+                flush()
+            else:
+                batch.append(name)
+        flush()
+    (A/"index.html").write_text(html, encoding="utf-8")
+
 def build():
+    pack_web()
     # A preview signed by a different test key must not evict a user's installed pilot.
     manifest = Path("AndroidManifest.xml")
     sources = sorted(Path("src").glob("*.java"))
-    variants = {"1": ("preview", "预览"), "lab": ("lab", "联调"), "field": ("field", "试用")}
+    variants = {"1": ("preview", "预览"), "lab": ("lab", "联调"), "field": ("field", "试用"), "move": ("move", "迁移"), "rescue": ("rescue", "留存"), "grove": ("grove", "林野"), "creek": ("creek", "清溪"), "dawn": ("dawn", "晨曦")}
     variant = os.environ.get("YUJI_PREVIEW")
     if variant in variants:
         suffix, label = variants[variant]
@@ -192,7 +272,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.25.apk"
+    out = B/"Yuji-0.5.40.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

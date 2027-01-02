@@ -1,0 +1,80 @@
+/* The shade spans the usable viewport, including when a keyboard overlays
+   the WebView. A percentage here is relative to that space. */
+html.panel-open,html.panel-open body{overflow:hidden;overscroll-behavior:none}
+html.panel-open{scroll-behavior:auto}
+.shade,.writing-shade,.memo-scrim,.field-screen,.walk-shade,#framer{overscroll-behavior:none}
+.shade>.sheet,.writing,.memo-pad,.atlas-dock,.writing-content,.draft-roll,.memo-content,.kit-dock,.reply-dock,.send-box,.inspector,.taxon-results,.bf-content{
+ overscroll-behavior:contain
+}
+.sheet,.writing-content,.draft-roll,.look-controls,.memo-content,.atlas-list,.bf-content,.plan-options,.inspector{
+ scroll-padding-top:8px;scroll-padding-bottom:14px
+}
+.sheet.account-panel{scroll-padding-top:68px}
+.sheet#cue-panel,.sheet#ink-panel{scroll-padding-top:60px}
+body.typing .sheet.account-panel{scroll-padding-top:8px}
+.sheet>.sheet-dismiss:last-child{margin-bottom:2px}
+.shade .sheet.contextual{min-height:0}
+.writing-status:empty{margin:0}
+.writing-content,.draft-roll,.memo-content{min-height:0}
+.writing>.writing-status{max-height:12vh;overflow:auto;overscroll-behavior:contain}
+#overlay .sheet.draft-picker{max-height:72%}
+/* Full live previews need their own editing space. Preserve enough room
+   for the scrollable options below them, even on short phones. */
+#overlay #look,#overlay .plan-sheet{height:89%;max-height:89%;min-height:0}
+#overlay .plan-sheet .plan-options,#overlay #look .look-controls{overscroll-behavior:contain}
+@media(max-height:520px){
+ #overlay #look,#overlay .plan-sheet{height:93%;max-height:93%}
+ .writing-shade .writing,#overlay .sheet.draft-picker{max-height:75%;min-height:0}
+ .sheet.account-panel{scroll-padding-top:8px}
+ .writing-shade .writing{padding:4px 12px 8px}
+ .writing .writing-top h2{font-size:16px}
+ .draft-heading small{font-size:12px}
+}
+@media(max-height:340px){
+ .sheet .tool-heading{position:relative}
+ .sheet#cue-panel,.sheet#ink-panel{scroll-padding-top:8px}
+ .shade .sheet.draft-picker{overflow-y:auto;display:block}
+ .draft-roll{overflow:visible}
+ .draft-heading{position:sticky;top:-5px;background:var(--bg);z-index:2}
+ .draft-heading small,.draft-grab{display:none}
+ .memo-top,.memo-bottom{min-height:44px}
+}
+@media(max-height:245px){
+ .writing-shade .writing{overflow-y:auto;display:block}
+ .writing-content{overflow:visible}
+ .writing-top{position:sticky;top:-5px;background:var(--bg);z-index:2}
+}
+/* Give text input priority when a keyboard covers the live preview. */
+body.typing #overlay .plan-sheet{height:auto;max-height:75%}
+body.typing .writing-shade .writing{max-height:75%;min-height:0}
+body.typing .writing-shade .writing textarea{max-height:24vh}
+body.typing .writing-shade .page-help .quill-stage{display:none}
+body.typing .writing-shade .page-help{display:flex}
+body.typing #overlay #look{max-height:90%}
+html.panel-open body>#warbler{display:none}
+html.panel-open #root,html.panel-open body>nav,
+body.hasSheet>.field-screen,body.framing>#overlay,body.writing-open>#overlay{pointer-events:none}
+#overlay .shade{z-index:100}
+#overlay .rec-viewer{z-index:100}
+body.hasSheet>#toast{z-index:150}
+.shade.retiring{pointer-events:none}
+.atlas-dock{overscroll-behavior:none}
+.atlas-list,.bf-content{overscroll-behavior:contain;scroll-padding:4px 0}
+.atlas-dock .atlas-foot:empty{display:none}
+.atlas-dock .dock-row,.bf-bar{flex-shrink:0}
+.atlas .atlas-head .taxon-results,.atlas>.taxon-results{max-height:calc(100% - var(--geo-top) - 8px);max-height:min(70%,calc(100% - var(--geo-top) - 8px))}
+@media(max-height:410px) and (max-width:559px){
+ .atlas .atlas-dock[data-open="2"]{max-height:66%;overflow-y:auto}
+ .atlas .atlas-dock[data-open="2"] .atlas-list{min-height:52px}
+ .atlas .atlas-dock[data-open="2"]>.dock-row{position:sticky;top:-4px;background:var(--paper);z-index:1}
+}
+/* The map stays visible above a read-only record or species. In a wide
+   layout the same inspector uses a separate vertical column. */
+.field-screen.inspector,.field-departing.inspector{padding:0;overflow:hidden;background:#061d1869}
+@media(max-width:759px) and (orientation:portrait),(max-width:599px){
+ .field-screen.inspector,.field-departing.inspector{align-items:flex-end}
+ .inspector>.field-pane{max-height:72%;min-height:112px;border-radius:22px 22px 0 0;overflow:hidden}
+ .inspector>.field-pane>.field-scroll{flex:0 1 auto}
+}
+.send-box,.clue-dock{max-height:70vh;overflow-y:auto;overscroll-behavior:contain}
+@media(max-height:460px){.send-box{max-height:58vh}}

@@ -228,6 +228,7 @@ const Motion=(()=>{
   }
   nav.querySelectorAll('button').forEach(b=>{
    b.dataset.hint={home:'首页 · 今日鸟种和观察记录',journal:'手帐 · 左右切换，长按上滑分享',focus:'识别 · 拍照或从相册选图',chat:'鸟友 · 讨论、收藏与消息',user:'我的 · 偏好和隐私'}[b.dataset.act];
+   if(b.dataset.act==='focus'){b.dataset.hold='trail:open';b.dataset.hint='长按打开野外点数';b.setAttribute('aria-description',b.dataset.hint);}
    if(b.dataset.act===page)b.setAttribute('aria-current','page');
   });
   reflow(old===page);

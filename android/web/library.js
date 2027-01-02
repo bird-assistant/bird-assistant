@@ -2,7 +2,7 @@
 // Local calendar, comparison and device storage.
 const Library=(()=>{
  let month='',day='',pair=[],query='';
- const today=()=>dateNow().slice(0,7);
+ const today=()=>Creek.today().slice(0,7);
  const pad=n=>String(n).padStart(2,'0');
  function banner(rows,heading,stats,caption){
   const record=rows.find(r=>r.photo);
@@ -47,6 +47,23 @@ const Library=(()=>{
    '<input id="life-search" type="search" aria-label="查找鸟种、最近地点或日期" placeholder="鸟名、最近地点或日期" maxlength="64" value="'+esc(listQuery)+'" '+(listQuery||rows.length>6?'':'hidden')+'>'+
    '<div id="life-results">'+filtered(rows)+'</div>';
  }
+ function week(){
+  const counts=new Map();
+  for(const r of records())if(r.date)counts.set(r.date,(counts.get(r.date)||0)+1);
+  if(!counts.size)return '';
+  const current=dateNow();
+  let count=0,days=0,html='';
+  for(let n=6;n>=0;n--){
+   const d=new Date(current+'T12:00:00');
+   d.setDate(d.getDate()-n);
+   const stamp=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+   const number=counts.get(stamp)||0;
+   count+=number;if(number)days++;
+   html+='<button data-act="lib:day,'+stamp+'" aria-label="'+stamp+'，'+number+' 条观察" class="'+(number?'visited':'')+(n?'':' now')+'">'+
+    '<small>'+(n?'日一二三四五六'[d.getDay()]:'今')+'</small><b>'+d.getDate()+'</b><i></i></button>';
+  }
+  return '<div class="field-week"><div><b>近七日</b>'+btn('lib:calendar',days+' 天 · '+count+' 条','','calendar')+'</div><section>'+html+'</section></div>';
+ }
  function calendar(){
   const [year,m]=month.split('-').map(Number);
   const offset=(new Date(year,m-1,1).getDay()+6)%7,total=new Date(year,m,0).getDate();
@@ -63,20 +80,20 @@ const Library=(()=>{
    const stamp=month+'-'+pad(n),count=(grouped[stamp]||[]).length;
    const title=m+'月'+n+'日 · '+count+' 条观察';
    grid+='<button aria-label="'+title+'" data-hint="'+title+'" data-act="lib:date,'+stamp+'" aria-pressed="'+(stamp===day)+'" '+
-    (count?'':'disabled')+' class="'+(stamp===dateNow()?'today':'')+'"><span>'+n+'</span>'+(count?'<i></i>':'')+'</button>';
+    (count?'':'disabled')+' class="'+(stamp===Creek.today()?'today':'')+'"><span>'+n+'</span>'+(count?'<i></i>':'')+'</button>';
   }
   const kinds=new Set(selected.map(r=>r.name).filter(n=>n&&n!=='待辨认'));
   const hasMonths=records().some(r=>/^\d{4}-\d{2}-/.test(r.date));
   const pictured=selected.find(r=>r.photo);
-  const summary=selected.length?banner(selected,day?Number(day.slice(8))+' 日观察':'本月观察',
-   [[kinds.size,'种鸟'],[selected.length,'次相遇']],pictured?'照片 · '+pictured.name:'最近记录 · '+selected[0].name):'';
+  const summary=Reed.calendar(month,selected,kinds.size+' 种鸟 · '+selected.length+' 次相遇',day?Number(day.slice(8))+' 日观察':m+' 月观察');
   const jump=hasMonths?'<button data-act="lib:jump" class="pick-month" aria-label="跳到有记录的月份">'+year+' 年 '+m+' 月'+icon('right',14)+'</button>':'<h2>'+year+' 年 '+m+' 月</h2>';
   return bar('观察日历',circle('lib:today','calendar','回到本月'))+'<div class="calendar-page">'+summary+'<div class="month-box">'+
    '<div class="month-strip">'+circle('lib:prev','back','上个月')+jump+
    (month<today()?circle('lib:next','right','下个月'):'<span></span>')+'</div>'+
-   '<div class="month-grid">'+weeks+grid+'</div></div><div class="month-list">'+
+   '<div class="month-grid">'+weeks+grid+'</div><div class="creek-stamps">'+Creek.footprint()+'<small id="stamp-guide">圆点代表观察 · 勾号代表签到</small></div></div><div class="month-list">'+
    section((day?Number(day.slice(8))+' 日':'本月')+' · '+selected.length+' 条',day?btn('lib:month','全部日期',''):'')+
-   (selected.length?selected.map(recordRow).join(''):empty('calendar','这个月还没有观察','拍下或记下一次相遇，就能在这里按日期回看。',btn('manual','新建观察')))+'</div></div>';
+   (selected.length?'<div class="trail-pair field-story">'+(pictured?btn('lib:story','照片手帐','','image'):'')+btn('lib:ledger','鸟单手帐','','tally')+'</div>':'')+
+   (selected.length?LogList.html(selected,day||month):empty('calendar','这个月还没有观察','拍下或记下一次相遇，就能在这里按日期回看。',btn('manual','新建观察')))+'</div></div>';
  }
  function matches(){
   const q=query.toLowerCase().trim();
@@ -220,6 +237,9 @@ const Library=(()=>{
   const arrow=$('[data-gallery="'+i+'"] [data-act="lib:'+k+','+i+'"]');
   if(arrow)arrow.focus({preventScroll:true});
  }
+ function comparePicked(indices){
+  pair=[...new Set(indices.filter(i=>birds[i]))].slice(0,3);query='';go('compare');
+ }
  function compare(){
   const d=subject();
   if(!online)galleries.clear();
@@ -236,7 +256,7 @@ const Library=(()=>{
    return '<div class="compare-card"><div class="between"><small>'+caption+'</small>'+
     circle('lib:drop,'+i,'cross','移出对比 · '+name)+'</div>'+
     '<button class="compare-detail" data-act="bird:'+i+'"><b>'+esc(name)+'</b>'+icon('right',16)+'</button>'+
-    '<div class="match-media" data-gallery="'+i+'"></div>'+
+    Creek.audio(i,true)+'<div class="match-media" data-gallery="'+i+'"></div>'+
     '<div class="match-names"><em>'+esc(latin)+'</em><small>'+esc(en===name?'':en)+'</small></div>'+
     (d?'<div class="match-score">'+(rank?'<b>'+score+'</b> 分<i><u style="width:'+score+'%"></u></i>':'仅供对照')+'</div>':'')+
     (rank?btn('pick:'+i,'选用','secondary','check'):'')+'</div>';
@@ -269,7 +289,7 @@ const Library=(()=>{
   const total=usage.reduce((sum,item)=>sum+item[1],0);
   return bar('本机存储')+'<div class="library-metrics">'+
     '<button data-act="lib:recordsHere">观察记录<b>'+records().length+'<small> 条</small></b></button>'+
-    '<button data-act="journal">我的手帐<b>'+books.length+'<small> 册</small></b></button></div>'+
+    '<button data-act="journal">我的手帐<b>'+books.length+'<small> 册</small></b></button></div>'+BookCheck.card()+
     (s?'<div class="between usage-title">'+section('空间使用')+'<b>'+bytes(total)+'</b></div><div class="box library-usage">'+
     '<div class="usage-chart" aria-hidden="true">'+usage.map(([,n])=>'<i style="flex:'+n+'"></i>').join('')+'</div>'+
     usage.map(([name,n,ico])=>
@@ -281,7 +301,37 @@ const Library=(()=>{
     '<p class="top">卸载应用或清除系统应用数据会删除本机记录。请先导出重要手帐。</p>';
  }
  function help(){
-  return bar('操作指南',circle('lib:device','help','设备与版本'))+Walk.entry()+[
+  return bar('操作指南',circle('lib:device','help','设备与版本'))+Walk.entry()+'<input type="search" id="creek-help" maxlength="60" placeholder="搜索功能或操作，如签到、千问、备份" aria-label="搜索操作指南"><div class="reed-chips" id="help-tabs">'+['全部','手帐','观察','账号','备份','千问'].map((t,i)=>'<button type="button" aria-pressed="'+!i+'" class="'+(i?'':'current')+'">'+t+'</button>').join('')+'</div><small id="help-count" aria-live="polite"></small>'+[
+    ['相遇卡','打开一条观察，点卡片翻面，看看上一次相遇隔了多久。背面的时间线只在本机查看。导出前可选择是否包含照片、日期、地点或笔记，请先核对预览。'],
+    ['历年同月','出行清单里可按出发月份查看往年线索，分清有坐标的附近记录和仅靠地名匹配的记录。它们是过去的观察，不代表当天一定能看到。'],
+    ['观鸟光线','出行清单选定地图位置和日期后，点「看光线」。拖动时间条预览，也能点日出或傍晚微调。采用 NOAA 的近似公式，统一用北京时间。极昼、极夜等不适用的日期不显示。'],
+    ['两次相遇','打开一条有照片的观察。同名鸟种有不同照片时，可左右拖动、并排查看或更换照片，再存成可编辑手帐。默认不印日期。照片本身也可能含隐私。'],
+    ['林间五问','图鉴封面右上角可进入离线看图练习。可查看线索、两张照片对照、重练错题。错题编号只在本机保存，可在练习页右上角清空。','guide','打开图鉴'],
+    ['观羽镜','在确认鸟种页点放大镜，拖动照片上的框，点 2×、4× 或 8×。下方可对照本机图鉴。点「将此框作为新目标识别」会增加一个手选框。','focus','去识别'],
+    ['鸟单手帐','点数保存后或观察日历有记录时，可制作鸟单手帐。可以换纸、筛选鸟名、隐藏日期。每册最多 48 项，另存后在编辑器里继续调整。','lib:calendar','打开日历'],
+    ['观察快捷操作','长按首页、手帐或日历中的观察，快速珍藏、查看同日记录或用照片做手帐。观察列表滚动时自动加载下一批。','lib:recordsHere','查看观察'],
+    ['按线索找鸟','图鉴搜索框或出行清单旁点「按线索」。按生境、食性、活动和体重筛选本机图鉴，加号可选多种鸟对比或加入出行目标。','guide','查看图鉴'],
+    ['野外点数','在「识别」点野外点数，或长按底栏识别。可从出行清单带入目标。点加号计数，点数字直接填入数量或备注。核对后每项保存为一条本机观察。','trail:open','开始点数'],
+    ['观鸟列车','在「我的」点检票上车。清溪号看全部观察，金羽号看各鸟名首次记录日，星野号看珍藏的观察。选月后可用当次车的照片做手帐，或印一张仅含日期和总统计的纪念票。','user','去检票'],
+    ['同框核对与千问对照','一张照片中有多个目标时，点「同框核对」逐个选鸟。看图笔记可另选一个目标，先检查两张缩图再发送。写作建议不替你确认鸟种。','focus','去识别'],
+    ['单页拼贴与内页版式','智能成册选 1 至 4 张照片，可在预览上方切换单页拼贴。整册模式下点页码，再选左右或上下图文。调整后检查每页。','journal','去创作'],
+    ['千问整册串写','整册预览 → 千问创作 → 整册串写。可取各页标题和部分正文，编辑后只发送摘录与语气。采用时只替换封面文字。','journal','去创作'],
+    ['讨论草稿和整本介绍','一般草稿在退出时清空。点保存到本机保留独立副本。已审核整本的介绍在发布页单独保存，同一账号和整本版本可重新打开。','user','我的'],
+    ['备份收到的整本','手帐 → 鸟友手帐 → 备份。勾选副本，可去掉阅读位置与书签。点右上角导入图标选择 .birdreading，核对后合并。这是只读资料，自己的原稿请另存 .birdbackup。','bk:shelf','鸟友手帐'],
+    ['微信存稿与回收站','登录后从「我的 → 从微信迁移」选择备份，单独勾选微信存稿。在发讨论 → 草稿 → 微信存稿打开。已删除笔记进回收站，原文件仍要保留。','move:open','从微信迁移'],
+    ['拍摄时间与手帐照片信息','从相册识别后，在记录页点读取原图拍摄时间并核对时区。在手帐的文字工具里可选照片和字段，添加日期、像素或笔记。','focus','打开识别'],
+    ['录制旁白','编辑手帐时进入音视频 → 录制本页旁白。允许麦克风后录 1 至 60 秒，试听后加入。整本包含未裁剪录音，分享前请核对。','journal','我的手帐'],
+    ['工具与日历','长按我的常用工具，调整四个位置、悬浮鸟和日历照片来源。点日历图上的叶子查看图鉴照片出处。','user','我的'],
+    ['每日签到与成就徽章','我的 → 观鸟足迹。访客可在观察日历打本机印章，不增加账号经验。微信连接可以签到；独立账号可查看并展示徽章。','lib:calendar','观察日历'],
+    ['千问出行顾问','在首页打开千问出行顾问，可从当前地图中心开始。选定日期、时间、半径、时长和目标鸟种后，再发送问题。出行清单可离线使用。','creek:trip','打开顾问'],
+    ['千问帖子帮写','选择愿意发送的图文，先核对建议，再写入草稿。不会自动发布。登录后可使用。','so:writeNew','去帮写'],
+    ['鸟鸣选段与波形','在识别中导入录音或现场录音，从图声对照点「试听选段」。波形只表示音量。轻点选约 3 秒，拖划选一段，也可用起止滑块微调或还原选段。先戴耳机再试听。保留选段会保留本机完整录音。只有确认在线识别才发送选中片段。','focus','打开识别'],
+    ['鸟鸣与鸟种对比','在鸟种资料或对比页点「听鸟鸣」，核对来源后按需联网试听。先戴耳机，避免惊扰野鸟。','guide','查鸟种'],
+    ['导出 PDF','阅读自己的手帐，选择保存整本 PDF。导出每一页的静态画面，不包含可播放的录音和视频。','journal','我的手帐'],
+    ['智能成册','在「手帐」新建，选 1 至 6 张照片。拖动排序手柄或用箭头调整顺序，再点「智能成册」。点缩图换主图，点页码看内页。默认离线排版。需要图注时，勾选发送缩图，再生成、核对、采用。最后点保存。','journal','开始做手帐'],
+    ['看图笔记','在「识别」中选择照片，选中目标或手动选框，再点「千问看图笔记」。请先检查要发送的画面，避免带入面孔、车牌或住址。追加笔记不会替你确认鸟种。','focus','去识别'],
+    ['备份如何分卷','我的 → 本机存储 → 本机备份，先更新，再导出 ZIP。大备份会自动分卷，每卷单独选择保存位置。按卷号逐个导入，核对手帐页数、照片和录音后再处理旧设备。若单份素材超过 64 MiB 或单本超过一卷容量，请保留原件。此处不改变微信的导出限制。'],
+    ['安卓换机与并排安装','保留旧应用。在旧应用的「本机存储 → 本机备份」更新备份并导出 ZIP。到新应用的同一位置点「导入存档」，展开手帐列表。同编号默认跳过，需要时可另存副本。核对每页与录音、视频后重启复查。讨论草稿、待处理照片和登录状态需另行处理。','lib:storage','本机存储'],
     ['手帐','左右滑动封面切换手帐。长按后上滑打开分享，松手前下移可取消。下滑确认移入原稿回收站，可在本机存储中恢复。也能直接点分享。','journal','我的手帐'],
     ['编辑画纸','点选照片或文字，在元素栏调整。双指改变大小和角度。点「排版 · AI」预览本机版式。千问只在连接后点生成时接收所选缩图、排版参数和要求。','journal','去手帐'],
     ['千问助手','逐图成页可按顺序选 1 至 4 张照片。已有手帐可在「排版 → 页面助手」中勾选要修改的内容，按需引用另外三页的文字。也能在笔记里问问题或让千问帮写帖子。生成后先核对数量、地点和不确定的鸟种。','ai:open','打开千问助手'],
@@ -294,7 +344,7 @@ const Library=(()=>{
     ['随手记','写笔记时自动保存。可在随手记页面启用悬浮小鸟，按住标题拖动到屏幕边缘即可收起，拖动左下角调整大小。','lib:notes','打开随手记'],
     ['分享笔记','在笔记列表点分享。图片仅包含标题和正文，长文可以分张保存。发帖和消息会先放进草稿，检查文字后再发送。','lib:notes','打开随手记'],
     ['出行清单','选目的地，查找目标鸟种。查看记录可以核对本机观察日期和次数。沿用出行历史时会重新开始准备。','plan','去计划'],
-    ['备份与恢复','进入本机存储可保存一个恢复点。导出的 ZIP 含地点和照片，请妥善保存。','lib:storage','本机存储'],
+    ['备份与恢复','清溪与晨曦分开安装。在旧版的本机备份中导出 ZIP，在新版点导入存档。核对完成前请保留旧版。ZIP 含地点和照片，请妥善保管。','lib:storage','本机存储'],
     ['轻按和长按','长按工具栏图标查看说明，松开不会执行。想减少动效，可在「我的」关闭过渡动画。','user','去设置'],
     ['草稿和存储','请先导出重要手帐。清理分享图片不会删除原记录。','lib:storage','检查空间']
    ].map(([title,body,action,label])=>'<details class="faq"><summary>'+title+'</summary><p>'+body+'</p>'+btn(action,label,'','forward')+'</details>').join('');
@@ -351,6 +401,9 @@ const Library=(()=>{
    case 'compare':pair=[chosen];query='';return go('compare');
    case 'add':if(pair.length<3&&birds[+v]&&!pair.includes(+v))pair.push(+v);query='';break;
    case 'drop':pair=pair.filter(i=>i!==+v);query='';break;
+   case 'day':month=v.slice(0,7);day=v;return go('calendar');
+   case 'ledger':return Ledger.open(records().filter(r=>r.date&&(day?r.date===day:r.date.slice(0,7)===month)),day||month);
+   case 'story':return Studio.fromPeriod(records().filter(r=>r.photo&&r.date&&(day?r.date===day:r.date.slice(0,7)===month)),day||month);
    case 'calendar':month=today();day='';return go('calendar');
    case 'notes':Notebook.filter();return go('notes');
    case 'all':case 'fav':case 'bin':case 'free':Notebook.filter(k);break;
@@ -370,12 +423,12 @@ const Library=(()=>{
    case 'today':month=today();day='';break;
    case 'month':day='';break;
    case 'recordsHere':exactSpecies='';filter='';showOnly=false;go('journal');return Studio.act('records');
-   case 'storage':return go('storage');
+   case 'storage':closeSheet();return go('storage');
    case 'device':{
     const version=(navigator.userAgent.match(/Chrome\/([0-9.]+)/)||[])[1];
-    const info=['羽迹 Android 0.5.18','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
+    const info=['羽迹 Android 0.5.40','窗口 '+innerWidth+' × '+innerHeight,'像素比 '+devicePixelRatio,
      'WebView '+(version||'未知'),data.dark?'深色模式':'浅色模式',Motion.less()?'减少动效':'标准动效'].join(' · ');
-    sheet('设备与版本','可将下方信息复制给开发者。不会自动发送。','<p id="screen-info">'+esc(info)+'</p>'+btn('lib:copyDevice','复制设备信息','primary top'));return;
+    sheet('设备与版本','可将下方信息复制给开发者。不会自动发送。','<p id="screen-info">'+esc(info)+'</p>'+btn('lib:copyDevice','复制设备信息','primary top')+btn('fs:device','设备与权限','secondary top'));return;
    }
    case 'copyDevice':if(native.copyText)native.copyText($('#screen-info').textContent);else toast('当前无法复制');return;
    case 'help':return go('help');
@@ -384,5 +437,5 @@ const Library=(()=>{
   }
   render();
  }
- return {calendar,birdList,enterList,compare,storage,help,act,bind};
+ return {comparePicked,week,calendar,birdList,enterList,compare,storage,help,act,bind};
 })();

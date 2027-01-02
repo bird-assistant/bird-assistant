@@ -36,6 +36,7 @@
     "journal/repair/index": "repairChoices",
     "field/sync/index": "syncPopulated",
     "pages/home/index": "mapBHome",
+    "personal/transfer/index": "personalTransfer",
     "personal/settings/index": "personalSettings",
     "field/forum-repair/index": "forumRepairChosen",
     "encounter/repair/index": "recoverPlan",

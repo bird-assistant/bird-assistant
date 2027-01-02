@@ -1,0 +1,101 @@
+"""The closing page has a manual path and an explicit text-only writing contract."""
+import os
+from playwright.sync_api import sync_playwright
+from field_ui import FieldUI
+from field_samples import seed, account
+from writing_fixture import bridge
+
+
+def check(b,w,h):
+    ui=FieldUI(b,'closing',w,h)
+    p,tap,ev,shot=ui.page,ui.tap,ui.ev,ui.shot
+    ev(seed)
+    ev(account)
+    ev("go('user',true)")
+    tap('so:account')
+    tap('so:auth,pair')
+    p.fill('#pairCode','A3CD EFGH JKLM')
+    tap('so:pair')
+    p.wait_for_selector('#pairCode',state='detached')
+    assert ev('!!SocialUI.own()')
+    ev(bridge)
+    ev("""()=>{go('focus',true);window.untouched=JSON.stringify(data.books);
+      Ledger.open(['灰鹡鸰','普通翠鸟','暗绿绣眼鸟','白头鹎','白鹭','斑嘴鸭'].map((name,i)=>({
+      ...fresh(),name,id:'PRIVATE-ID'+i,photo:'mandarin-water.jpg',place:'PRIVATE-LAND',
+      note:'PRIVATE-NOTE',point:[39.9,115.2],quantity:i+1})), '2026-09-22')}""")
+    p.wait_for_selector('.ledger-proof canvas')
+    p.fill('#ledger-title','PRIVATE-TITLE')
+    tap('ledger:closing')
+    p.fill('#ledger-note','原文')
+    p.click('.ledger-ai summary')
+    p.fill('#ledger-brief','白鹭 5 只')
+    assert ev('sent.length===0')
+    ev("window.wait=350")
+    tap('ledger:send')
+    ev("back()")
+    p.wait_for_timeout(405)
+    assert ev("!$('.ledger-proposal')&&FieldPages.current().ledger.note===''")
+    tap('ledger:exit')
+    tap('ledger:stay')
+    tap('ledger:save')
+    assert ev("$('#ledger-note').value==='原文'")
+    p.click('.ledger-ai summary')
+    p.fill('#ledger-brief','白鹭 5 只')
+    ev("window.wait=300;window.originalMember=SocialUI.memberId")
+    tap('ledger:send')
+    ev("SocialUI.memberId=()=> 'other';void 0")
+    p.wait_for_selector('[data-act="ledger:send"]:enabled')
+    assert ev("!$('.ledger-proposal button')&&$('#ledger-note').value==='原文'")
+    ev("SocialUI.memberId=originalMember")
+    tap('ledger:send')
+    ev("online=false")
+    p.wait_for_selector('[data-act="ledger:send"]:enabled')
+    assert ev("!$('.ledger-proposal button')&&$('#ledger-note').value==='原文'")
+    ev("online=true;window.wait=0;window.bad=true")
+    tap('ledger:send')
+    p.wait_for_selector('[data-act="ledger:send"]:enabled')
+    assert ev("$('#ledger-note').value==='原文'&&!$('.ledger-proposal button')")
+    ev("window.bad=false")
+    tap('ledger:send')
+    p.wait_for_selector('.ledger-proposal button')
+    assert ev("""()=>sent.length===5&&sent.every(s=>!s.images.length&&s.prompt.includes('白鹭 5 只')&&
+           !/PRIVATE|2026-09-22|普通翠鸟|暗绿绣眼鸟|mandarin-water/.test(JSON.stringify(s)))&&$('#ledger-note').value==='原文'""")
+    shot('review')
+    p.click('.ledger-proposal button')
+    p.fill('#ledger-note','湖边的白鹭低头。今天的收获，是重新学会在一棵树下等待。')
+    tap('ledger:apply')
+    p.wait_for_selector('[data-act="ledger:save"]:enabled')
+    p.fill('#ledger-title','浅滩来信')
+    p.wait_for_selector('[data-act="ledger:save"]:enabled')
+    shot('last')
+    assert ev("""()=>{const g=FieldPages.current().ledger;
+       return g.book.pages.length===2&&g.pos===1&&JSON.stringify(g.book.pages[1]).includes('重新学会')
+        &&JSON.stringify(data.books)===untouched}""")
+    tap('ledger:closing')
+    tap('ledger:remove')
+    p.wait_for_selector('[data-act="ledger:save"]:enabled')
+    assert ev("FieldPages.current().ledger.book.pages.length===1")
+    ev("online=false")
+    tap('ledger:closing')
+    p.fill('#ledger-note','这次就自己写。')
+    p.click('.ledger-ai summary')
+    tap('ledger:send')
+    assert ev("sent.length===5&&$('#ledger-note').value==='这次就自己写。'")
+    tap('ledger:apply')
+    p.wait_for_selector('[data-act="ledger:save"]:enabled')
+    tap('ledger:save')
+    assert ev("page==='studio'&&data.books[0].pages.length===2&&JSON.stringify(data.books[0]).includes('自己写')")
+    ev("Studio.finish();go('user',true);Ledger.open([{name:'翠鸟'}],'2026-12-31')")
+    p.fill('#ledger-title','新书名')
+    ev('back()')
+    tap('ledger:discard')
+    assert ev("!FieldPages.active()&&data.books.length===1")
+    ui.close()
+
+
+with sync_playwright() as pw:
+    b=pw.chromium.launch(executable_path=os.environ['CHROME'],args=['--no-sandbox'])
+    for size in [(393,852),(320,568),(812,375)]:
+        check(b,*size)
+    b.close()
+    print('Ledger closing letter, selective text payload, delayed and malformed reply, offline manual page passed')

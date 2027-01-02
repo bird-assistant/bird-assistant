@@ -48,6 +48,8 @@ with sync_playwright() as p:
         click('home')
         click('focus');shot('focus')
         click('photo:mandarin-water');shot('result')
+        assert page.locator('.rec-weak summary').is_visible()
+        page.locator('.rec-weak summary').click()
         click('pick:166')
         page.fill('#place','水木清华')
         page.fill('#note','冬天的湖面上，还有一对鸳鸯。 <div> test')

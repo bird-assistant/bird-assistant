@@ -25,10 +25,13 @@ const Typing=(()=>{
  function reveal(){
   const el=document.activeElement;
   if(!accepts(el)||!el.isConnected)return;
-  const rect=el.getBoundingClientRect(),box=el.closest('.writing-content,.plan-options,.sheet,.memo-content,.send-box,.reply-dock,.field-scroll');
+  const rect=el.getBoundingClientRect();
+  let box=el.closest('.writing-content,.plan-options,.sheet,.memo-content,.send-box,.reply-dock,.field-scroll');
+  if(box&&box.matches('.writing-content,.plan-options')&&getComputedStyle(box).overflowY==='visible')box=box.closest('.writing,.sheet');
   const head=document.querySelector('#root>header,#root>.bar'),sticky=head&&getComputedStyle(head).position==='sticky';
   const limit=box?box.getBoundingClientRect():null,offset=vv?vv.offsetTop:0;
-  const fixed=box&&box.querySelector('.tool-heading');
+  const heading=box&&box.querySelector('.account-panel>#sheetTitle');
+  const fixed=heading&&getComputedStyle(heading).position==='sticky'?heading:box&&box.querySelector('.tool-heading,.writing-top');
   const y0=Math.max(offset,fixed?fixed.getBoundingClientRect().bottom:limit?limit.top:sticky?head.getBoundingClientRect().bottom:0)+9;
   const y1=Math.min(height()+offset,limit?limit.bottom:innerHeight)-9;
   if(rect.top>=y0-1&&rect.bottom<=y1+1||rect.height>y1-y0)return;
@@ -159,6 +162,12 @@ const PhotoLayout=(()=>{
   const counter=g.querySelector('.picture-step>span');
   if(counter)counter.textContent=(i+1)+' / '+len;
   g.querySelectorAll('.photo-by').forEach((node,n)=>node.hidden=n!==i);
+  const choices=g.querySelector('.guide-choices');
+  if(choices){
+   Array.from(choices.children).forEach((node,n)=>node.setAttribute('aria-pressed',String(i===n)));
+   const tile=choices.children[i],left=tile.offsetLeft,right=left+tile.offsetWidth;
+   choices.scrollLeft=Math.min(left,Math.max(choices.scrollLeft,right-choices.clientWidth));
+  }
   Array.from(slides).forEach((node,n)=>{
    node.setAttribute('aria-hidden',n!==i);
    node.querySelectorAll('button').forEach(b=>b.tabIndex=i===n?0:-1);
@@ -168,7 +177,7 @@ const PhotoLayout=(()=>{
   const w=strip.clientWidth;
   if(!w)return;
   const guide=strip.classList.contains('guide-film'),g=strip.parentNode;
-  const h=guide?Math.min(485,strip.closest('.field-scroll').clientHeight*.43):Math.min(630,innerHeight*.61);
+  const h=guide?Math.min(485,(strip.closest('.field-scroll')||document.documentElement).clientHeight*.43):Math.min(630,innerHeight*.61);
   const resized=strip.measuredWidth!==w;
   strip.measuredWidth=w;
   const oldSizes=strip.sizes||[];
@@ -212,10 +221,10 @@ const PhotoLayout=(()=>{
   strip.removeAttribute('aria-busy');
   job.counter.textContent=(strip.index+1)+' / '+strip.children.length;
  }
- function step(g,by){
+ function step(g,by,index){
   const strip=g.querySelector('.guide-film,.album-strip');
   const n=strip.children.length,base=strip.pendingImage?strip.pendingImage.index:strip.index;
-  const i=(base+n+by)%n;
+  const i=index==null?(base+n+by)%n:index;
   cancelPending(strip);
   if(i===strip.index)return;
   const image=strip.children[i].querySelector('.guide-frame img,.front-photo img');
@@ -287,7 +296,7 @@ const PhotoLayout=(()=>{
  }
  document.addEventListener('keydown',e=>{
   if(e.defaultPrevented||e.isComposing||e.keyCode===229||e.altKey||e.ctrlKey||e.metaKey)return;
-  if($('#framer'))return; // Framing owns a separate nested tab order.
+  if($('#framer')||document.body.classList.contains('writing-open'))return; // Nested editors own their tab order.
   const panel=dialog();
   if(e.key==='Tab')usingKeys=true;
   if(!panel)return;
@@ -307,7 +316,7 @@ const PhotoLayout=(()=>{
   if(panel){
    panel.setAttribute('aria-modal','true');
    if(el&&el.matches('button,summary')&&!overlay.contains(el)&&!$('#framer'))opener=el;
-   if(usingKeys&&!panel.contains(el)&&!$('#framer')){
+   if(usingKeys&&!panel.contains(el)&&!$('#framer')&&!document.body.classList.contains('writing-open')){
     panel.tabIndex=-1;panel.focus({preventScroll:true});
    }
   }else{

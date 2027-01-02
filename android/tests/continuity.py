@@ -37,6 +37,8 @@ with sync_playwright() as pw:
     tap('memo:close')
     assert ev("data.memos.length===3&&data.memos.some(n=>n.body==='新版本')&&data.memos.some(n=>n.body==='新的笔记草稿')")
     ev("""()=>{go('home',true);act('focus');receive("photo",JSON.stringify({photo:'mandarin-water.jpg',width:1200,height:900,ranks:[[166,188],[107,21],[567,5]]}))}""")
+    assert p.locator('.rec-weak summary').is_visible()
+    p.locator('.rec-weak summary').click()
     tap('lib:shortlist')
     assert p.locator('.compare-card').count()==3
     assert p.locator('.compare-photo img').get_attribute('src')=='mandarin-water.jpg'

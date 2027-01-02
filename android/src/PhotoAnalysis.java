@@ -14,8 +14,7 @@ final class PhotoAnalysis {
 
     private Object rank(AssetManager assets,Bitmap image,BirdBoxes.Box box){
         try{
-            return box==null?model.rank(assets,image):
-                model.rank(assets,image,box.crop(image.getWidth(),image.getHeight()));
+            return model.still(assets,image,box==null?null:box.crop(image.getWidth(),image.getHeight()));
         }catch(Exception|LinkageError|OutOfMemoryError e){
             model.close();
             return JSONObject.NULL; // An empty array means the network ran but made no suggestion.

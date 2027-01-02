@@ -31,3 +31,25 @@ button{min-height:44px!important;min-width:44px!important}
 
 .local-backup .backup-card>.backup-status,.local-backup .backup-card>.note,.local-backup .backup-card>.spaced{margin-top:12px}
 .local-backup .backup-card>.backup-status{line-height:1.65;padding:12px}
+
+.local-backup .transfer-intro{padding:20px;border-radius:18px;background:radial-gradient(ellipse at 80% 12%,#376454,#143c33 78%);color:#f4f6e9;line-height:1.65;font-size:13px}
+.local-backup .transfer-title{font-size:23px;font-weight:600;margin:6px 0 8px}
+.local-backup .transfer-tag{color:#e8cd92;letter-spacing:1px;font-size:12px}
+.local-backup .transfer-note{margin-top:10px;color:#c5ddd2;font-size:12px}
+.local-backup .book-thumb{height:42px;width:32px;flex:none;margin-right:10px}
+.local-backup .book-no{background:var(--ui-surface);color:var(--ui-accent);border-left:2px solid #bd9e69;line-height:42px;text-align:center;border-radius:2px 5px 5px 2px}
+.local-backup .book-meta{min-width:0;flex:1;line-height:20px;text-align:left}
+.local-backup .book-meta>view{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.local-backup .book-meta>view+view{font-size:11px;color:var(--ui-muted);letter-spacing:0}
+.local-backup .desk-lead,.local-backup .archive-item{margin-top:18px;padding-top:16px;border-top:1px solid var(--ui-line);font-size:15px;font-weight:600;word-break:break-all}
+.local-backup .archive-item{font-weight:400;font-size:14px}
+.local-backup progress{margin-top:12px}
+.page.local-backup .backup-card>button.wide{display:flex;align-items:center;justify-content:center;min-height:46px;line-height:1.5;padding:10px;font-size:14px}
+.page.local-backup .backup-card>button.quiet.wide{background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#dae7de);color:var(--ui-accent,#295746)}
+.page.local-backup .backup-heading{align-items:center;flex-wrap:wrap;gap:4px 12px}
+.page.local-backup .backup-explanation{padding:10px 12px;border-left:3px solid #c6984b;border-radius:2px 12px 12px 2px;background:rgba(206,158,75,.10)}
+/* These three shortcuts lead to related backup collections. */
+.page.local-backup>button.backup-reading-entry{display:flex;width:100%;min-height:46px;justify-content:flex-start;align-items:center;padding:10px 12px;margin:9px 0 0;background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#dae7de);color:var(--ui-ink,#274437);text-align:left;white-space:normal}
+.page.local-backup>button.backup-reading-entry::after{display:none}
+.page.local-backup>.tiny+button.backup-reading-entry{margin-top:16px}
+.page.local-backup>button.quiet.wide.spaced+.tiny{margin:8px 2px 0;color:var(--ui-muted,#50675a);line-height:1.65}

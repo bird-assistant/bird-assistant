@@ -18,7 +18,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-filters button:first-child{background:var(--action);color:white;border-radius:12px}
 .atlas-filters svg{margin-left:4px;transform:rotate(90deg)}
 .atlas-tools{bottom:calc(var(--geo-end) + 45px);right:calc(var(--geo-side) + 10px);border-radius:16px;display:flex;flex-direction:column}
-.atlas-tools button{width:46px;min-height:45px;padding:10px}
+.atlas-tools button{border:0;border-radius:0;width:46px;min-height:45px;padding:10px}
 .atlas-tools img{width:21px;height:21px;object-fit:contain}
 .dark .atlas-tools img{filter:brightness(0) invert(.86)}
 .atlas-tools button+button{border-radius:0;border-top:1px solid var(--line)}
@@ -112,7 +112,6 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-tools{right:calc(var(--geo-side) + 12px);background:var(--paper);align-items:center;border-radius:22px}
 .atlas-tools .find-clue{font-size:11px;padding:4px;flex-direction:column}
 .atlas-tools .find-clue span{margin:1px 0 0}
-.atlas-tools .round{border:none;border-top:1px solid var(--line)}
 .atlas-dock{background:var(--paper);border-radius:22px 22px 0 0}
 .dock-grip:before{width:44px;height:5px;left:calc(50% - 22px)}
 .dock-grip{min-height:49px;font-size:18px}
@@ -222,7 +221,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .dock-row .trip-short svg+span{margin-left:4px}
 .dock-row .round{flex:none;color:var(--green);margin:0 -4px;padding:7px;width:44px;min-width:44px}
 .atlas-dock .atlas-list{overflow-anchor:none;flex:1;min-height:64px}
-.atlas-dock[data-open="2"]{height:53%;padding-bottom:6px}
+.atlas-dock[data-open="2"]{padding-bottom:6px}
 .atlas .atlas-dock[data-open="2"] .dock-grip,.atlas .atlas-dock[data-open="0"] .dock-grip{flex-direction:column;align-items:flex-start;justify-content:center}
 .atlas-dock:not([data-open="1"]) .dock-grip small{margin:1px 0 0;font-size:11px;max-width:100%}
 .atlas-list.updating .atlas-item.out-of-area{opacity:.54}
@@ -255,7 +254,7 @@ main#root[data-page=map]{padding:0;max-width:none}
 .pin-drop>div:last-child{display:flex;align-items:center;position:absolute;bottom:17px;left:50%;transform:translateX(-50%);border-radius:24px;padding:5px;background:var(--paper);white-space:nowrap;box-shadow:0 4px 18px #03271929}
 .pin-drop b{margin:0 10px;font-size:13px}
 .pin-drop button:last-child{background:var(--action);color:#fff}
-.taxon-results{position:absolute;left:12px;top:calc(var(--geo-top) - 5px);right:calc(var(--geo-side) + 12px);z-index:5;max-height:calc(100% - var(--geo-top) - 8px);background:var(--paper);box-shadow:0 7px 22px #10291b35;padding:0 13px 12px;overflow:auto;border-radius:16px;overscroll-behavior:contain}
+.taxon-results{position:absolute;left:12px;top:calc(var(--geo-top) - 5px);right:calc(var(--geo-side) + 12px);z-index:5;max-height:calc(100% - var(--geo-top) - 8px);overscroll-behavior:contain;background:var(--paper);box-shadow:0 7px 22px #10291b35;padding:0 13px 12px;overflow:auto;border-radius:16px;overscroll-behavior:contain}
 .taxon-results .between{position:sticky;top:0;background:var(--paper);z-index:1}
 .taxon-results .cell{padding:8px 1px;min-height:56px}
 .tax-on{color:var(--green)}
@@ -282,12 +281,13 @@ main#root[data-page=map]{padding:0;max-width:none}
 .atlas-dates label{min-width:0;margin:0;line-height:1.6;color:var(--sub);font-size:14px}
 .atlas-dates input{font-size:14px;min-width:0;max-width:100%;padding:7px 5px;margin-top:4px}
 @media(max-width:355px){.atlas-dates{grid-template-columns:1fr}.atlas-dates input{min-height:44px}}
-/* Let the list shrink below its cap. Keep the side inspector and the
-   route planner's separate drag surface independent of the map drawer. */
+/* Fit bottom drawers to the result count. Wide, non-overlapping side panes
+   remain independent of the map. */
 @media(max-width:759px) and (min-height:481px),(max-width:559px){
- .atlas .atlas-dock.record-drawer[data-open="2"]{height:auto;max-height:53%}
- .atlas .record-drawer[data-open="2"] .atlas-list{flex:0 1 auto;min-height:0}
- .atlas .record-drawer .atlas-foot:empty{display:none}
+ .atlas .atlas-dock[data-open="2"]{height:auto;max-height:53%;min-height:56px}
+ .atlas.seeking .atlas-dock.bf-dock[data-open="2"]{max-height:46%}
+ .atlas .atlas-dock[data-open="2"] .atlas-list{flex:0 1 auto;min-height:0}
+ .atlas .atlas-dock .atlas-foot:empty{display:none}
  .atlas .record-drawer .no-sites{margin:0;min-height:54px;display:flex;align-items:center;justify-content:center}
 }
 @media(max-width:559px) and (max-height:665px){

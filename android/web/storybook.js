@@ -5,11 +5,11 @@ const StoryBook=(()=>{
  const P=PaperKit;
  const photos=d=>d.elements.filter(e=>e.type==='photo');
  const heading=d=>P.journalHeading(d);
- function page(asset,name,body,ratio,style){
+ function page(asset,name,body,ratio,style,look={},preferred='auto'){
   const leaf=P.makeJournal([{...asset,label:''}],name,ratio,style);
   leaf.elements=leaf.elements.filter(e=>!e.photoId);
   const first=P.copy(leaf);
-  if(!P.composePage(first,{},true))throw Error('无法排入这张照片，请调整画幅。');
+  if(!P.composePage(first,look,true))throw Error('无法排入这张照片，请调整画幅。');
   const h=heading(first);
   h.text=body;h.maxLines=0;
   let best,score=-1;
@@ -17,20 +17,28 @@ const StoryBook=(()=>{
   // photo aspect and rotated print bounds into account.
   for(const layout of [undefined,'side','stack']){
    const d=P.copy(first);
-   if(!P.composePage(d,{layout,creation:true}))continue;
+   if(!P.composePage(d,{...look,layout,creation:true}))continue;
    const p=photos(d)[0],t=heading(d),rad=Math.abs(p.rotation*Math.PI/180);
    const dx=(p.w*Math.cos(rad)+p.h*Math.sin(rad))/2,dy=(p.h*Math.cos(rad)+p.w*Math.sin(rad))/2;
    const cx=p.x+p.w/2,cy=p.y+p.h/2;
    if(cx-dx<0||cx+dx>d.width||cy-dy<0||cy+dy>d.height||P.textLayout(t,d).overflow||
      (cx+dx>t.x&&cx-dx<t.x+t.w&&cy+dy>t.y&&cy-dy<t.y+t.h))continue;
-   if(p.w*p.h>score){best=d;score=p.w*p.h;}
+   // When adding prose, rank usable photo area after aspect fitting.
+   // Keep the empty starter layout identical so untouched older books
+   // still match the edit-protection check in canExpand.
+   const source=p.iw>0&&p.ih>0?p.iw/p.ih:p.w/p.h;
+   const fit=Math.min(source*p.h/p.w,p.w/(p.h*source));
+   const area=p.w*p.h*(body.trim()?(.25+.75*fit):1);
+   const side=p.x>=t.x+t.w-1;
+   if(preferred==='side'&&!side||preferred==='stack'&&side)continue;
+   if(area>score){best=d;score=area;}
   }
   if(!best)throw Error('内页文字放不下，请缩短这一页的文字或更换画幅。');
   return P.journalPages(best)[0];
  }
- function build(cover,assets,title,ratio,style){
+ function build(cover,assets,title,ratio,style,look={}){
   const pages=P.journalPages(cover);
-  for(const item of assets)pages.push(page(item,item.label||title,'',ratio,style));
+  for(const item of assets)pages.push(page(item,item.label||title,item.body||'',ratio,style,look));
   return {...cover,version:2,pages,coverPageId:pages[0].id,activePageId:pages[0].id};
  }
  function canExpand(book,leaf){
@@ -83,5 +91,5 @@ const StoryBook=(()=>{
   const next={...book,version:2,pages,coverPageId:pages[0].id,activePageId:pages[0].id};
   return {next,changed};
  }
- return {build,canExpand,expand};
+ return {page,build,canExpand,expand};
 })();

@@ -72,7 +72,7 @@ const Flock=(()=>{
  }
  const hint=t=>'<p class="fl-hint">'+esc(t)+'</p>';
  function person(r,detail='',actions='',goTo='info'){
-  const name=r.name||r.nickname,id=r.id;
+  const id=r.id,name=alias(id)||r.name||r.nickname;
   const inner=Portraits.face(r,name,groupOK(id))+'<span class="fl-text"><b>'+esc(name)+'</b><small>'+esc(detail||(r.handle?'@'+r.handle:r.bio))+'</small></span>';
   return '<div class="fl-row">'+(goTo?'<button data-act="fl:'+goTo+','+esc(id)+'">'+inner+(actions?'':icon('right',16))+'</button>':'<div>'+inner+'</div>')+actions+'</div>';
  }
@@ -163,9 +163,28 @@ const Flock=(()=>{
   if(v.kind==='blocks')return title+(v.list.items.map(r=>person(r,'',btn('fl:ask,unblock,'+r.id,'解除',''),null)).join('')||hint('暂无屏蔽的鸟友'));
   return title+collection('收到的回复',v.list.items.map(post).join('')||hint('暂无回复'))+collection('鸟种鉴定',(v.list.identifications||[]).map(post).join(''));
  }
+ function alias(id){
+  const current=member();
+  return current&&id?(data.roomLabels||[]).find(row=>row.owner===current&&row.id===id)?.name||'':'';
+ }
+ function labelRoom(){
+  const s=v,id=s.id,owner=member();
+  if(!idOK(id)&&!groupOK(id))return;
+  sheet(s.room?'本机群聊备注':'鸟友备注','只在本机当前鸟友号的会话和联系人列表中显示。留空恢复原名。',
+   '<input id="reed-label" maxlength="30" aria-label="本机备注" value="'+esc(alias(id))+'"><button class="primary top" id="reed-name">保存备注</button>');
+  $('#reed-name').onclick=()=>{
+   if(v!==s||member()!==owner)return closeSheet();
+   const name=$('#reed-label').value.trim(),roomLabels=(data.roomLabels||[]).filter(row=>row.id!==id||row.owner!==owner);
+   if(name&&roomLabels.length>=500)return toast('本机备注已满，请先移除其他备注。');
+   if(name)roomLabels.push({owner,id,name});
+   if(patch({roomLabels})){closeSheet();render(scrollY);toast(name?'已保存本机备注':'已恢复原名');}
+  };
+ }
  function settings(){
   const s=v,g=s.room,own=g&&g.owner===member();
   sheet(g?g.name:s.card.profile.nickname,'',
+   row('fl:label',g?'本机群聊备注':'鸟友备注',alias(s.id)||'仅当前账号和设备可见','edit')+
+   (native.copyText?row('fl:copyId',g?'复制群聊编号':'复制鸟友编号',s.id,'user'):'')+
    (g?(own?row('fl:rename','修改群名','','edit')+row('fl:avatar','更换群头像','裁剪后同步给群成员','image'):row('fl:ask,membership,'+s.id+',leave','退出群聊','','group')):
     (s.card.relationship==='friends'?row('fl:ask,friend,'+s.id+',remove','解除鸟友关系','','user'):'')+row('fl:ask,block,'+s.id,'屏蔽这位鸟友','','lock'))+
     '<div id="fl-mute"></div>');
@@ -198,6 +217,28 @@ const Flock=(()=>{
     '<p>兴趣标签 · 最多 3 项</p>'+choices('tag',['湿地观鸟','林间漫步','城市观鸟','鸟类摄影','手帐记录','观鸟新手'].map(x=>[x,x]),l.tags)+
     (candidates.length?'<p>精选作品 · 最多 3 篇</p>'+choices('work',candidates.map(x=>[x.id,x.title||'鸟友作品']),l.works):'')+btn('fl:do,showcase','保存并公开','primary top'));
   const el=$('#fl-cover');
+  const work=Array.from(overlay.querySelectorAll('input[name=work]'));
+  if(work.length){
+   const sort=document.createElement('div');sort.id='reed-order';
+   work[0].closest('.fl-choices').after(sort);
+   let order=l.works.filter(id=>work.some(n=>n.value===id));
+   function show(){
+    sort.innerHTML=order.map((id,i)=>'<div class="reed-order"><span>'+(i+1)+' · '+esc(candidates.find(c=>c.id===id).title||'鸟友作品')+'</span>'+
+     (i?'<button data-up="'+i+'">上移</button>':'')+(i+1<order.length?'<button data-down="'+i+'">下移</button>':'')+'</div>').join('');
+    sort.keys=order.slice();
+   }
+   sort.onclick=e=>{
+    const button=e.target.closest('button');if(!button)return;
+    const i=Number(button.dataset.up||button.dataset.down),j=i+(button.dataset.up?-1:1);
+    [order[i],order[j]]=[order[j],order[i]];show();
+   };
+   work.forEach(n=>n.onchange=()=>{
+    order=order.filter(id=>id!==n.value);
+    if(n.checked&&order.length===3){n.checked=false;return toast('最多选择 3 篇作品');}
+    if(n.checked)order.push(n.value);show();
+   });
+   show();
+  }
   el.onchange=()=>{
    const item=[...(c.coverPresets||[]),...candidates].find(x=>x.id===el.value);
    $('.fl-preview').src=pathImage(item?item.image:b.coverImage)||$('.fl-banner img').src;
@@ -218,7 +259,7 @@ const Flock=(()=>{
   }
   payload.status=$('#fl-status').value;
   const selected=name=>Array.from(overlay.querySelectorAll('input[name="'+name+'"]:checked'),n=>n.value);
-  payload.tags=selected('tag');payload.works=selected('work');
+  payload.tags=selected('tag');payload.works=$('#reed-order')?$('#reed-order').keys.slice():selected('work');
   return payload;
  }
  async function submit(kind,id,action){
@@ -272,6 +313,8 @@ const Flock=(()=>{
   if(k==='reload')return load();
   if(k==='tab'){v.tab=a;v.token++;v.finding=false;return render();}
   if(k==='chat')return SocialUI.visit(v.room?{id:v.id,name:v.room.name,group:true}:{id:v.id,name:v.card.profile.nickname,group:false});
+  if(k==='label'&&v)return labelRoom();
+  if(k==='copyId'&&v&&native.copyText)return native.copyText(v.id);
   if(k==='settings')return settings();
   if(k==='new'||k==='rename')return nameRoom(k==='rename');
   if(k==='edit')return edit();
@@ -305,5 +348,5 @@ const Flock=(()=>{
   if(k==='post'&&/^post_[a-f0-9]{32}$/.test(a))return SocialUI.visitPost(a);
   if(k==='post')toast('请先返回讨论列表再打开其他帖子');
  }
- return {screen,act,clear,links,count,byline,back,bind};
+ return {alias,screen,act,clear,links,count,byline,back,bind};
 })();

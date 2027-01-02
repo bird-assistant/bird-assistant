@@ -36,7 +36,7 @@ def check(p,w,h,dark):
     p.on('pageerror',lambda e:err.append(str(e)))
     p.set_default_timeout(4000)
     p.goto('https://appassets.androidplatform.net/index.html')
-    p.wait_for_selector('.hero')
+    p.wait_for_selector('.hero',timeout=15000)
     ev=p.evaluate
     if dark:ev('patch({dark:true});render()')
     ev(bridge)
@@ -49,12 +49,21 @@ def check(p,w,h,dark):
         assert ev("document.documentElement.scrollWidth<=innerWidth+1")
         p.screenshot(path=out/f'{w}-{n}.png')
     hit('geo:expand');shot('list')
-    hit('geo:record,1');shot('record')
+    def inspect():
+        if w>=760 or (w>=600 and w>h):return
+        assert ev('''()=>{
+            const f=FieldPages.current(),pane=f.el.firstChild.getBoundingClientRect();
+            return pane.height<=innerHeight*.72+1 && Math.abs(innerHeight-pane.bottom)<=1 &&
+                   f.body.clientHeight>0 && f.el.scrollHeight<=f.el.clientHeight+1;
+        }'''),(w,h)
+    hit('geo:record,1');shot('record');inspect()
     hit('fp:guide');shot('bird')
+    assert ev("FieldPages.current().el.matches('.species-page') && FieldPages.current().el.firstChild.clientHeight===innerHeight")
+    assert ev("document.querySelector('.field-screen.inspector').hidden")
     hit('fp:tab,1');shot('places')
     assert p.locator('[data-act="fp:place,1"]').count()
     hit('fp:tab,2');shot('related')
-    hit('fp:back');hit('fp:back')
+    hit('fp:back');p.wait_for_timeout(330);inspect();hit('fp:back')
     assert ev("$('.atlas-dock').dataset.open==='2'")
     hit('geo:preview');p.wait_for_timeout(300)
     if not p.locator('[data-act="geo:finder"]:visible').count():hit('geo:layers')

@@ -45,7 +45,7 @@ def run(browser,w,h):
         page.wait_for_timeout(340)
         assert ev("document.documentElement.scrollWidth<=innerWidth")
         page.screenshot(path=out/f'{w}-{label}.png')
-    def pan():
+    def pan(blocked=False):
         # Touch within the exposed map, clear of both the pins and the toolbar.
         ev("window.earlier=recent()")
         x=min(w*.38,166)
@@ -56,7 +56,11 @@ def run(browser,w,h):
                 touchPoints=[{'x':x-11*i,'y':y}]))
         t.send('Input.dispatchTouchEvent',dict(type='touchEnd',touchPoints=[]))
         t.detach()
-        page.wait_for_function("()=>recent().id!==earlier.id")
+        if blocked:
+            page.wait_for_timeout(400)
+            assert ev('recent().id===earlier.id'), 'gesture moved a map behind its drawer'
+        else:
+            page.wait_for_function("()=>recent().id!==earlier.id")
     tap('tiles');tap('enable');page.wait_for_function('()=>!!recent()')
     assert '正在读取' in page.locator('.no-sites').inner_text()
     ev("reply('鸳鸯',3)")
@@ -70,19 +74,29 @@ def run(browser,w,h):
     tap('list');page.wait_for_timeout(300)
     tap('focus,0');page.wait_for_timeout(480)
     assert '已锁定' in page.locator('.view-total').inner_text()
+    covered=ev("$('.atlas-dock').offsetWidth >= $('.atlas').clientWidth-1")
+    if covered:
+        pan(blocked=True)
+        assert '已锁定' in page.locator('.view-total').inner_text()
+        tap('preview');page.wait_for_timeout(320)
     pan()
     ev("reply('鸳鸯');reply('迟到的旧数据',4,earlier)")
+    if covered:tap('list')
     shot('one')
     assert '已锁定' not in page.locator('.view-total').inner_text()
     assert page.locator('.atlas-list .atlas-item').count()==1
     assert '鸳鸯' in page.locator('.atlas-list').inner_text()
     assert page.locator('.map-dot').count()==1, 'the map toolbar must leave the centre free'
     if w<760:assert ev("$('.atlas-dock').offsetHeight<190")
+    if covered:tap('preview');page.wait_for_timeout(320)
     pan();ev("reply('',0)")
+    if covered:ev("Atlas.act('list')")
     shot('empty')
     assert not page.locator('.atlas-list .atlas-item').count()
     if w<760:assert ev("$('.atlas-dock').offsetHeight<215")
+    if covered:tap('preview');page.wait_for_timeout(320)
     pan();ev("reply('鸳鸯',18)")
+    if covered:ev("Atlas.act('list')")
     shot('many')
     assert page.locator('.atlas-item').count()==18
     queued=page.locator('.atlas-item [data-thumb]').count()

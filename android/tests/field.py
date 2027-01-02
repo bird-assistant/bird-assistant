@@ -29,9 +29,29 @@ alignment=(here/'alignment.js').read_text()
 reach=(here/'reach.js').read_text()
 errors = []
 rows = []
-expected = set(re.findall(r'(?:^|,)\s*(\w+)(?=[:,])', (fixtures.assets/'app.js').read_text().split('const screens={')[1].split('};')[0]))
+# Bundling renames local variables and joins scripts. Enumerate the source
+# registry, then require each entry to render and report its name in the APK.
+entry = here.parent / "web" / "app.js"
+expected = set(re.findall(r'(?:^|,)\s*(\w+)(?=[:,])', entry.read_text(encoding='utf8').split('const screens={')[1].split('};')[0]))
 check = """() => {
  const issues=[];
+ const center=r=>r.left+r.width/2;
+ const oneRow=(selector,expected)=>{
+   const boxes=[...document.querySelectorAll(selector)].map(e=>e.getBoundingClientRect());
+   if(boxes.length!==expected||boxes.some(b=>Math.abs(b.top-boxes[0].top)>1||
+       Math.abs(b.bottom-boxes[0].bottom)>1))issues.push([selector,'inconsistent row']);
+ };
+ const title=document.querySelector('main>.bar>h2');
+ if(title&&title.offsetWidth&&Math.abs(center(title.getBoundingClientRect())-innerWidth/2)>1)
+   issues.push([page,'title off centre']);
+ if(page==='focus')oneRow('.rec-inputs button',4);
+ if(page==='received')oneRow('.reed-chips button',5);
+ if(page==='composePost')oneRow('.field-prompt button',2);
+ if(page==='notes'){
+   const note=document.querySelector('#memoResults .memo-entry'),tool=document.querySelector('.memo-manage');
+   if(note&&tool&&note.getBoundingClientRect().top-tool.getBoundingClientRect().bottom<4)
+     issues.push([page,'folder action touches first note']);
+ }
  for(const b of document.querySelectorAll('button')){
   const r=b.getBoundingClientRect();
   if(!r.width||b.disabled||b.closest('[hidden],#folio,.leaf-card,.targets,.target-frame'))continue;
@@ -39,7 +59,13 @@ check = """() => {
       !b.innerText.trim()&&!b.title&&!b.querySelector('img[alt]:not([alt=""])'))
    issues.push([b.dataset.act||b.id,'missing button label']);
   if(b.closest('.stream') && b.offsetWidth>=44 && b.offsetHeight>=44)continue;
-  if((r.left < -1 || r.right>innerWidth+1) && !b.closest('.scroller') || b.offsetWidth<44||b.offsetHeight<44)
+  // The gallery's second and later full-size photos live on a horizontal
+  // track. Only that track may extend, never the visible image or the page.
+  const film=b.closest('.guide-film');
+  const parked=film&&b.closest('[aria-hidden=true]')&&b.tabIndex===-1&&
+   film.scrollWidth>film.clientWidth&&getComputedStyle(film).overflowX==='auto'&&
+   film.getBoundingClientRect().left>=-1&&film.getBoundingClientRect().right<=innerWidth+1;
+  if((r.left < -1 || r.right>innerWidth+1) && !parked && !b.closest('.scroller') || b.offsetWidth<44||b.offsetHeight<44)
    issues.push([b.dataset.act||b.textContent.slice(0,8),Math.round(r.x),b.offsetWidth,b.offsetHeight]);
  }
  return {page,width:innerWidth,height:innerHeight,dark:data.dark,overflow:document.documentElement.scrollWidth-innerWidth,issues};
@@ -75,6 +101,15 @@ with sync_playwright() as engine:
             p.goto('https://appassets.androidplatform.net/index.html')
             p.wait_for_selector('.hero')
             ev=p.evaluate
+            # Track browser main-thread stalls between the last two sampled states.
+            # A window can include navigation and intermediates. Never infer phone FPS.
+            ev("""()=>{
+             window.stalls=[];
+             window.guard=new PerformanceObserver(list=>{
+              for(const e of list.getEntries())window.stalls.push(Math.round(e.duration));
+             });
+             guard.observe({entryTypes:['longtask']});
+            }""")
             ev(seed);ev(account)
             if dark:ev('patch({dark:true});render()')
             def press(a):p.locator('[data-act="'+a+'"]').first.click()
@@ -85,6 +120,7 @@ with sync_playwright() as engine:
                 p.wait_for_timeout(370 if w==360 else 190)
                 m=ev(check)
                 m['screen']=name
+                m['long_tasks_ms']=ev('window.stalls.splice(0)')
                 m['alignment']=ev(alignment)
                 m['reach']=ev(reach)
                 if m['reach']['blocked']:

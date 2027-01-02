@@ -395,8 +395,12 @@ def me(request: Request, response: Response):
             (subject, now_ts),
         ).fetchone()[0]
         has_link = bool(
-            db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='android_link'").fetchone()
-            and db.execute("SELECT 1 FROM android_link WHERE subject=?", (subject,)).fetchone()
+            request.app.state.settings.android_link
+            and db.execute(
+                "SELECT 1 FROM android_link WHERE subject=? UNION ALL "
+                "SELECT 1 FROM android_binding WHERE subject=? AND code IS NULL",
+                (subject, subject),
+            ).fetchone()
         )
     return {
         "id": member_id,
@@ -437,7 +441,7 @@ def change_password(body: PasswordChangeRequest, request: Request, response: Res
 
 @router.post("/adopt-wechat")
 def adopt_wechat(body: AdoptWechatRequest, request: Request, response: Response):
-    """Bind an independent username+password credential to an existing WeChat account via its pairing code."""
+    """Use an explicit binding grant to add a username and password to an existing WeChat account."""
     _require_enabled(request)
     if not request.app.state.settings.android_link:
         raise ServiceError("LINK_DISABLED", "连接码迁移暂未开启", 503)
@@ -452,7 +456,7 @@ def adopt_wechat(body: AdoptWechatRequest, request: Request, response: Response)
     with request.app.state.community.transaction() as db:
         db.execute("BEGIN IMMEDIATE")
         link = db.execute(
-            "SELECT subject FROM android_link WHERE code=? AND until>?", (code_hash, now_ts)
+            "SELECT subject FROM android_binding WHERE code=? AND until>?", (code_hash, now_ts)
         ).fetchone()
         if not link:
             raise ServiceError("INVALID_CODE", "连接码无效或已过期", 401)
@@ -463,7 +467,7 @@ def adopt_wechat(body: AdoptWechatRequest, request: Request, response: Response)
             raise ServiceError("USERNAME_TAKEN", "该用户名已被注册", 409)
         if email and db.execute("SELECT 1 FROM native_accounts WHERE email=?", (email,)).fetchone():
             raise ServiceError("EMAIL_TAKEN", "该邮箱已被注册", 409)
-        db.execute("UPDATE android_link SET code=NULL, until=NULL WHERE subject=?", (subject,))
+        db.execute("UPDATE android_binding SET code=NULL, until=NULL WHERE subject=?", (subject,))
         member_id = _ensure_member(db, subject)
         db.execute(
             "INSERT INTO native_accounts VALUES(?,?,?,?,?,?)",

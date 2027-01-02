@@ -9,7 +9,11 @@ import org.json.*;
 /** The private file is only retained after the user explicitly keeps a time range. */
 final class SoundReview extends MediaReview {
     private final SeekBar start,end;
-    private final Button play;
+    private final Button play,reset;
+    private final CallStrip strip;
+    private final TextView traceHint;
+    private int initialA,initialB;
+    private Thread drawing;
     private final CheckBox loop;
     private final AudioManager manager;
     private final AudioFocusRequest focus;
@@ -40,14 +44,34 @@ final class SoundReview extends MediaReview {
         LinearLayout form=new LinearLayout(host);form.setOrientation(LinearLayout.VERTICAL);
         scroll.addView(form);
         layout.addView(scroll,new LinearLayout.LayoutParams(-1,0,1));
-        form.addView(label("起点"));
+        strip=new CallStrip(owner,readonly?null:this::choose);
+        form.addView(strip,new LinearLayout.LayoutParams(-1,dp(104)));
+        traceHint=label(readonly?"所选片段 · 本机音量波形":"轻点波形选约 3 秒，左右拖划选一段");
+        traceHint.setTextSize(14);traceHint.setVisibility(android.view.View.GONE);
+        form.addView(traceHint);
+        if(!readonly)form.addView(label("起点"));
         start=slider("起点",()->adjust(true));form.addView(start);
-        form.addView(label("终点"));
+        if(!readonly)form.addView(label("终点"));
         end=slider("终点",()->adjust(false));form.addView(end);
+        if(readonly){
+            start.setVisibility(android.view.View.GONE);end.setVisibility(android.view.View.GONE);
+        }else{
+            android.content.res.ColorStateList mint=android.content.res.ColorStateList.valueOf(0xff99dfbd);
+            for(SeekBar bar:new SeekBar[]{start,end}){
+                bar.setThumbTintList(mint);bar.setProgressTintList(mint);
+            }
+        }
         form.addView(status);
+        status.setAccessibilityLiveRegion(android.view.View.ACCESSIBILITY_LIVE_REGION_NONE);
         play=button("试听所选片段",v->{if(playing||seeking)pause();else listen();});
         play.setEnabled(false);form.addView(play);
-        loop=new CheckBox(owner);loop.setText("循环试听");loop.setMinHeight(dp(48));form.addView(loop);
+        LinearLayout tools=new LinearLayout(host);
+        loop=new CheckBox(owner);loop.setText("循环试听");loop.setTextColor(Viewfinder.WHITE);
+        loop.setButtonTintList(android.content.res.ColorStateList.valueOf(0xff99dfbd));
+        loop.setMinHeight(dp(48));tools.addView(loop,new LinearLayout.LayoutParams(0,-2,1));
+        reset=button("还原选段",v->choose(initialA,initialB));reset.setEnabled(false);
+        if(!readonly)tools.addView(reset,new LinearLayout.LayoutParams(0,-2,1));
+        form.addView(tools);
         TextView hint=label("确认后在本机保留录音副本和所选范围，不会自动上传。如需在线鸟鸣识别（1–60 秒），可在「图声对照」中手动发起。");
         if(readonly)hint.setText("本机试听 · 原记录保持不变");
         hint.setTextSize(14);form.addView(hint);
@@ -96,7 +120,9 @@ final class SoundReview extends MediaReview {
                 int clampedEnd=to>0?Math.min(duration,Math.max(to,clampedStart+ClipSelection.MIN_AUDIO_MS)):duration;
                 start.setProgress(clampedStart);end.setProgress(clampedEnd);
                 start.setEnabled(!readonly);end.setEnabled(!readonly);play.setEnabled(true);
+                initialA=clampedStart;initialB=clampedEnd;
                 adjust(false);
+                prepareTrace();
             });
             player.setOnSeekCompleteListener(mp->{
                 if(!seeking||closed)return;
@@ -108,11 +134,40 @@ final class SoundReview extends MediaReview {
             player.prepareAsync();
         }catch(Exception e){fail("无法打开录音，请重新选择");}
     }
+    private void prepareTrace(){
+        // Do not wait on decoding before enabling playback. The read-only player
+        // visualizes only the saved excerpt, even if the file is much longer.
+        final int from=readonly?initialA:0,to=readonly?initialB:duration;
+        if(to-from>300000)return;
+        final File source=file;
+        drawing=new Thread(()->{
+            android.os.Process.setThreadPriority(android.os.Process.THREAD_PRIORITY_BACKGROUND);
+            try{
+                CallTrace trace=AudioSegment.preview(source,from,to);
+                if(trace!=null&&!closed)ui.post(()->{
+                    if(closed)return;
+                    strip.show(trace);
+                    traceHint.setVisibility(android.view.View.VISIBLE);
+                });
+            }catch(Exception|OutOfMemoryError ignored){
+                // Unsupported PCM format, busy codec or timeout. Sliders remain usable.
+            }
+        },"field-call-trace");
+        drawing.start();
+    }
+    private void choose(int a,int b){
+        if(closed||!ready||readonly||!ClipSelection.interval(a,b,duration))return;
+        start.setProgress(a);end.setProgress(b);adjust(false);
+    }
     private String range(){return clock(start.getProgress())+" — "+clock(end.getProgress());}
     private void adjust(boolean first){
         pause();
         if(first)start.setProgress(Math.min(start.getProgress(),end.getProgress()-ClipSelection.MIN_AUDIO_MS));
         else end.setProgress(Math.max(end.getProgress(),start.getProgress()+ClipSelection.MIN_AUDIO_MS));
+        int a=start.getProgress(),b=end.getProgress();
+        strip.setRange(a,b);
+        start.setContentDescription("起点 "+clock(a));end.setContentDescription("终点 "+clock(b));
+        reset.setEnabled(a!=initialA||b!=initialB);
         status.setText(range());
         confirm.setEnabled(ClipSelection.interval(start.getProgress(),end.getProgress(),duration));
     }
@@ -131,6 +186,7 @@ final class SoundReview extends MediaReview {
         try{
             int now=player.getCurrentPosition(),left=end.getProgress()-now;
             if(left<=0){complete();return;}
+            strip.playhead(now);
             status.setText(clock(now)+" / "+clock(end.getProgress()));
             ui.postDelayed(tick,Math.min(90,left));
         }catch(IllegalStateException e){fail("录音播放中断");}
@@ -141,6 +197,7 @@ final class SoundReview extends MediaReview {
     @Override void pause(){
         ui.removeCallbacks(tick);
         seeking=false;
+        strip.playhead(-1);
         if(playing){
             try{player.pause();}catch(IllegalStateException ignored){}
         }
@@ -157,6 +214,7 @@ final class SoundReview extends MediaReview {
         }catch(JSONException e){fail("选段未能保存");}
     }
     @Override void release(){
+        if(drawing!=null)drawing.interrupt();
         pause();
         if(player!=null){player.release();player=null;}
         if(importing&&!accepted&&file!=null)file.delete();

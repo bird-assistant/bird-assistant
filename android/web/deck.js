@@ -76,7 +76,15 @@ const Deck=(()=>{
   const host=$('#folio');if(!host)return;
   const demo=!books().length||exampleMode,items=demo?samples():books(),lane=$('#carousel');
   const dots=$('#pager'),prompt=$('#flight'),fog=host.querySelector('.fog');
-  const nodes=new Map();
+  // Reuse at most two recently seen covers on a reverse swipe. Retain
+  // no document or image across saves, account changes or a new mount.
+  const nodes=new Map(),recent=new Map();
+  function detach(i,card){
+   card.remove();nodes.delete(i);
+   if(card.dataset.ready!=='yes')return;
+   recent.set(i,card);
+   if(recent.size>2)recent.delete(recent.keys().next().value);
+  }
   let index=demo?exampleIndex:Math.max(0,items.findIndex(d=>d.id===focus));
   let state,hold,flight,motion,layout,locked=false,disposed=false,rendering=false;
   const valid=()=>!disposed&&host.isConnected;
@@ -129,7 +137,10 @@ const Deck=(()=>{
       Math.max(0,(layout.deckLaneWidth-layout.deckPaperWidth*1.1)/2-18));
      if(gap)card.style.left=parseFloat(card.style.left)+gap*Math.min(1,distance)+'px';
     }
-    card.style.visibility=dist>1.65?'hidden':'';
+    // Let the outgoing page disappear behind the stack before it turns edge-on.
+    const fade=Math.max(0,Math.min(1,(1.47-dist)/.34));
+    if(fade<1)card.style.opacity=String(.9*fade*fade*(3-2*fade));
+    card.style.visibility=fade===0?'hidden':'';
     card.lastChild.style.opacity=Math.min(1,dist)*.26;
    }
    const slots=P.journalDeckDots(index,items.length,delta,layout.deckPitch).filter(t=>t.available&&(delta||t.visible));
@@ -154,14 +165,19 @@ const Deck=(()=>{
      await P.renderJournal(c,d);
      if(valid()&&nodes.get(i)===card)await showPaper(face,c);
      card.dataset.ready='yes';
+     // A newly focused cover wins over offscreen warm-up work.
+     if(valid()&&nodes.get(i)===card&&i===index)await new Promise(ok=>requestAnimationFrame(ok));
     }catch(err){card.dataset.ready='failed';card.querySelector('span').textContent='封面加载失败，点按重试';}
    }
    rendering=false;
   }
   function project(){
    if(demo)exampleIndex=index;else focus=items[index].id;
-   for(const [i,card] of nodes)if(Math.abs(i-index)>2){card.remove();nodes.delete(i);}
+   for(const [i,card] of nodes)if(Math.abs(i-index)>2)detach(i,card);
    for(let i=Math.max(0,index-2);i<=Math.min(items.length-1,index+2);i++){
+    if(recent.has(i)){
+     const saved=recent.get(i);recent.delete(i);lane.appendChild(saved);nodes.set(i,saved);
+    }
     if(!nodes.has(i)){
      const card=document.createElement('div');
      card.className='leaf-card';card.dataset.index=i;
@@ -366,7 +382,7 @@ const Deck=(()=>{
   lane.onpointercancel=reset;
   lane.onlostpointercapture=()=>{if(state)reset();};
   paperTouches(lane);
-  active={reset,step,current:()=>items[index],dispose(){reset();disposed=true;}};
+  active={reset,step,current:()=>items[index],dispose(){reset();disposed=true;recent.clear();}};
   project();
  }
  window.addEventListener('resize',()=>{if(active)active.reset();});

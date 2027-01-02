@@ -102,3 +102,6 @@ h1.received-title{font-size:21px;margin:4px 0 0}
 [data-page=sharedRead] .page-turn>.round{min-width:44px;width:44px;grid-row:1}
 [data-page=sharedRead] [data-act="leaf:next"]{grid-column:3}
 [data-page=sharedRead] .page-turn>.round svg{margin:0}
+
+.gliding-paper{position:relative;overflow:hidden;isolation:isolate}
+.gliding-paper .leaving-paper{position:absolute;top:0;left:0;display:block;pointer-events:none;width:100%;height:100%;object-fit:contain;background:var(--bg);box-shadow:0 0 14px #16272433}

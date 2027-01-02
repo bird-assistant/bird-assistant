@@ -18,7 +18,9 @@
  .walk-shade p{font-size:13px;line-height:1.45;margin-bottom:6px}
 }
 .walk-invite,.walk-heading,.walk-lead>div{display:flex;align-items:center;justify-content:space-between}
-.walk-invite{margin:14px 0 4px;padding:1px 4px 1px 9px;background:var(--pale);border-radius:16px;color:var(--green)}
+.walk-invite{margin:14px 0 4px;padding:1px 4px 1px 9px;background:#d9aa4b20;border:1px solid #ad823537;border-radius:14px;color:#785219}
+.dark .walk-invite{color:#f0cf90}
+.walk-invite button:active{background:#c4943926}
 .walk-invite button{font-size:14px;min-height:44px;flex-shrink:0}
 .walk-invite button:first-child{flex:1;justify-content:flex-start;text-align:left;padding:4px 6px}
 .walk-start{margin:12px 0 22px}

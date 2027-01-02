@@ -10,12 +10,29 @@ const SharedPages=(()=>{
   const size=pages(d).length;
   return size?row('leaf:view','阅读分享页',size+' 页 · 静态成品','paper'):'';
  }
+ let find='',scope='all',offset=0;
+ function results(){
+  const query=find.trim().toLowerCase();
+  const rows=items().filter(s=>s.owner===owner()&&key.test(s.id)).filter(s=>{
+   const post=s.id.startsWith('post_');
+   return (scope==='all'||post===(scope==='posts'))&&[(post?s.title:'来自会话的手帐页'),s.date].join(' ').toLowerCase().includes(query);
+  });
+  offset=Math.min(offset,Math.floor(Math.max(0,rows.length-1)/20)*20);
+  return '<div class="reed-chips">'+[['all','全部'],['posts','讨论'],['chat','会话']].map(([k,t])=>btn('leaf:scope,'+k,t,k===scope?'current':'')).join('')+'</div>'+
+   (rows.length?rows.slice(offset,offset+20).map(s=>'<div class="leaf-line">'+row('leaf:ref,'+s.id,s.id.startsWith('post_')?s.title:'来自会话的手帐页',s.date,'paper')+
+    circle('leaf:remove,'+s.id,'bin','移出收录')+'</div>').join('')+
+    '<div class="read-tools">'+(offset?btnPage('older','上一页','back'):'')+'<small>'+(offset+1)+'–'+Math.min(offset+20,rows.length)+' / '+rows.length+'</small>'+
+    (offset+20<rows.length?btnPage('newer','下一页','right'):'')+'</div>':
+    empty('paper',query||scope!=='all'?'没有符合条件的分享页':'还没有收录的分享页','可在手帐图帖或消息里收录成品页。'));
+ }
  function list(){
   if(!owner())return empty('lock','分享页收录','请连接鸟友号。');
-  const rows=items().filter(s=>s.owner===owner()&&key.test(s.id));
-  return rows.length?rows.map(s=>'<div class="leaf-line">'+row('leaf:ref,'+s.id,s.id.startsWith('post_')?s.title:'来自会话的手帐页',s.date,'paper')+
-    circle('leaf:remove,'+s.id,'bin','移出收录')+'</div>').join(''):empty('paper','还没有收录的分享页','可在手帐图帖或消息里收录成品页。');
+  return '<input id="shared-find" type="search" maxlength="80" placeholder="搜索讨论标题或收录日期" aria-label="搜索分享页" value="'+esc(find)+'"><div id="shared-matches">'+results()+'</div>';
  }
+ document.addEventListener('input',e=>{
+  if(e.target.id!=='shared-find'||!$('#shared-matches'))return;
+  find=e.target.value;offset=0;$('#shared-matches').innerHTML=results();
+ });
  function show(s){
   if(!s.pics.length)return toast('没有可阅读的手帐页');
   source=s;at=0;zoom=false;go('sharedRead');
@@ -65,6 +82,14 @@ const SharedPages=(()=>{
  function act(arg){
   const [op,id]=arg.split(',');
   switch(op){
+   case 'scope':case 'older':case 'newer':{
+    const area=$('#shared-matches');if(!area)return;
+    if(op==='scope'){scope=id;offset=0;}
+    else offset=Math.max(0,offset+(op==='older'?-20:20));
+    area.innerHTML=results();
+    if(op!=='scope')$('#shared-find').scrollIntoView({block:'center'});
+    return;
+   }
    case 'view':return fromPost(network[netPage]);
    case 'ref':
     if(!owner()||!key.test(id))return;
@@ -94,8 +119,12 @@ const SharedPages=(()=>{
     toggle.setAttribute('aria-label','第 '+(at+1)+' 页，共 '+source.pics.length+' 页，'+(zoom?'还原':'放大'));
     return;
    }
-   case 'next':case 'prev':zoom=false;at=Math.max(0,Math.min(source.pics.length-1,at+(op==='next'?1:-1)));return render();
+   case 'next':case 'prev':{
+    const previous=at;
+    zoom=false;at=Math.max(0,Math.min(source.pics.length-1,at+(op==='next'?1:-1)));
+    return glidePaper('.leaf-preview img',at-previous);
+   }
   }
  }
- return {reader,act,message,link,list,mount,reset:()=>{source=null;}};
+ return {reader,act,message,link,list,mount,reset:()=>{source=null;find='';scope='all';offset=0;}};
 })();

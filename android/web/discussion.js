@@ -122,22 +122,36 @@ const PhotoCards=(()=>{
    if(active)active.cancel();
    plate.classList.remove('turning');pivot.flight=null;return;
   }
-  if(active&&active.playState!=='finished'){
-   active.reverse();Motion.release(active,430);return;
+  // A full cycle is photo (0°) → specs (180°) → photo (360°).
+  // On another tap, continue from the rendered angle, including during easing.
+  let start=flipped?0:180,end=start+180;
+  const interrupted=active&&active.playState!=='finished'&&active.playState!=='idle';
+  if(interrupted){
+   const pose=new DOMMatrixReadOnly(getComputedStyle(pivot).transform);
+   start=(Math.atan2(pose.m31,pose.m11)*180/Math.PI+360)%360;
+   if(end<=start)end+=360;
+   active.cancel();
   }
   // Retreat by at least the near edge's z displacement. The 1% overshoot
   // covers linear interpolation between samples. The album can still clip
   // neighbouring slides without ever clipping the face in the foreground.
-  const depth=b.clientWidth*.505,steps=16,frames=[];
+  const depth=b.clientWidth*.505,steps=Math.ceil((end-start)/180*16),frames=[];
   for(let i=0;i<=steps;i++){
-   const t=flipped?i/steps:1-i/steps;
-   frames.push({transform:'translateZ('+(-depth*Math.sin(t*Math.PI)).toFixed(3)+'px) rotateY('+(t*180)+'deg)'});
+   const angle=start+(end-start)*i/steps;
+   const z=-depth*Math.abs(Math.sin(angle*Math.PI/180));
+   frames.push({transform:'translateZ('+z.toFixed(3)+'px) rotateY('+angle+'deg)'});
   }
   plate.classList.add('turning');
-  const anim=pivot.flight=Motion.playEffect(pivot,frames,{duration:430,easing:'cubic-bezier(.32,.08,.22,1)'});
+  const duration=interrupted?Math.max(120,Math.round((end-start)*1.4)):430;
+  const easing=interrupted?'cubic-bezier(.25,.38,.3,1)':'cubic-bezier(.32,.08,.22,1)';
+  const anim=pivot.flight=Motion.playEffect(pivot,frames,{duration,easing});
   anim.onfinish=anim.oncancel=()=>{if(pivot.flight===anim){pivot.flight=null;plate.classList.remove('turning');}};
  }
  function turn(b){
+  if(b.dataset.act==='pc:choose'){
+   const i=Array.prototype.indexOf.call(b.parentElement.children,b);
+   return PhotoLayout.step(b.closest('.photo-run'),0,i);
+  }
   if(b.dataset.act==='pc:prev'||b.dataset.act==='pc:next'){
    const view=b.closest('.photo-view'),by=b.dataset.act==='pc:next'?1:-1;
    return view?view.advance(by):PhotoLayout.step(b.closest('.photo-run'),by);

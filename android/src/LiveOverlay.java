@@ -21,7 +21,7 @@ final class LiveOverlay extends View {
     private boolean occupied;
     boolean roi;
     private final LiveTrack track=new LiveTrack();
-    private long next;
+    private long next,recentMillis;
     private boolean posted;
     private final Runnable inspect=()->{posted=false;sample();};
     // TextureView updates happen during drawing. Read only after that traversal.
@@ -108,7 +108,8 @@ final class LiveOverlay extends View {
         if(w<2||h<2)return;
         float factor=Math.min(1f,640f/Math.max(w,h));
         w=Math.max(1,Math.round(w*factor));h=Math.max(1,Math.round(h*factor));
-        next=now+LiveTrack.PERIOD;
+        // Back off repeated TextureView readbacks on devices with slow inference.
+        next=now+Math.max(LiveTrack.PERIOD,Math.min(1500,recentMillis+120));
         try{
             if(frame==null||w!=frame.getWidth()||h!=frame.getHeight()){
                 if(frame!=null)frame.recycle();
@@ -140,6 +141,11 @@ final class LiveOverlay extends View {
                 final List<BirdBoxes.Box> finalFound=found;
                 camera.main.post(()->{
                     occupied=false;
+                    if(ticket==track.epoch){
+                        long elapsed=SystemClock.elapsedRealtime()-now;
+                        recentMillis=(recentMillis*2+elapsed)/3;
+                        next=Math.max(next,SystemClock.elapsedRealtime()+Math.min(320,elapsed/4));
+                    }
                     present(ticket,now,box,name,finalFound);
                 });
             }catch(Exception|LinkageError|OutOfMemoryError e){

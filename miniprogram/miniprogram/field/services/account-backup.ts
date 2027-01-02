@@ -7,8 +7,8 @@ import {readJournals,uid} from '../../services/journal-model';
 import {readSavedPlaces} from '../../services/saved-places';
 import {readPostDrafts} from '../../services/post-draft';
 import {notesArchive} from './notes-backup';
-import {syncTextHash} from './media-sha256';
-import {exportLocalBackup,inspectLocalBackup} from './local-backup';
+import {SyncHash,syncTextHash} from './media-sha256';
+import {planBackup,streamPlan,inspectLocalBackup} from './local-backup';
 import {accountRequest,SyncScope,SyncWork,SYNC_CHUNK,SYNC_MAX,syncFileDigest} from './editable-sync';
 
 const root='/api/v1/community/account-backup',key='bird-assistant.account-backup.v1';
@@ -67,7 +67,7 @@ export async function upload(dir:Directory,enable:boolean,work:Work={}){
   assertAccount(scope);
   const current=()=> (!work.current||work.current())&&(!work.automatic||!!pref&&preference()?.head===pref.head);
   const task={...work,current};
-  let path='';transferring=true;
+  transferring=true;
   try{
     const state=local();
     if(work.automatic){
@@ -75,28 +75,32 @@ export async function upload(dir:Directory,enable:boolean,work:Work={}){
         throw Error('资料数量减少或云端版本已变化，请检查副本再手动备份。');
       if(state.signature===pref.signature)return false;
     }
-    const file=await exportLocalBackup(state.ids,{...task,includePosts:true,observationIds:state.observationIds});
-    path=file.path;
-    const digest=await syncFileDigest(path,scope,task);
+    // The server retains two complete account snapshots. Never submit parts
+    // as separate versions or rotate a complete snapshot out for a subset.
+    let plan;
+    try{plan=planBackup(state.ids,{...task,includePosts:true,observationIds:state.observationIds});}
+    catch(e){if(e instanceof RangeError)throw Error('账号备份包含全部资料，超过单份限制。未上传。请在下方用「扫码传到电脑」自动分批。');throw e;}
+    const before=new SyncHash(),sent=new SyncHash();
+    await streamPlan(plan,task,async b=>{assertAccount(scope);before.update(b);await new Promise<void>(r=>setTimeout(r,0));});
+    const digest={bytes:plan.bytes,sha256:before.hex()};
     if(local().signature!==state.signature)throw Error('资料已变化，下次再备份。');
     const begin=await accountRequest(scope,root,'POST',{base,bytes:digest.bytes,sha256:digest.sha256},task);
     if(!archiveId(begin?.id))throw Error('未取得云端备份编号。');
     const route=root+'/'+begin.id;
-    for(let at=0,i=0;at<digest.bytes;at+=SYNC_CHUNK,i++){
-      const n=Math.min(SYNC_CHUNK,digest.bytes-at);
-      const part=wx.getFileSystemManager().readFileSync(path,undefined,at,n);
-      if(!(part instanceof ArrayBuffer)||part.byteLength!==n)throw Error('备份素材不完整。');
+    await streamPlan(plan,task,async(part,i)=>{
+      assertAccount(scope);sent.update(part);
       work.progress?.('正在上传私人备份 '+(i+1)+' / '+Math.ceil(digest.bytes/SYNC_CHUNK));
-      const ok=await accountRequest(scope,route+'/part/'+i,'PUT',{data:wx.arrayBufferToBase64(part)},task);
+      const ok=await accountRequest(scope,route+'/part/'+i,'PUT',{data:wx.arrayBufferToBase64(part.buffer as ArrayBuffer)},task);
       if(ok?.position!==i)throw Error('未确认备份分片。');
-    }
+    });
+    if(sent.hex()!==digest.sha256||local().signature!==state.signature)throw Error('本机内容有变动，未提交新版本。');
     const head=checked(await accountRequest(scope,route+'/complete','POST',{},task));
     if(head.id!==begin.id||head.bytes!==digest.bytes||head.sha256!==digest.sha256)throw Error('云端回执不匹配，请重新检查。');
     if(enable&&current())spaceStorage.setStorageSync(key,{owner:scope.owner,origin:scope.origin,head:head.id,created:head.created,
       signature:state.signature,counts:state.counts,lastCheck:Date.now(),warning:''});
     else if(!work.automatic&&pref)disableAuto();
     return true;
-  }finally{transferring=false;if(path)removeTransfer(path);}
+  }finally{transferring=false;}
 }
 export async function download(scope:SyncScope,copy:Copy,work:Work={}){
   assertAccount(scope);checked(copy);

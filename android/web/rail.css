@@ -1,0 +1,102 @@
+.rail-pass{margin:12px 0 0;background:radial-gradient(ellipse at 77% 25%,#366856,#14483f 58%,#123b36);border-radius:19px;color:#fff8da;overflow:hidden;position:relative;box-shadow:0 6px 18px #0e312311}
+.rail-board{position:relative;display:flex;align-items:flex-start;width:100%;height:auto;border-radius:0;color:inherit;padding:13px 17px calc(17.77778% + 5px);gap:9px;text-align:left}
+.rail-board b{font:700 17px/24px serif;letter-spacing:.1em}
+.rail-board i,.rail-window b{font:600 11px/19px sans-serif;letter-spacing:.13em;border:1px solid;border-radius:5px;color:#f6d595;padding:0 5px;transform:rotate(-6deg)}
+.rail-board strong{display:inline-flex;align-items:center;gap:3px;margin-left:auto;color:#fae6b3;line-height:24px;font-size:12px;font-weight:500}
+.rail-scene{position:absolute;left:0;bottom:0;width:100%;height:auto;display:block;pointer-events:none}
+.rail-pass .rail-board:active,.rail-pass .metric:active{background:#ffffff12;transform:none}
+.rail-pass .metrics{position:relative;margin:0!important;border-radius:0!important;padding:10px 6px 12px!important;border-top:1px dashed #d3ce9e99!important;background:#103c36!important;box-shadow:none!important}
+.rail-pass .metrics::after,.rail-pass .metrics::before{content:"";position:absolute;top:-8px;left:-8px;height:16px;width:16px;border-radius:50%;background:var(--bg);z-index:1;pointer-events:none}
+.rail-pass .metrics::after{left:auto;right:-8px}
+.rail-pass .metric{min-width:0;letter-spacing:.04em;min-height:49px}
+.rail-pass .metric small{font-size:12px}
+@media(max-width:366px){.sheet.rail-panel>#sheetTitle+p{font-size:13px}}
+.rail-window{position:relative;overflow:hidden;height:auto;padding-bottom:calc(17.77778% + 40px);background:linear-gradient(115deg,#04222c4a,#fff3af1a 74%,#fff2b305),var(--rail-tint);border-radius:16px}
+.rail-lines{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding-top:10px}
+.rail-lines button{border:1px solid var(--line);border-radius:12px;flex-direction:column;padding:7px 0 6px;line-height:1.4;min-height:56px}
+.rail-lines button b{letter-spacing:.05em;font-size:14px}
+.rail-lines small{font-size:12px;color:var(--sub)}
+.rail-lines button[aria-pressed=true]{background:var(--rail-tint);color:#fff9e4;border-color:transparent}
+.rail-lines button[aria-pressed=true] small{color:#ffe4ad}
+.rail-lines button[aria-pressed=true] b::before{content:"";display:inline-block;vertical-align:middle;margin:0 5px 2px 0;width:6px;height:6px;background:#ffdc94;border-radius:50%}
+.line-1 .rail-window b{background:#5c3635}
+.line-2 .rail-window b{background:#192b4a}
+@media(max-width:360px){.rail-board{padding-left:12px;padding-right:12px;gap:5px}.rail-board b{font-size:16px;letter-spacing:.04em}.rail-board strong{gap:0}}
+@keyframes rail-breath{0%,30%{opacity:.12;transform:translateX(5px)}75%{opacity:.9;transform:translateX(-3px)}}
+@media(prefers-reduced-motion:no-preference){.boarding .rail-steam{animation:rail-breath 1.35s ease-out both}}
+.rail-window b{position:absolute;left:6%;top:13px;font-size:15px;line-height:26px;background:#14483f;color:#ffdb9d;outline:1px solid;outline-offset:3px;transform:rotate(-11deg)}
+.rail-month{display:flex;align-items:center;justify-content:space-between;padding:0;margin:14px 0 10px;gap:10px}
+.rail-month select{width:auto;min-width:calc(7ch + 55px);max-width:65%;margin:0;min-height:44px;padding:8px 12px;font-size:15px;font-variant-numeric:tabular-nums}
+.rail-trip .trail-pair{background:var(--pale);border-color:transparent;padding:0 2px}
+.rail-trip .trail-pair button+button::before{background:currentColor;opacity:.24}
+.rail-trip .trail-pair button:active{background:var(--paper)}
+.rail-trip .rail-lines [aria-pressed=false]{background:var(--paper)}
+.rail-trip .rail-lines [aria-pressed=false]:active{background:var(--pale)}
+.rail-trip [data-act="rail:all"].secondary,.rail-print [data-act="rail:ride"]{background:transparent;color:var(--green);font-size:14px;border:none}
+.rail-trip [data-act="rail:print"]{background:var(--rail-tint);color:#fff8df;border:none}
+.rail-trip [data-act="rail:print"]:active{opacity:.84}
+.rail-trip [data-act="rail:print"] svg{color:#ffde94}
+.rail-trip [data-act="rail:print"].secondary.rail-extra{background:var(--paper);border:1px solid var(--line);color:var(--text)}
+.rail-trip [data-act="rail:print"].secondary.rail-extra svg{color:var(--green)}
+.rail-stops{position:relative;margin-top:10px}
+.rail-stops::before{content:"";position:absolute;left:10px;top:33px;bottom:33px;border-left:2px dashed var(--sub)}
+.rail-stops button{position:relative;display:flex;align-items:center;min-height:68px;width:100%;gap:9px;text-align:left;padding:8px 3px}
+.rail-stops button::before{content:"";border:3px solid var(--green);background:var(--bg);height:10px;width:10px;border-radius:50%;flex:none}
+.rail-stops button:last-child::before{background:#f9c863}
+.rail-stops span{flex:1;min-width:0}
+.rail-stops b,.rail-stops small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rail-stops img{width:48px;height:48px;object-fit:cover;border-radius:12px}
+.rail-print img{display:block;width:100%;border-radius:12px;margin-bottom:14px}
+@keyframes rail-stamp{0%,54%{transform:scale(1.7) rotate(-18deg);opacity:0}78%{transform:scale(.92) rotate(-11deg);opacity:1}}
+@media (prefers-reduced-motion:no-preference){.boarding .rail-window b{animation:rail-stamp 1s ease-out both}}
+.rail-window .annual-entry{position:absolute;display:flex;align-items:center;gap:6px;right:4px;top:0;min-height:44px;padding:0 10px 6px 12px;color:#ffefce;font-size:14px;font-weight:600}
+.annual-bar,.annual-days>button,.annual-days span{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.annual-bar{margin:10px auto;color:var(--sub);font-size:13px}
+.annual-bar select{margin:0;width:auto;min-width:calc(4ch + 52px);min-height:44px;padding:5px 8px}
+.annual-frame,.annual-proof img{position:relative;border-radius:14px;box-shadow:0 5px 19px #0a211819;overflow:hidden}
+.annual-frame canvas,.annual-proof img{display:block;width:100%;height:auto}
+.annual-proof img{margin:0 auto 16px;width:min(100%,50vh)}
+.annual-months{position:absolute;left:2%;right:2%;top:27.15%;bottom:20.25%;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(2,1fr)}
+.annual-months button{min-width:0;width:100%;padding:0;border-radius:11px;transition:box-shadow .18s ease}
+.annual-months button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #9f5a2fad;background:#bc79350c}
+.annual-days{margin-top:10px;overflow-anchor:none}
+.annual-days>button{width:100%;min-height:44px;padding:0 3px}
+.annual-days span{color:var(--green);font-size:14px}
+.annual-days>div{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:6px}
+.annual-days>div button{min-height:44px;background:var(--paper);color:var(--green);border:1px solid var(--line);border-radius:12px;font-size:14px}
+.annual-foot{display:block;margin-top:12px;line-height:1.7}
+@media(min-width:630px) and (max-height:525px){
+ .annual .field-scroll{display:grid;grid-template-columns:45% 1fr;gap:0 18px;align-content:start}
+ .annual-frame{grid-area:1/1/5/2;align-self:start;margin-top:8px}
+ .annual-bar,.annual-days,.annual .field-scroll>.secondary,.annual-foot{grid-column:2}
+ .annual-bar{margin:8px 0 0}
+}
+@media(prefers-reduced-motion:reduce){.annual-months button{transition:none}}
+
+/* Scenic layers share a clock. Changing the line never restarts a bird mid-flight. */
+@keyframes rail-glide{
+ 0%{transform:translate(-445px,10px) rotate(-11deg)}
+ 23%{transform:translate(-252px,1px) rotate(5deg)}
+ 44%{transform:translate(-81px,6px) rotate(-5deg)}
+ 63%{transform:translate(0,0) rotate(1deg)}
+ 79%{transform:translate(69px,5px) rotate(-4deg)}
+ 100%{transform:translate(204px,-8px) rotate(-11deg)}
+}
+@keyframes rail-flap{
+ 0%,32%,64%,100%{transform:scaleY(1)}
+ 12%,44%{transform:scaleY(-.66)}
+ 74%{transform:scaleY(.8)}
+}
+.rail-window .rail-scene{overflow:hidden}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.quiet) .rail-window{transition:background-color var(--ride-time) ease}
+ body:not(.quiet) .rail-window b{transition:background-color var(--ride-time) ease}
+ body:not(.quiet) .rail-window [data-color]{transition:fill var(--ride-time) ease}
+ body:not(.quiet) .rail-window .rail-stars{transition:opacity var(--ride-time) ease}
+ body:not(.quiet) .rail-window .rail-bird{animation:rail-glide 11.4s linear -5.8s infinite}
+ body:not(.quiet) .rail-window .bird-1{animation-duration:13.5s;animation-delay:-6.5s}
+ body:not(.quiet) .rail-window .bird-2{animation-duration:15.6s;animation-delay:-8.4s}
+ body:not(.quiet) .rail-window .pinion{animation:rail-flap 2.45s ease-in-out infinite}
+ body:not(.quiet) .rail-window .bird-1 .pinion{animation-delay:-.29s;animation-duration:2.8s}
+ body:not(.quiet) .rail-window .bird-2 .pinion{animation-delay:-.77s;animation-duration:2.1s}
+}

@@ -8,3 +8,5 @@
 
 @import "../../styles/action-controls.wxss";
 .color-dialog:not(.color-side){max-height:52vh;overscroll-behavior:contain}.color-dialog .color-scroll{flex:1;min-height:0}
+.color-actions>.color-action{display:flex;align-items:center;justify-content:center;min-height:44px;line-height:20px;padding:9px 6px;margin:0}
+.color-actions>.color-cancel{flex:.65;background:var(--ui-surface,#fff);border:1px solid var(--ui-line,#dce5d5);color:var(--ui-muted,#50675a)}

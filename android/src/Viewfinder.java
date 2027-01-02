@@ -34,6 +34,27 @@ public final class Viewfinder extends Activity {
     LiveReview assist;
     boolean live, roi;
     TextView toggle, regionBtn;
+    private long liveUntil;
+    private final Runnable liveTick=new Runnable(){
+        @Override public void run(){
+            if(!live||!foreground||session==null||toggle==null)return;
+            int seconds=(int)((liveUntil-SystemClock.elapsedRealtime()+999)/1000);
+            if(seconds<=0){
+                if(shooting)return;
+                live=false;overlay.release();liveButton();
+                message("实时识别已暂停，点实时可继续。仍可拍照。");
+                return;
+            }
+            toggle.setText("实时 "+seconds+"s");
+            main.postDelayed(this,1000);
+        }
+    };
+    void armLive(){
+        main.removeCallbacks(liveTick);
+        if(!live||session==null)return;
+        liveUntil=SystemClock.elapsedRealtime()+60000L;
+        main.post(liveTick);
+    }
     void liveButton(){
         assist.reset();
         toggle.setText(live?"实时 · 开":"实时 · 关");
@@ -173,7 +194,7 @@ public final class Viewfinder extends Activity {
             live=!live;
             if(live)overlay.reset();
             else overlay.release();
-            liveButton();
+            liveButton();armLive();
             message(live?"实时识别中 · 靠近鸟儿，稍作停留":attachment?"轻点画面对焦，拍照后可预览":"轻点画面对焦，拍照后识别");
         });
         regionBtn=button("",v->{
@@ -257,6 +278,7 @@ public final class Viewfinder extends Activity {
     }
     @Override protected void onDestroy(){if(assist!=null)assist.destroy();if(overlay!=null)overlay.destroy();if(thumb!=null){thumb.recycle();thumb=null;}thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
     void closeCamera(){
+        main.removeCallbacks(liveTick);
         if(assist!=null)assist.stop();
         if(overlay!=null)overlay.release();
         ++generation;shooting=false;waiting=false;focused=false;region=null;
@@ -391,7 +413,7 @@ public final class Viewfinder extends Activity {
                         d.createCaptureSession(Arrays.asList(surface,reader.getSurface()),new CameraCaptureSession.StateCallback(){
                             public void onConfigured(CameraCaptureSession s){
                                 if(g!=generation){s.close();return;}
-                                session=s;main.removeCallbacks(timedOut);
+                                session=s;main.removeCallbacks(timedOut);armLive();
                                 message(standardFallback?"高清不可用，已切回标准拍摄":live?"实时识别中 · 靠近鸟儿，稍作停留":hasAF?"轻点画面，对焦到鸟儿身上":hasAE?"轻点画面调整测光":"将鸟儿放在画面中央");
                                 standardFallback=false;
                                 shutter.setEnabled(true);update();

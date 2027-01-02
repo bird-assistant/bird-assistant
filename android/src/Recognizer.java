@@ -28,28 +28,46 @@ final class Recognizer {
         model.put(weights).rewind();
         net=new Interpreter(model,new Interpreter.Options().setNumThreads(2));
     }
-    JSONArray rank(AssetManager assets,Bitmap photo) throws Exception {
-        int w=photo.getWidth(),h=photo.getHeight(),s=Math.min(w,h);
-        return rank(assets,photo,new int[]{(w-s)/2,(h-s)/2,(w-s)/2+s,(h-s)/2+s});
-    }
     JSONArray rank(AssetManager assets,Bitmap photo,int[] bounds) throws Exception {
+        return classify(assets,photo,bounds,false);
+    }
+    JSONArray still(AssetManager assets,Bitmap photo,int[] bounds) throws Exception {
+        if(bounds==null){
+            int w=photo.getWidth(),h=photo.getHeight(),s=Math.min(w,h);
+            bounds=new int[]{(w-s)/2,(h-s)/2,(w-s)/2+s,(h-s)/2+s};
+        }
+        return classify(assets,photo,bounds,true);
+    }
+    private JSONArray classify(AssetManager assets,Bitmap photo,int[] bounds,boolean reflect) throws Exception {
         if(net==null)load(assets);
+        // Alpha in a PNG must never expose pixels left by a previous shot.
+        canvas.drawColor(Color.BLACK);
         canvas.drawBitmap(photo,new Rect(bounds[0],bounds[1],bounds[2],bounds[3]),new Rect(0,0,224,224),paint);
         tile.getPixels(pixels,0,224,0,0,224,224);
-        rgb.clear();
-        for(int p:pixels) rgb.put((byte)(p>>16)).put((byte)(p>>8)).put((byte)p);
-        rgb.rewind();
-        byte[][] out=new byte[1][965];
-        try{net.run(rgb,out);}catch(RuntimeException e){close();throw e;}
+        byte[] first=run(false),second=null;
+        // Only stills and selected frames get two passes. Live preview stays single-pass.
+        if(reflect){
+            try{second=run(true);}
+            catch(RuntimeException failure){close();} // Keep the valid first result.
+        }
         JSONArray ranks=new JSONArray();
-        for(int round=0;round<3;round++){
-            int best=0;
-            for(int j=1;j<965;j++) if((out[0][j]&255)>(out[0][best]&255)) best=j;
-            int score=out[0][best]&255;
-            if(score==0 || best==964) break;
-            ranks.put(new JSONArray().put(best).put(score));
-            out[0][best]=0;
+        for(int[] entry:BirdScores.top(first,second)){
+            if(entry[1]==0)break;
+            ranks.put(new JSONArray().put(entry[0]).put(entry[1]));
         }
         return ranks;
+    }
+    private byte[] run(boolean mirror){
+        rgb.clear();
+        for(int y=0;y<224;y++){
+            for(int x=0;x<224;x++){
+                int p=pixels[y*224+(mirror?223-x:x)];
+                rgb.put((byte)(p>>16)).put((byte)(p>>8)).put((byte)p);
+            }
+        }
+        rgb.rewind();
+        byte[][] out=new byte[1][BirdScores.BACKGROUND+1];
+        try{net.run(rgb,out);}catch(RuntimeException e){close();throw e;}
+        return out[0];
     }
 }

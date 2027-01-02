@@ -55,6 +55,8 @@ def scenario(browser,width,height):
     p.fill('#heard','苍鹭')
     click('aud:tag,567')
     click('close')
+    assert p.locator('.rec-weak summary').is_visible()
+    p.locator('.rec-weak summary').click()
     click('pick:166')
     assert '图声判断不同' in p.locator('.sheet').inner_text()
     assert ev("!data.records.length&&!data.draft.name&&data.draft.sound.bird.name==='苍鹭'")

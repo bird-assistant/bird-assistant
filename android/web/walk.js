@@ -24,7 +24,7 @@ const Walk=(()=>{
    ['chat','.flip-target','看清参数的来源','参数可能来自照片文件或作者填写。再点一次可翻回去。手帐预览只能放大。'],
    ['chat','.feedTools','写一篇讨论','要下次继续，点「草稿 → 保存到本机」。发帖前先检查附件、预览和署名。点进帖子可看完整图片和回复。']]],
   ['观察与随手记','calendar',[
-   ['user','.metrics','自己的观察足迹','点三个数字，分别回看观察、已见鸟种和收藏。这里统计的是本机记录。'],
+   ['user','.rail-pass','自己的观察足迹','点车票乘上清溪号，按月回顾旅程。三个数字分别打开观察、已见鸟种和收藏。这里统计的是本机记录。'],
    ['user',at('lib:notes'),'先记下线索','先写文字，稍后再补照片、录音和地点。选中笔记再提问，可以控制发给 AI 的内容。'],
    ['user',at('lib:calendar'),'按日回看','从观察日历挑一天，看看当天记下了什么，把零散的相遇串起来。'],
    ['user',at('asset:open'),'复用照片和声音','从素材库查看已有照片、视频和录音。删除文件前先检查哪些手帐还在使用它。'],
@@ -156,7 +156,7 @@ const Walk=(()=>{
   const el=[...root.querySelectorAll(selector)].find(e=>e.offsetWidth&&e.offsetHeight);
   const W=innerWidth,H=innerHeight;
   const width=Math.min(H<480?294:344,W-28);
-  card.style.width=width+'px';card.style.maxHeight=(H-24)+'px';
+  card.style.width=width+'px';card.style.maxHeight=Math.floor(H*.72)+'px';
   if(!el){
    spot.hidden=true;host.classList.add('walk-missing');
    card.style.top=Math.max(12,(H-card.offsetHeight)/2)+'px';card.style.left=(W-width)/2+'px';return;
@@ -176,7 +176,7 @@ const Walk=(()=>{
   if(beside)card.style.width=Math.min(width,room)+"px";
   const below=H-base>=top;
   const space=beside?H-24:Math.max(H-base,top)-26;
-  card.style.maxHeight=Math.max(100,space)+'px';
+  card.style.maxHeight=Math.min(Math.floor(H*.72),Math.max(100,space))+'px';
   const x=beside?(left>W-right?14:W-card.offsetWidth-14):Math.max(14,Math.min(W-width-14,(left+right-width)/2));
   const y=beside?(H-card.offsetHeight)/2:below?base+12:top-card.offsetHeight-12;
   Object.assign(card.style,{top:Math.min(H-card.offsetHeight-10,Math.max(10,y))+'px',left:x+'px'});

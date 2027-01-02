@@ -182,8 +182,10 @@ const SocialUI=(()=>{
  }
  function receive(type,value){
   const id=Number(type.slice(7)),task=jobs.get(id);
-  if(!task||!online)return;
+  if(!task)return;
   jobs.delete(id);clearTimeout(task.timer);
+  // A reply racing a lost connection must not leave its form busy until timeout.
+  if(!online)return task.reject(499);
   let result;
   try{result=JSON.parse(value);}catch{}
   if(result&&result.result)return task.resolve(result.result);
@@ -200,7 +202,7 @@ const SocialUI=(()=>{
   finally{if(stamp===epoch)busyKeys.delete(key);}
  }
  const keepLabel=keep=>keep?'下次打开自动联网登录，不保存密码。':'仅本次登录，退出应用后需重新登录。';
- function connect(mode='login',keep=true){
+ function connect(mode='login',keep=true,destination=''){
   if(!me&&restoring)return restorePanel();
   if(me){
    sheet(me.profile&&me.profile.nickname||'已连接鸟友号',(loginMethod==='pair'?'微信连接最长一小时。':remembered?'已开启保持登录，长期未使用时需重新登录。':'仅本次登录。')+'退出后清除本次私信、草稿和账号缓存。',(me.profile?row('fl:me','我的鸟友主页','公开作品与标签','user'):'')+(me.profile?profileRow().replace('so:account','so:appearance'):'')+
@@ -208,21 +210,29 @@ const SocialUI=(()=>{
    return;
   }
   const create=mode==='register'||mode==='adopt',link=mode==='adopt',wechat=mode==='pair';
-  const code='<label for="pairCode">一次性连接码</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false" enterkeyhint="done">';
+  const code='<label for="pairCode">'+(link?'独立登录绑定码':'一次性连接码')+'</label><input id="pairCode" placeholder="XXXX XXXX XXXX" autocomplete="off" maxlength="16" autocapitalize="characters" spellcheck="false" enterkeyhint="done">';
   const fields='<label for="loginID">'+(create?'用户名':'用户名或邮箱')+'</label><input id="loginID" type="text" maxlength="'+(create?32:254)+'" placeholder="'+(create?'3–32 位字母、数字或 . _ -':'输入用户名或邮箱')+'" autocomplete="username" enterkeyhint="next" autocapitalize="none" spellcheck="false">'+
    (create?'<label for="loginEmail">邮箱（选填）</label><input id="loginEmail" type="email" autocomplete="email" maxlength="254" placeholder="可用于登录" enterkeyhint="next">':'')+
    '<label for="loginPass">密码</label><div class="secret-field"><input id="loginPass" type="password" placeholder="'+(create?'8–128 位':'输入密码')+'" autocomplete="'+(create?'new-password':'current-password')+'" enterkeyhint="'+(link?'next':'done')+'"><button aria-label="显示密码" aria-pressed="false" data-act="so:reveal"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4 L20 20"/></svg></button></div>';
-  const help='<div class="code-help"><b>微信小程序 · 我的 → 设置与缓存</b><span>点「连接羽迹安卓端」→「生成连接码」，两分钟内输入。旧版小程序没有此入口。</span></div>';
+  const help='<div class="code-help"><b>微信小程序 · 我的 → 迁移到安卓</b><span>'+
+   (link?'点「为原鸟友号设置独立登录」，两分钟内输入绑定码。只用于首次设置密码。若提示绑定服务不可用，请先选「微信连接」，无需另注册。':
+    '两分钟内输入临时连接码。要取回云端备份，请选择「连接安卓并允许私人同步」。')+'</span></div>';
   sheet(wechat?'微信小程序连接':create?(link?'绑定鸟友号':'注册羽迹'):'登录羽迹','', '<div class="sign-in" data-mode="'+mode+'">'+
    '<div class="auth-modes">'+[['login','登录'],['register','注册'],['pair','微信连接']].map(([key,label])=>'<button data-act="so:auth,'+key+'" aria-pressed="'+(key===(link?'register':mode))+'">'+label+'</button>').join('')+'</div>'+
    (wechat?help+code:(create?'<button class="bind-id" data-act="so:auth,'+(link?'register':'adopt')+'" role="switch" aria-checked="'+link+'"><span>沿用微信小程序的鸟友号</span><span class="toggle"><i></i></span></button>':'')+fields+(link?help+code:''))+
    (wechat?'':'<button class="bind-id keep-login" data-act="so:keepLogin" role="switch" aria-checked="'+keep+'"><span>保持登录</span><span class="toggle"><i></i></span></button>')+
    '<small class="pair-note" role="status"></small>'+btn('so:pair',wechat?'连接一小时':link?'绑定并登录':create?'创建新账号':'登录','primary')+
-   '<small class="signin-policy">'+(wechat?'仅临时连接。想沿用原鸟友号但找不到入口时，请等小程序更新。':
-    (link?'为原鸟友号添加密码。':create?'新账号不含微信资料。':'')+
+   '<small class="signin-policy">'+(wechat?'临时连接一小时，不会设置密码。本机照片与手帐另用备份迁移。':
+    (link?'为原鸟友号添加密码。微信本机资料仍需另行导入。':create?'新账号不含微信资料。':'')+
     '<span id="keepHint">'+keepLabel(keep)+'</span>')+'</small>'+btn('policy','在线隐私政策','policy-link')+'</div>');
   const panel=$('.sign-in'),box=panel.closest('.sheet');
   panel.dataset.keep=String(keep);
+  if(destination){
+   panel.dataset.destination=destination;
+   const msg=document.createElement('p');
+   msg.textContent=destination==='days'?'登录后继续签到。成就徽章需独立账号。':destination==='writeNew'?'登录后直接打开千问帮写，核对后再放入草稿。':'登录后继续写讨论。';
+   panel.insertBefore(msg,panel.firstChild);
+  }
   box.classList.add('account-panel');
   box.querySelector('p').remove();
   panel.addEventListener('keydown',e=>{
@@ -259,7 +269,7 @@ const SocialUI=(()=>{
   }
   if(op==='pair'||op==='adopt'){
    const input=$('#pairCode');args.code=input.value.replace(/[ -]/g,'').toUpperCase();
-   if(!/^[2-9A-HJ-NP-Z]{12}$/.test(args.code))return invalid('请输入 12 位连接码',input);
+   if(!/^[2-9A-HJ-NP-Z]{12}$/.test(args.code))return invalid(op==='adopt'?'请输入 12 位独立登录绑定码，临时连接码不能用于设置密码':'请输入 12 位连接码',input);
   }
   const controls=panel.querySelectorAll('input,button');
   controls.forEach(b=>b.disabled=true);status.textContent='正在验证…';
@@ -273,7 +283,11 @@ const SocialUI=(()=>{
 
    closeSheet();reset();me=result;loginMethod=op;Portraits.remember(me.profile,me.id);
    arm(result);requestID++;network={};pending=failed=false;feedMode='list';
-   if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');
+   if(panel.dataset.destination==='receive')Migration.act('cloud');
+   else if(['compose','writeNew','days'].includes(panel.dataset.destination)){
+    if(panel.dataset.destination==='days'){render(window.scrollY);AccountDesk.act('days',me.profile||{},op!=='pair');}
+    else actLocal(panel.dataset.destination);
+   }else if(page==='studio')Studio.act('layout');else if(page==='map')Atlas.act('tiles');
    else if(page==='user')render(window.scrollY);
    else if(page==='post'&&publicID(netPage)){jumpReplies=true;fetchPublic(netPage);render();}
    else{fetchPublic('posts');go('chat',true);}
@@ -282,9 +296,22 @@ const SocialUI=(()=>{
    if(authJob!==panel)return;
    authJob=null;controls.forEach(b=>b.disabled=false);
    if($('#loginPass'))$('#loginPass').value='';
-   status.textContent=n===401?(op==='login'?'账号或密码错误。':'连接码已失效，请生成新码。'):
-    n===409?'用户名、邮箱或鸟友号已绑定，请直接登录。':n===503?'服务暂未开启此登录方式。':
-    !n&&(op==='register'||op==='adopt')?'未收到确认，请先尝试用新账号登录。':errorText(n);
+   if(panel.querySelector('#pairCode'))panel.querySelector('#pairCode').value='';
+   if(op==='adopt'){
+    const unavailable=[404,405,503].includes(n);
+    status.textContent=unavailable?'绑定服务暂不可用。可以先临时连接原鸟友号。手帐迁移请在「我的」选择「从微信迁移」。':
+     n===401?'独立登录绑定码无效或已过期。请回小程序重新生成绑定码，临时连接码不能用于设置密码。':
+     n===409?'用户名或邮箱已被使用，或此鸟友号已设置过密码。已有密码请直接登录。':
+     !n||n>=500?'未收到绑定确认。先用刚填的用户名和密码登录，避免重复绑定。':
+     n===422?'请核对用户名、邮箱与密码，再使用新的独立登录绑定码。':errorText(n);
+    if(unavailable||n===409||!n||n>=500){
+     status.insertAdjacentHTML('beforeend',btn('so:auth,'+(unavailable?'pair':'login'),unavailable?'改用微信临时连接':'返回登录','secondary top'));
+    }
+   }else{
+    status.textContent=n===401?(op==='login'?'账号或密码错误。':'临时连接码无效或已过期，请生成新码。'):
+     n===409?'用户名、邮箱或鸟友号已绑定，请直接登录。':n===503?'服务暂未开启此登录方式。':
+     !n&&op==='register'?'未收到确认，请先尝试用新账号登录。':errorText(n);
+   }
    status.scrollIntoView({block:'nearest'});
   }
  }
@@ -514,6 +541,41 @@ const SocialUI=(()=>{
    catch(e){clearTimeout(timer);jobs.delete(id);reject(0);}
   });
  }
+ const imports=()=>(data.wechatPosts||[]).filter(p=>me&&me.id===p.owner);
+ function importList(){
+  sheet('微信存稿','仅本机当前鸟友号可打开。发布前请检查文字、原图和隐私。手帐成品会作为图片加入。',
+   '<div class="box">'+imports().map((p,i)=>row('so:wxView,'+i,p.title||'未命名讨论',p.images.length+' 张图片 · '+p.body.length+' 字','draftPages')).join('')+'</div>'+btn('so:drafts','返回草稿','secondary top'));
+ }
+ async function importedPost(cmd,i){
+  if(!me||page!=='composePost'||postDraft.sending||selection)return;
+  if(cmd==='wxList')return importList();
+  const p=imports()[i];if(!p)return;
+  if(cmd==='wxView'){
+   const over=p.title.length>100||p.body.length>2000;
+   sheet(p.title||'未命名讨论','在本机打开匿名草稿。原存稿仍会保留。'+(over?'文字超出讨论限制，编辑副本只取标题前 100 字、正文前 2000 字。':''),
+    '<article id="reed-import"><p class="wrap">'+esc(p.body)+'</p><div class="reed-photos">'+p.images.map(a=>'<img loading="lazy" src="'+esc(tileSource(a.src))+'" alt="'+esc(a.label)+'">').join('')+'</div></article>'+
+    btn('so:wxOpen,'+i,over?'用节选开始编辑':'打开编辑副本','primary top')+btn('so:wxDrop,'+i,'移除这份存稿','danger top')+btn('so:wxList','返回微信存稿','secondary top'));
+   $('#reed-import').draft=p;return;
+  }
+  if($('#reed-import')?.draft!==p)return;
+  if(cmd==='wxDrop'){
+   sheet('移除微信存稿？','本机导入的这份存稿将被删除。微信原件和已打开的编辑副本不变。',
+    '<div id="reed-import">'+btn('so:wxRemove,'+i,'确认移除','danger')+'</div>');
+   $('#reed-import').draft=p;return;
+  }
+  if(cmd==='wxRemove'){
+   if(patch({wechatPosts:data.wechatPosts.filter(o=>o!==p)})){closeSheet();draftPicker();}
+   return;
+  }
+  const target=$('#reed-import'),stamp=epoch;
+  try{
+   const d=await localCopy('wechat',{id:p.id});
+   if(!target.isConnected||stamp!==epoch||page!=='composePost'||postDraft.sending||!imports().includes(p)){clearImages(d);return;}
+   if(hasPost(postDraft))parked.unshift(postDraft);
+   postDraft={title:d.title.slice(0,100),body:d.body.slice(0,2000),signed:false,images:d.images};
+   closeSheet();render();toast('已打开微信存稿 · 参数和署名请重新确认');
+  }catch{if(target.isConnected)toast('附件无法载入，存稿仍保留。请检查本机素材或关闭其他草稿。');}
+ }
  function copyList(result){
   const items=result.items.sort((a,b)=>b.created-a.created);
   const used=Math.ceil(result.used/104857.6)/10;
@@ -587,6 +649,7 @@ const SocialUI=(()=>{
    (hasPost(postDraft)?btn('so:newDraft','新建','','plus'):circle('close','cross','关闭草稿列表'))+
    '</div><small>'+(native.postShelf?'临时草稿在退出后清空。需要保留时，请保存副本。':'暂存于本次使用，关闭应用或退出账号后清空。')+'</small>'+
    (native.postShelf?'<div class="copy-tools">'+btn('so:copyList','本机存稿','','storage')+(hasPost(postDraft)?btn('so:copyPrompt','保存到本机','','plus'):'')+'</div>':'')+'</div>'+
+   (imports().length?btn('so:wxList','微信存稿 · '+imports().length,'secondary top','draftPages'):'')+
    '<div class="draft-roll">'+(items||'<p>还没有草稿，写下内容或添加附件后会在这里显示。</p>')+'</div>'+
    (hasPost(postDraft)?btn('close','返回编辑','resume-edit'):'')+'</div></div>';
   const box=overlay.querySelector('.draft-picker'),head=box.querySelector('.draft-heading');
@@ -615,25 +678,64 @@ const SocialUI=(()=>{
  function composer(){
   if(Revision.active())return Revision.screen();
   const list='<button class="open-drafts" data-act="so:drafts">'+icon('draftPages',18)+'草稿<span id="postDraftCount">'+(draftCount()||'')+'</span></button>';
-  return bar('发讨论',list)+'<div class="post-form"><label for="discussionTitle">标题 <small>选填</small></label>'+
+  return bar('发讨论',list)+'<div class="post-form">'+
+   (native.postShelf?'<div class="draft-life"><small>临时草稿 · 退出账号时清空</small>'+btn('so:keepCopy','保存到本机','','storage')+'</div>':'')+
+   '<label for="discussionTitle">标题 <small>选填</small></label>'+
    '<input id="discussionTitle" maxlength="100" placeholder="在哪里遇见了它？" value="'+esc(postDraft.title)+'">'+
    '<div class="draft-body-head"><label for="discussionText">正文 <small id="limit">'+postDraft.body.length+' / 2000</small></label>'+
-   btn('so:writePost','AI 帮写','quill-link','quill')+'</div>'+
+   btn('so:writePost','千问帮写','quill-link','quill')+'</div>'+
    '<textarea id="discussionText" rows="7" maxlength="2000" placeholder="分享你的观察，或向鸟友提问…">'+esc(postDraft.body)+'</textarea>'+
+   '<div class="field-prompt">'+btn('so:scaffold','写作提纲','','list')+
+   btn('so:proof','发布前检查','','check')+'</div>'+
    strip(postDraft)+
    (me.profile?'<button role="switch" class="post-mode" data-act="so:byline" aria-checked="'+!!postDraft.signed+'">'+icon(postDraft.signed?'user':'lock',17)+
      '<span>'+esc(postDraft.signed?'署名 · '+me.profile.nickname:'匿名发布')+'</span><span class="toggle"><i></i></span></button>':'<p>匿名发布</p>')+
    '<p>请隐去联系方式和敏感鸟点。'+((postDraft.images||[]).length?'预览时上传照片副本及所选音视频源文件。':'')+'提交后需审核。</p>'+
+   '<div id="post-progress" aria-live="polite"></div>'+
    btn('so:preview',(postDraft.images||[]).length?'上传并预览':'预览讨论','primary top')+'</div>';
+ }
+ function composeHelp(kind){
+  const body=$('#discussionText'),subject=$('#discussionTitle'),d=postDraft;
+  if(page!=='composePost'||!body||!subject||d.sending||selection)return;
+  const raw=[subject.value,body.value].join('\n');
+  if(kind==='proof'){
+   const warnings=[];
+   if(!body.value.trim())warnings.push('正文还没有填写。');
+   if(/https?:\/\/|[\w.+-]+@[\w.-]+\.[a-z]+|1[3-9]\d{9}|微信号|联系方式/i.test(raw))warnings.push('可能包含联系方式或外部链接。');
+   if(/经度|纬度|坐标|\d{1,3}\.\d{4,}|鸟巢|巢址|繁殖地|GPS/i.test(raw))warnings.push('请核对是否暴露敏感鸟点或坐标。');
+   const photos=(d.images||[]).filter(x=>x.kind==='photo').length,other=(d.images||[]).length-photos;
+   sheet('发布前检查','本机只检查部分常见文字格式。请自行核对图片背景、原文件信息和鸟点。',
+    '<div class="device-status"><div>身份<b>'+(d.signed?'署名':'匿名')+'</b></div><div>正文<b>'+body.value.length+' / 2000</b></div><div>附件<b>'+photos+' 张照片 · '+other+' 份音视频</b></div></div>'+
+    (warnings.length?warnings.map(x=>'<p class="proof-warning">'+x+'</p>').join(''):'<p>没有发现常见的文字风险提示。</p>')+
+    '<p>本次检查没有上传内容。点击预览时才提交讨论及附件。</p>');
+   $('#overlay [data-act=close]').textContent='继续编辑';return;
+  }
+  const prompts=[
+   ['观察小记','当时的环境：\n看到的行为：\n最难忘的一刻：'],
+   ['请教鸟种','体型与羽色：\n喙、翅和尾部特征：\n叫声与行为：\n不确定的地方：'],
+   ['出行回顾','行程与天气：\n沿途遇见的鸟：\n给下次出行的建议：']
+  ];
+  sheet('写作提纲','在正文末尾添加提纲，保留已经写好的文字。',prompts.map(([name,hint],i)=>
+   '<button class="cell" data-outline="'+i+'"><span class="body">'+name+'<small>'+hint.replace(/：\n/g,' · ')+'</small></span>'+icon('plus',18)+'</button>').join(''));
+  for(const el of overlay.querySelectorAll('[data-outline]'))el.onclick=()=>{
+   if(!body.isConnected||d!==postDraft||d.sending)return;
+   const suffix=(body.value?'\n\n':'')+prompts[Number(el.dataset.outline)][1];
+   if(body.value.length+suffix.length>2000)return toast('剩余字数不足，已保留原文。');
+   const start=body.value.length+suffix.indexOf('：')+1;
+   body.value+=suffix;body.dispatchEvent(new Event('input',{bubbles:true}));
+   closeSheet();body.focus();body.setSelectionRange(start,start);
+  };
  }
  async function previewPost(){
   const d=postDraft,title=d.title.trim(),body=d.body.trim();
   if(!body)return toast('请先写下讨论内容');
-  const el=$('#discussionText'),stamp=epoch;
+  const el=$('#discussionText'),stamp=epoch,status=$('#post-progress');
+  const progress=text=>{if(status&&status.isConnected)status.textContent=text;};
   const controls=root.querySelectorAll('.post-form button,.post-form input,.post-form textarea');
   controls.forEach(b=>b.disabled=true);d.sending=true;
   try{
-   const media=await upload(d);
+   const media=await upload(d,(index,total)=>progress('正在准备附件 '+index+' / '+total+'…'));
+   progress('正在生成预览…');
    if(!media||!el.isConnected||stamp!==epoch)return;
    const manual=(d.images||[]).filter(m=>m.kind==='photo').map(m=>m.specs||{});
    if(manual.some(row=>Object.keys(row).length))media.publication.manual=manual;
@@ -644,7 +746,7 @@ const SocialUI=(()=>{
    sheet('确认发布？',(sample.anonymous===false?'署名 · '+sample.publicName:'匿名鸟友')+' · 审核通过后公开',
     '<div class="preview-post"><h3>'+esc(sample.title)+'</h3><div class="wrap">'+esc(sample.body)+'</div>'+strip(d,false)+specSummary(d)+'</div>'+btn('so:publish','提交审核','primary top'));
   }finally{
-   d.sending=false;controls.forEach(b=>b.disabled=false);
+   progress('');d.sending=false;controls.forEach(b=>b.disabled=false);
    if(d===postDraft&&page==='composePost'&&!el.isConnected&&!Revision.active())render(window.scrollY);
   }
  }
@@ -931,9 +1033,10 @@ const SocialUI=(()=>{
   if(!d||d.sending||!d.images[i])return;
   discardPhoto(d.images.splice(i,1)[0]);d.ref=d.preview=null;updateStrip(d);
  }
- async function upload(d){
+ async function upload(d,progress){
   const items=[],media=[],clips=[];
   for(const m of d.images||[]){
+   if(progress)progress(items.length+1,d.images.length);
    if(!m.id)m.id=(await call('upload',{key:m.key})).id;
    const photo=m.kind==='photo';
    if(!(photo?/^[a-f0-9]{64}$/:/^clip_[a-f0-9]{32}$/).test(m.id))throw 422;
@@ -1035,16 +1138,27 @@ const SocialUI=(()=>{
   }finally{el.disabled=false;}
  }
  function roomRows(){
-  const matches=rooms.map((r,i)=>[r,i]).filter(([r])=>(scope==='all'||(scope==='groups')===r.group)&&r.name.includes(searchText.trim()));
+  const matches=rooms.map((r,i)=>[r,i]).filter(([r])=>(scope==='all'||(scope==='groups')===r.group)&&(r.name+' '+Flock.alias(r.id)).toLowerCase().includes(searchText.trim().toLowerCase()));
   return matches.map(([r,i])=>{
    const d=drafts[r.id];
    const preview=d&&d.body?'[草稿] '+d.body:r.last?snippet(r.last):'开始聊天';
    return '<button class="room-row" data-act="so:room,'+i+'">'+Portraits.face(r,r.name,r.group)+
-    '<span class="room-info"><span class="room-title"><b>'+esc(r.name)+'</b><time>'+time(r.stamp)+'</time></span><span class="room-title">'+
+    '<span class="room-info"><span class="room-title"><b>'+esc(Flock.alias(r.id)||r.name)+'</b><time>'+time(r.stamp)+'</time></span><span class="room-title">'+
     '<span class="brief">'+esc(preview)+'</span>'+(r.unread>0?'<span class="counter">'+Math.min(r.unread,99)+'</span>':'')+'</span></span></button>';
   }).join('')||empty('chat',searchText?'没有匹配的会话':'暂无会话','在这里查看私信和已加入的群聊。');
  }
  // Carry text into a draft only. Neither a note id nor linked location enters the payload.
+ function cardDraft(owner,image,title){
+  if(!online||!owner||me?.id!==owner)return toast('请登录后重新打开卡片。');
+  if(selection||postDraft.sending||busyKeys.has('publish')||Revision.active())return toast('请先完成当前编辑或发送。');
+  if(!image.startsWith('data:image/jpeg;base64,'))return toast('请重新生成卡片。');
+  let key;
+  try{key=native.stageCard(owner,image.split(',')[1]);}catch(e){}
+  if(!key||!/^[a-f0-9-]{36}$/.test(key))return toast('卡片未能加入，请检查临时附件数量。原草稿已保留。');
+  if(hasPost(postDraft))parked.unshift(postDraft);
+  postDraft={title:title.slice(0,100),body:'',signed:false,images:[{key,kind:'photo'}]};
+  closeSheet();go('composePost');toast('已加入匿名草稿。补充正文后可预览。');
+ }
  function fromNote(target,title,body){
   if(!me)return connect();
   if(target==='post'){
@@ -1107,7 +1221,7 @@ const SocialUI=(()=>{
    '</button>'+(reactions?'<div class="emoji-chips">'+reactions+'</div>':'')+'</div></div>';
  }
  function chat(){
-  const title=bar(active.name,'<span class="thread-tools">'+circle('look:chat','palette','聊天背景')+circle('so:retry','refresh','刷新消息')+'</span>');
+  const title=bar(Flock.alias(active.id)||active.name,'<span class="thread-tools">'+circle('look:chat','palette','聊天背景')+circle('so:retry','refresh','刷新消息')+'</span>');
   if(waiting||problem)return title+status();
   const d=draftFor();
   return title+'<div class="stream"><div class="stamp">'+(me.profile?btn('fl:info,'+active.id,active.group?'群资料':'鸟友主页','fl-room-detail',active.group?'group':'user'):(active.group?'群聊':'好友私信'))+' · 长按消息可回复、回应或转发</div>'+
@@ -1369,14 +1483,26 @@ const SocialUI=(()=>{
    case 'withdraw':return withdraw(i);
    case 'myMap':if(view==='mine'&&me)return CloudRecords.submission(locate(i));return;
    case 'revise':return once('revise',()=>revise(i));
+   case 'days':return me?AccountDesk.act('days',me.profile||{},loginMethod!=='pair'):connect('login',true,'days');
+   case 'writeNew':
    case 'compose':
-    if(!me)return connect();
+    if(!me)return connect('login',true,cmd);
     go('composePost');
+    if(cmd==='writeNew')return actLocal('writePost');
     if(!hasPost(postDraft)&&parked.length)draftPicker();
     return;
+   case 'keepCopy':
+    if(!hasPost(postDraft))return toast('先写下文字或添加附件。');
+    if(!selection&&!postDraft.sending&&!Revision.active()&&page==='composePost'&&me&&native.postShelf){
+     draftPicker();return copyAction('copyPrompt');
+    }
+    return;
+   case 'wxList':case 'wxView':case 'wxOpen':case 'wxDrop':case 'wxRemove':
+    return once('postShelf',()=>importedPost(cmd,i));
    case 'copyList':case 'copyPrompt':case 'copySave':case 'copyOpen':case 'copyAsk':case 'copyDelete':
     return once('postShelf',()=>copyAction(cmd,i));
    case 'drafts':case 'newDraft':case 'resumeDraft':case 'dropDraft':case 'discardDraft':return pickerAction(cmd,i);
+   case 'scaffold':case 'proof':return composeHelp(cmd);
    case 'writePost':
     if(page==='composePost'&&me&&!postDraft.sending&&!selection){
      const draft=postDraft,stamp=epoch;
@@ -1405,7 +1531,7 @@ const SocialUI=(()=>{
     const prior=$('.sign-in').dataset.mode;
     const same=['register','adopt'].includes(i)&&['register','adopt'].includes(prior);
     const fields=same?['loginID','loginEmail','loginPass'].map(id=>[id,document.getElementById(id).value]):[];
-    connect(i,$('.sign-in').dataset.keep!=='false');fields.forEach(([id,v])=>document.getElementById(id).value=v);return;
+    connect(i,$('.sign-in').dataset.keep!=='false',$('.sign-in').dataset.destination||'');fields.forEach(([id,v])=>document.getElementById(id).value=v);return;
    }
    case 'reveal':{
     const input=$('#loginPass'),button=$('.secret-field button'),show=input.type==='password';
@@ -1513,5 +1639,9 @@ const SocialUI=(()=>{
  }
  function rename(id,name){if(active&&active.id===id)active.name=name;}
  function visitPost(id){parent=null;jumpReplies=false;fetchPublic(id);go('post');}
- return {live,groupFace,pickIdentity,mineTools,manage,updated,endAll:()=>signOut('已退出全部独立登录设备'),nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
+ return {migrationLogin(mode,receive){
+  connect(mode);
+  const form=$('.sign-in');
+  if(receive&&form)form.dataset.destination='receive';
+ },paired:()=>loginMethod==='pair',live,groupFace,pickIdentity,mineTools,manage,updated,endAll:()=>signOut('已退出全部独立登录设备'),nativeAccount:()=>!!me&&renewable,restore,beforeRequest,cancelAuth,reuse,visit,visitPost,revoke,rename,loadRooms,fromNote,cardDraft,refresh:key=>switchList(key,0,true),inspectDrafts,memberId:()=>me&&me.id,wallpaperKey:()=>page==='thread'&&me&&me.id&&active&&active.id?JSON.stringify([me.id,active.id]):'',call,once,ref,errorText,players,profileRow,time,dock,attached,reset,leave,expire,receiveNew,replyLike,composer,own,heading,alternate,actions,tools,view:()=>view,after,receive,open,inbox,chat,bind,act:actLocal};
 })();

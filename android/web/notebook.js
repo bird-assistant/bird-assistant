@@ -14,7 +14,7 @@ const Notebook=(()=>{
  document.body.appendChild(badge);
  const qmatch=(...values)=>values.join(' ').toLowerCase().includes(query.trim().toLowerCase());
  function folders(){
-  return Array.from(new Set(rows().filter(n=>!n.removed&&n.folder).map(n=>n.folder))).sort((a,b)=>a.localeCompare(b,'zh'));
+  return Array.from(new Set([...(data.memoFolders||[]),...rows().filter(n=>!n.removed&&n.folder).map(n=>n.folder)])).sort((a,b)=>a.localeCompare(b,'zh'));
  }
  const tags=n=>(n.tags||'').split(/[\s,，、#＃;；]+/).filter(Boolean);
  function available(){
@@ -143,7 +143,8 @@ const Notebook=(()=>{
   return bar('随手记',circle('memo:new','plus','新建笔记'))+
    '<input type="search" id="memoFind" autocomplete="off" placeholder="搜索鸟种、地点或笔记" aria-label="搜索笔记" value="'+esc(query)+'">'+
    '<div class="note-filter">'+[['all','全部'],['free','笔记'],['fav','已珍藏'],['bin','回收站']].map(([k,t])=>btn('lib:'+k,t,k===tab?'on':'')).join('')+'</div>'+
-   '<button class="cell memo-pref" data-act="memo:toggle" role="switch" aria-checked="'+!!data.floatMemo+'"><img src="warbler.png" alt=""><span class="body">悬浮随手记</span><span class="toggle"><i></i></span></button>'+
+   '<button class="cell memo-pref" data-act="memo:toggle" role="switch" aria-checked="'+!!data.floatMemo+'"><img src="'+Reed.face()+'" alt=""><span class="body">悬浮随手记</span><span class="toggle"><i></i></span></button>'+
+   btn('memo:folders','管理文件夹','memo-manage','fileMove')+
    '<div id="memoGroups">'+groups()+'</div><div id="memoResults">'+contents()+'</div>';
  }
  function save(){
@@ -176,8 +177,13 @@ const Notebook=(()=>{
  function place(){
   if(!data||drag)return;
   const [w,h,head,tail]=bounds(),g=data.memoPosition||{},edge=g.edge||'';
-  const visible=data.floatMemo===true&&!edit&&!['studio','notes','identify','thread','readBook','post','map','composePost','export'].includes(page)&&!document.body.classList.contains('typing');
+  const visible=data.floatMemo===true&&!edit&&!['studio','notes','identify','thread','readBook','post','map','composePost','export','calendar','plan','edit','received','receivedRead','sharedRead','storage'].includes(page)&&!document.body.classList.contains('typing');
   badge.hidden=!visible;
+  if(visible){
+   if(badge.firstChild.getAttribute('src')!==Reed.face())badge.firstChild.src=Reed.face();
+   badge.style.setProperty('--reed-size',String((data.memoSize||100)/100));
+   badge.classList.toggle('bobbing',!!data.memoMotion&&!data.quiet);
+  }
   if(visible){
    anchor={x:edge==='l'?-8:edge==='r'?w-42:clamp(g.x==null?w-61:g.x*w,4,w-54),
            y:clamp(g.y==null?h*.65:g.y*h,head,h-tail-57)};
@@ -189,7 +195,8 @@ const Notebook=(()=>{
   // Fit the user's chosen rectangle to the available viewport. The keyboard
   // can change that viewport repeatedly without becoming a resize gesture.
   const wide=clamp(preferred.w||g.w||Math.min(394,w-26),Math.min(284,w-12),w-12);
-  const high=clamp(preferred.h||g.h||Math.min(475,h*.76),Math.min(250,h-14),h-14);
+  const limit=Math.floor(h*.75);
+  const high=clamp(preferred.h||g.h||Math.min(475,Math.round(h*.68)),Math.min(250,limit),limit);
   pose={w:wide,h:high,x:clamp(preferred.x==null?(w-wide)/2:preferred.x,6,w-wide-6),y:clamp(preferred.y==null?(h-high)/2:preferred.y,6,h-high-6)};
   applyBox(box,pose);
  }
@@ -214,7 +221,8 @@ const Notebook=(()=>{
    if(kind==='size'){
     d.now.w=clamp(ww-dx,Math.min(284,d.w0-12),d.x+ww-6);
     d.now.x=d.x+ww-d.now.w;d.now.y=d.y;
-    d.now.h=clamp(hh+dy,Math.min(250,d.h0-12),d.h0-d.y-6);
+    const limit=Math.min(Math.floor(d.h0*.75),d.h0-d.y-6);
+    d.now.h=clamp(hh+dy,Math.min(250,limit),limit);
    }
    cancelAnimationFrame(raf);
    raf=requestAnimationFrame(()=>{
@@ -465,6 +473,25 @@ const Notebook=(()=>{
  function actLocal(arg){
   const [key,id,index]=arg.split(','),n=byKey(id);
   switch(key){
+   case 'folders':return sheet('管理文件夹','文件夹保存在本机。移除文件夹会将笔记移回全部笔记，保留内容。',
+    btn('memo:newFolder','新建文件夹','secondary top','plus')+folders().map((s,i)=>row('memo:renameFolder,'+i,s,rows().filter(n=>!n.removed&&n.folder===s).length+' 篇 · 重命名或移除','fileMove')).join(''));
+   case 'newFolder':case 'renameFolder':{
+    const name=key==='newFolder'?'':folders()[+id];if(name==null)return;
+    sheet(name?'重命名文件夹':'新建文件夹','最多 20 字，重命名也会更新回收站中的笔记。','<input id="reed-folder" aria-label="文件夹名称" maxlength="20" value="'+esc(name)+'">'+
+     btn('memo:saveFolder','保存','primary top')+(name?btn('memo:dropFolder','移除文件夹并保留笔记','danger top'):''));
+    $('#reed-folder').original=name;return;
+   }
+   case 'dropFolder':case 'saveFolder':{
+    const input=$('#reed-folder');if(!input)return;
+    const old=input.original,name=key==='dropFolder'?'':input.value.trim();
+    if(!name&&key==='saveFolder')return toast('请输入文件夹名称');
+    if(name!==old&&folders().includes(name))return toast('已有同名文件夹');
+    const memoFolders=(data.memoFolders||[]).filter(s=>s!==old);
+    if(name)memoFolders.push(name);
+    if(memoFolders.length>32)return toast('最多保留 32 个独立文件夹');
+    const memos=rows().map(r=>old&&r.folder===old?{...r,folder:name,rev:(r.rev||0)+1,time:Date.now(),date:dateNow()}:r);
+    if(patch({memoFolders,memos})){folder=name;tag='';tab='all';closeSheet();render(scrollY);}return;
+   }
    case 'keep':$('.memo-media').outerHTML=mediaBar();return;
    case 'detach':case 'view':case 'unlink':case 'add':return mediaAction(key,id);
    case 'more':{

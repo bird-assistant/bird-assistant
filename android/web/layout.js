@@ -126,7 +126,7 @@ const Layout=(()=>{
   const c=document.createElement('canvas'),k=Math.min(1,960/Math.max(image.naturalWidth,image.naturalHeight));
   c.width=Math.max(1,Math.round(image.naturalWidth*k));c.height=Math.max(1,Math.round(image.naturalHeight*k));
   c.getContext('2d').drawImage(image,0,0,c.width,c.height);
-  const url=c.toDataURL('image/jpeg',.78);
+  const url=await encodePaper(c,.78);
   if(!url.startsWith('data:image/jpeg;')||url.length>1398100)throw Error('无法生成缩图，请换一张照片。');
   return url;
  }
@@ -237,10 +237,12 @@ const Layout=(()=>{
    if(!valid())return;
    const payload=PhotoStory.brief(s,picks,prompt,expand);
    for(let i=0;i<picks.length;i++){
+    note('正在准备缩图 '+(i+1)+' / '+picks.length);
     payload.images[i].dataUrl=await thumb(picks[i].src);
     if(!valid())return;
    }
    note(expand?'千问正在整理概述、图注和内页…':'千问正在整理建议…');
+   waitingTime($('#planNote'));
    const raw=await SocialUI.call('journalAI',{...payload,owner});
    if(!valid())return;
    const answer=PhotoStory.parse(payload,raw,picks,prompt);

@@ -1,0 +1,48 @@
+.reed-chips,.reed-photos{display:flex;align-items:center;gap:6px;overflow-x:auto;padding:6px 0 10px}
+.reed-chips button{flex:none;padding:7px 11px;border-radius:24px;font-size:13px;min-height:44px;background:var(--paper)}
+.reed-chips button.current{background:var(--action);color:#fff}
+.reed-books label,.reed-options label,.reed-books small{display:block}
+.reed-books .allow-file{display:flex;gap:8px;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}
+.reed-photos button{flex:0 0 65px;border-radius:14px;padding:3px;border:2px solid transparent}
+.reed-photos img{width:100%;height:60px;object-fit:cover;border-radius:10px}
+.reed-photos button[aria-pressed=true]{border-color:var(--green)}
+.reed-options select,.reed-options option{background:var(--paper);color:var(--text)}
+.reed-books,.reed-options,#batch-review{overflow-wrap:anywhere}
+#reed-import .reed-photos img{width:76px;height:76px;flex:none}
+#reed-import .reed-photos span{min-width:76px;max-width:120px;font-size:12px;color:var(--sub)}
+/* A separate utility at the end keeps Backup out of the set of reading filters. */
+[data-page=received] .reed-chips{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr)) minmax(53px,1.2fr) minmax(44px,1fr) auto;grid-gap:4px;align-items:stretch;padding-top:10px}
+[data-page=received] .reed-chips button{padding:6px 3px}
+[data-page=received] .reed-chips [data-act="bk:backup"]{margin-left:4px;background:transparent;color:var(--green);border-left:1px solid var(--line);border-radius:0;padding-left:10px}
+[data-page=received] .reed-chips [data-act="bk:backup"] span{margin-left:4px}
+[data-page=received] .reed-chips [data-act="bk:backup"]:active{background:var(--pale)}
+#help-tabs{display:grid;grid-template-columns:repeat(6,minmax(44px,1fr));grid-gap:5px}
+#help-tabs button{padding:6px 1px;min-width:44px}
+@media(max-width:339px){#help-tabs{grid-template-columns:repeat(3,minmax(44px,1fr))}}
+@media(max-width:309px){[data-page=received] .reed-chips{display:flex;flex-wrap:wrap}}
+.reed-options h3{margin:18px 0 6px;font-size:16px}
+.reed-options .book-split{display:flex;align-items:center;gap:9px;margin:10px 0}
+.reed-options select{min-width:0;padding:10px;width:100%}
+.reed-faces{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.reed-faces label{position:relative;font-size:12px;text-align:center}
+.reed-faces input{width:100%;height:100%;opacity:0;position:absolute;top:0;right:0;bottom:0;left:0;margin:0}
+.reed-faces img{display:block;margin:0 auto 6px;width:46px;height:46px;object-fit:contain;border-radius:15px;transform:scale(var(--reed-scale,1))}
+.reed-faces input:checked+img,.reed-faces input:focus-visible+img{outline:2px solid var(--green);outline-offset:1px}
+#warbler img{border-radius:11px;transform:scale(var(--reed-size,1))}
+@media(prefers-reduced-motion:no-preference){#warbler.bobbing:not(.dragging) img{animation:reed-bird 4.8s ease-in-out infinite}}
+@keyframes reed-bird{0%,75%,100%{transform:scale(var(--reed-size,1))}88%{transform:translateY(-3px) rotate(-6deg) scale(var(--reed-size,1))}}
+.reed-cover{isolation:isolate;position:relative;overflow:hidden;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;min-height:clamp(122px,20vh,188px);border-radius:22px;color:white;padding:16px 16px 14px 19px;background:#25483b;margin:10px 0 14px}
+.reed-cover img,.reed-cover:before{position:absolute;top:0;right:0;bottom:0;left:0;height:100%;width:100%;object-fit:cover;z-index:-2}
+.reed-cover:before{content:"";z-index:-1;background:linear-gradient(0deg,#001f19dc,transparent 83%)}
+.reed-cover b,.reed-cover small{display:block;color:white;line-height:1.4}
+.reed-cover b{font-size:22px;letter-spacing:.06em;margin-top:4px}
+.reed-cover aside{display:flex;gap:6px;flex:none;align-items:center}
+.reed-cover aside button{color:white;border:1px solid #fff7;background:#0f302f72}
+#edition-single:not([hidden]){display:block;padding:14px 0 2px}
+#edition-single select{background:var(--paper);color:var(--text);width:100%;min-width:0}
+.ea-review .book-split small{display:block;line-height:1.6}
+.reed-print{display:block;width:100%;max-height:44vh;object-fit:contain}
+#reed-fields .book-split{margin:10px 0}
+.reed-order{display:flex;align-items:center;gap:8px;padding:9px;border-bottom:1px solid var(--line)}
+.reed-order span{flex:1;min-width:0}
+.reed-order button{flex:none;padding:6px 10px}

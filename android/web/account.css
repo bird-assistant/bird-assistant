@@ -5,7 +5,7 @@
 .account-panel input,.account-panel select,.account-panel textarea{display:block;font-weight:400;margin-top:5px}
 .account-panel .account-pref,.day-count,.badge-head,#pins [data-pin]{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .account-panel .account-pref{margin-top:8px}
-.account-pref select{width:56%;font-size:15px;margin:0;min-height:44px;padding:7px 12px}
+.account-pref select{width:auto;max-width:60%;font-size:15px;margin:0;min-height:44px;padding:7px 12px}
 .account-panel [role=status]:not(:empty){display:block;color:var(--red);margin-top:10px}
 #checkDays{padding:14px;border-radius:18px;background:var(--paper);border:1px solid var(--line)}
 .day-count{justify-content:flex-start;font-size:14px;flex-wrap:wrap;gap:5px}
@@ -27,9 +27,9 @@
 .mine-tools>button+button{margin-left:6px}
 .mine-tools button{font-size:14px;min-height:44px;padding:7px 12px;gap:6px;border-radius:13px;color:var(--green)}
 .mine-tools button:last-child{color:var(--red)}
-.sign-in .policy-link{min-height:44px;color:var(--green);margin:0 auto;font-size:14px}
+.sign-in .policy-link{display:flex;min-height:44px;color:var(--green);margin:0 auto;font-size:14px}
 @media(max-height:670px){
- .account-dialog{padding:15px 16px 18px;max-height:94vh}
+ .account-dialog{padding:15px 16px 18px}
  .account-panel label{margin-top:8px}
  .account-panel input,.account-panel textarea{padding:8px 12px;min-height:44px}
  .account-panel .account-pref{margin-top:6px}

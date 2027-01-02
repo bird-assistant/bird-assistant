@@ -23,7 +23,10 @@ const Coauthor=(()=>{
   const q=sel=>box.querySelector(sel);
   let serial=0;
   function valid(){return Writing.valid(s)&&guard();}
-  function status(msg){s.status.textContent=msg;}
+  function status(msg){
+   s.status.textContent=msg;
+   if(msg&&msg.includes('正在'))waitingTime(s.status);
+  }
   function actions(...pairs){
    ribbon.innerHTML='';
    for(const [label,fn,primary] of pairs){
@@ -74,11 +77,26 @@ const Coauthor=(()=>{
     '<p id="modeHint"></p><label>发送的标题<input id="writeTitle" maxlength="100" placeholder="可留空"></label>'+
     '<label>正文摘录<textarea id="writeSource" rows="2" maxlength="2000" placeholder="填写观察细节，也可以只参考照片"></textarea></label>'+
     '<label>补充要求<textarea id="writeMore" rows="2" maxlength="400" placeholder="例如，保留疑问，写得口语一点"></textarea></label>'+
+    '<details class="post-privacy"><summary>检查要发送的文字</summary><p id="quill-safety" role="status"></p>'+
+    '<button type="button" class="secondary" id="quill-hide">隐藏疑似联系方式和坐标</button></details>'+
     (pics.length?'<div class="quill-pics">'+pics.map((m,i)=>'<button aria-pressed="false" aria-label="参考照片 '+(i+1)+'" data-photo="'+i+'"><img alt="" src="staged/'+esc(m.key)+'.jpg"><i></i></button>').join('')+'</div>':'')+
     (books.length?'<details class="quill-book"><summary>参考手帐页</summary><select id="writeBook" aria-label="选择手帐">'+books.map((b,i)=>tag(b.title||'手帐 '+(i+1),i)).join('')+'</select><div id="writePages"></div></details>':'')+
     '<p class="quill-scope" id="postScope"></p>'+
     (saved.length?'<details><summary>本次草稿的建议 · '+saved.length+'</summary><div id="postHistory"></div></details>':'');
    q('#writeTitle').value=original[0];q('#writeSource').value=original[1];
+   const fields=['#writeTitle','#writeSource','#writeMore'].map(q);
+   const sensitive=/(?:\b1[3-9]\d{9}\b|[\w.+-]+@[\w.-]+\.[a-z]{2,}|(?:-?\d{1,3}\.\d{4,})|https?:\/\/[^\s，。！？]+)/gi;
+   function inspect(){
+    const matches=fields.reduce((n,x)=>n+(x.value.match(sensitive)||[]).length,0);
+    q('#quill-safety').textContent=(matches?'发现 '+matches+' 处可能的联系方式、链接或精确数字。':'没有匹配到常见的联系方式或坐标。')+
+     '仅检查上方文字。照片、手帐页和地点名称请自行核对。原帖不会改变。';
+    q('#quill-hide').disabled=!matches;
+   }
+   fields.forEach(x=>x.addEventListener('input',inspect));inspect();
+   q('#quill-hide').onclick=()=>{
+    for(const x of fields)x.value=x.value.replace(sensitive,'…');
+    inspect();status('仅修改了本次发送的文字，请核对后再生成。');
+   };
    function mode(i){
     purpose=i;
     d.body.querySelectorAll('[data-mode]').forEach((b,j)=>b.setAttribute('aria-pressed',i===j));
@@ -145,9 +163,10 @@ const Coauthor=(()=>{
    let brief;
    try{
     const source=P.postWritingBrief({purpose,title:q('#writeTitle').value,body:q('#writeSource').value,
-     instructions:q('#writeMore').value,pictures:selected.map((v,i)=>({id:'p'+i,path:'photo-'+i,label:v.book?'手帐中的观察照片和文字':'实拍照片'}))});
+     instructions:q('#writeMore').value,pictures:selected.map((v,i)=>({id:'p'+i,path:'photo-'+i,label:v.book?'手帐中的观察照片和文字':'所选图片，可能是纪念卡片'}))});
     const {title,body,instructions,evidenceMode,rules}=source;
-    const prompt=JSON.stringify({title,body,instructions,evidenceMode,rules});
+    const prompt=JSON.stringify({title,body,instructions,evidenceMode,rules:selected.length?
+     [...rules,'请勿把卡片插画、印章或文字当作鸟种鉴定或拍摄证据。']:rules});
     if(Array.from(prompt).length>2000)throw Error('原文过长，请缩短摘录。原帖不会改变。');
     brief={version:1,requestId:'post-'+Date.now().toString(36)+'-'+(Math.random().toString(36).slice(2)+'000000').slice(0,6),
      purpose:'论坛：'+source.purpose,prompt,maxChars:600,images:[]};
@@ -157,7 +176,7 @@ const Coauthor=(()=>{
      status('准备所选缩图 '+(brief.images.length+1)+' / '+selected.length);
      const dataUrl=await Layout.thumb(item.book?item.src:'staged/'+item.key+'.jpg');
      if(!live())return;
-     brief.images.push({id:'p'+brief.images.length,label:item.book?'手帐中的观察照片和文字':'实拍照片',dataUrl});
+     brief.images.push({id:'p'+brief.images.length,label:item.book?'手帐中的观察照片和文字':'所选图片，可能是纪念卡片',dataUrl});
     }
     status('千问正在整理草稿…');
     const raw=await SocialUI.call('forumWriting',{owner,brief});

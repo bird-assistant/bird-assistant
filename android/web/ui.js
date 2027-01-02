@@ -1,5 +1,19 @@
 'use strict';
+// Keep feedback tied to the actual operation. Announce its label only once.
+// No guessed percentages, polling or timers surviving a screen change.
+function waitingTime(target){
+ if(!target)return;
+ const tag=document.createElement('span'),started=performance.now();
+ tag.className='elapsed-time';tag.setAttribute('aria-hidden','true');target.appendChild(tag);
+ function pulse(){
+  if(!tag.isConnected)return;
+  tag.textContent=' · '+Math.floor((performance.now()-started)/1000)+' 秒';
+  setTimeout(pulse,1000);
+ }
+ setTimeout(pulse,1000);
+}
 const paths={
+ discard:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7',
  quill:'M3 21l12-12M6 18l1-7 7-7c2-2 5-2 7-1 1 3 0 6-2 8l-3 3h-4l1 2-2 1zM15 20h6',
  draftPages:'M3 7h13v14H3z M7 3h13v14 M6 11h7 M6 15h6',
  discard:'M4 6h16 M9 6V3h6v3 M6 6l1 15h10l1-15 M10 10v7 M14 10v7',
@@ -10,7 +24,7 @@ const paths={
  expand:'M4 10V4h6M14 4h6v6M20 14v6h-6M10 20H4v-6',
  plane:'M3 4l18 8-18 8 3-8zM6 12h15',
  calendar:'M4 5h16v16H4zM8 3v4M16 3v4M4 10h16M8 14h1M12 14h1M16 14h1M8 17h1M12 17h1',
- compare:'M3 5h7v14H3zM14 5h7v14h-7z',
+ compare:'M6 7V4a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-3M3 7h14a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1ZM2 18l5-5 4 4 3-3 4 4M13 10.7h.2',
  help:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M9 9a3 3 0 1 1 5 2l-2 2v1M12 17v.4',
  storage:'M4 4h16l2 10v6H2v-6zM2 14h20M16 17h2',
  flag:'M5 21V4m0 1c5-5 9 4 15-1v10c-6 5-10-4-15 1',
@@ -80,10 +94,14 @@ function sheet(title,desc,actions){
  IdentityPhoto.clear();
  Motion.clearExit();
  document.body.classList.add('hasSheet');
- overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top')}</div></div>`;
+ overlay.innerHTML=`<div class="shade"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><h2 id="sheetTitle">${esc(title)}</h2><p>${esc(desc)}</p>${actions}${btn('close','取消','secondary top sheet-dismiss')}</div></div>`;
  Typing.schedule();
 }
 function closeSheet(animate=false){
+ if(overlay.querySelector("#shelf-volumes"))Volumes.dismiss();
+ if(overlay.querySelector('#batch-review'))Reading.abandonBatch();
+ if(overlay.querySelector('.creek-calls'))Creek.stop();
+ FieldAI.release();
  PhotoIntake.dismiss();
  BookMix.close();
  Film.close();
@@ -92,7 +110,7 @@ function closeSheet(animate=false){
  Transfer.cancel();CloudShelf.closed();
  if(document.getElementById('look'))Look.release();
  if(document.getElementById('plan'))Layout.release();
- if(document.getElementById('bookTitle'))Studio.cancelPicks();
+ if(document.getElementById('bookTitle')){Edition.release();Studio.cancelPicks();}
  if(animate===true)Motion.exit();
  document.body.classList.remove('hasSheet');overlay.innerHTML='';
 }
@@ -150,6 +168,38 @@ function paperFace(id='',width=300,height=150){
   (id==='artboard'?' aria-label="手帐画布"':'');
  return legacyPaper?'<img draggable="false" alt=""'+attrs+'>':'<canvas'+attrs+'></canvas>';
 }
+// All readers use the same direction and distance. Only the pixels travel.
+// Do not reattach a live face with its async painter, event handlers or element ID.
+function glidePaper(selector,delta){
+ const old=$(selector);
+ if(!delta||!old||!old.animate||Motion.less())return render();
+ const prior=old.parentNode.querySelector('.leaving-paper')||old;
+ const sheet=document.createElement('canvas');
+ sheet.width=prior.naturalWidth||prior.width;sheet.height=prior.naturalHeight||prior.height;
+ try{sheet.getContext('2d').drawImage(prior,0,0);}catch{return render();}
+ render();
+ const next=$(selector);
+ if(!next)return;
+ const host=next.parentNode;
+ host.classList.add('gliding-paper');
+ sheet.className='leaving-paper';sheet.setAttribute('aria-hidden','true');host.appendChild(sheet);
+ const start=performance.now(),dir=Math.sign(delta);
+ function clear(){
+  sheet.remove();sheet.width=1;host.classList.remove('gliding-paper');
+ }
+ function ready(now){
+  if(!next.isConnected||Motion.less()||now-start>1800)return clear();
+  if(!(selector==='.leaf-preview img'?next.complete&&next.naturalWidth:next.dataset.ready==='yes')){
+   requestAnimationFrame(ready);return;
+  }
+  const travel=x=>'translate3d('+dir*x+'%,0,0)';
+  const timing={duration:285,easing:'cubic-bezier(.21,.73,.24,1)'};
+  Motion.playEffect(next,[{transform:travel(100)},{transform:travel(0)}],timing);
+  const slide=Motion.playEffect(sheet,[{transform:travel(0)},{transform:travel(-100)}],timing);
+  slide.onfinish=slide.oncancel=clear;
+ }
+ requestAnimationFrame(ready);
+}
 function paperBuffer(face){
  if(face.tagName==='CANVAS')return face;
  const buffer=document.createElement('canvas');
@@ -195,7 +245,12 @@ async function showPaper(face,buffer,quality=.95){
 }
 function journal(r){
  const canvas=$('#journal'),buffer=paperBuffer(canvas),c=buffer.getContext('2d'),colors=palettes[r.theme||0];
- const token=canvas.renderToken=Symbol();
+ const token=canvas.renderToken=Symbol(),local=page==='record';
+ const withDate=local||$('#includeDate')?.checked;
+ const withPhoto=r.photo&&(local||$('#includePhoto')?.checked);
+ delete canvas.dataset.ready;
+ // Hide a previous preview on consent change, including on old WebViews.
+ canvas.decodeToken=Symbol();canvas.style.opacity='0';
  let image=new Image();
  function draw(){
   if(token!==canvas.renderToken||canvas!==$('#journal'))return;
@@ -207,28 +262,34 @@ function journal(r){
    c.fillText(chars.join('')+(chars.length<Array.from(value).length?'…':''),x,y);
   }
   line('羽 迹    /    观 鸟 手 帐','bold 32px sans-serif',100,630);
-  line(r.date.replace(/-/g,' . '),'32px Georgia,serif',100,295,2,765);
+  if(withDate)line(r.date?r.date.replace(/-/g,' . '):'日期未知','32px Georgia,serif',100,295,2,765);
   if(image.naturalWidth){
-   const w=image.naturalWidth,h=image.naturalHeight,f=Math.max(930/w,768/h);
-   c.drawImage(image,(w-930/f)/2,(h-768/f)/2,930/f,768/f,75,149,930,768);
-  }else{
-   c.fillStyle=colors[1];c.fillRect(75,149,930,768);
-   line('一次相遇','bold 110px serif',580,860,0,304);
-  }
+   const w=image.naturalWidth,h=image.naturalHeight,f=Math.min(930/w,768/h);
+   c.fillStyle=colors[1];c.globalAlpha=.055;c.fillRect(75,149,930,768);c.globalAlpha=1;
+   c.drawImage(image,540-w*f/2,533-h*f/2,w*f,h*f);
+  }else Postcard.picture(c,r.theme);
   line(r.name,'bold 76px serif',1042,850);
-  line(r.latin||'野外观察','italic 39px Georgia,serif',1110,880,2);
+  line([r.latin||'野外观察',Outing.count(r)].filter(Boolean).join('   ·   '),'italic 39px Georgia,serif',1110,880,2);
   c.fillStyle=colors[2];c.fillRect(75,1160,930,2);
-  const note=$('#includeNote')&&$('#includeNote').checked?r.note.replace(/\s+/g,' '):'';
+  const note=(local||$('#includeNote')?.checked)&&r.note?r.note.slice(0,200).replace(/\s+/g,' '):'';
   const where=$('#includePlace')&&$('#includePlace').checked?r.place:'';
-  const words=Array.from(note||'今天，和它有过一面之缘。');
+  const words=Array.from(note||(r.sound?'一段鸟鸣，留在野外笔记里。':'草木之间，记下一次相遇。'));
   c.font='38px serif';
   let first='';
   while(words.length&&c.measureText(first+words[0]).width<=926)first+=words.shift();
   line(first,'38px serif',1232,930);line(words.join(''),'38px serif',1291,880);
   line(where||'Y U J I   ·   F I E L D   N O T E S','30px sans-serif',1374,875,2);
   showPaper(canvas,buffer,.94).then(()=>{
-   if(token===canvas.renderToken&&canvas.isConnected)canvas.dataset.ready='yes';
+   if(token===canvas.renderToken&&canvas.isConnected){canvas.dataset.ready='yes';canvas.style.opacity='1';}
   }).catch(()=>toast('图片生成失败，请重试。'));
  }
- if(r.photo){image.onload=draw;image.onerror=()=>toast('照片未能读取，请返回手帐检查。');image.src=r.photo;}else draw();
+ if(withPhoto){
+  image.onload=draw;
+  image.onerror=()=>{
+   if(token!==canvas.renderToken||!canvas.isConnected)return;
+   if(!local)$('#includePhoto').checked=false;
+   draw();toast('照片未能读取，已显示插画。请检查原件。');
+  };
+  image.src=r.photo;
+ }else draw();
 }

@@ -1,0 +1,34 @@
+.move-panel>p:empty{display:none}
+.move-cover{margin:14px 0;color:#fff;display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:18px;border-radius:20px;background:linear-gradient(93deg,#062f26fa 0%,#073f33cf 48%,#07281c25 100%),url("common-kingfisher.jpg") center 43%/cover}
+.move-cover b{font-size:20px;letter-spacing:.02em}
+.move-cover small{color:#f9d88b;letter-spacing:.06em;font-weight:bold}
+.move-cover span,.move-guide small,.move-foot,.move-choice small{font-size:12px;line-height:1.6}
+.move-guide{border:1px solid var(--line);border-radius:18px;background:var(--paper);padding:15px;margin:10px 0}
+.move-panel .move-guide p{font-size:14px;margin:6px 0 13px;line-height:1.65;color:var(--sub)}
+.move-guide small,.move-choice small,.move-foot{color:var(--sub);display:block}
+.move-guide small{margin-top:9px;text-align:center}
+.move-choice{width:100%;display:flex;align-items:center;text-align:left;gap:12px;color:var(--text);border-bottom:1px solid var(--line);padding:12px 4px;background:transparent;border-radius:0}
+.move-choice i{flex-shrink:0;display:grid;place-items:center;width:38px;height:38px;border-radius:14px;color:var(--green);background:var(--pale)}
+.move-choice em{margin-left:auto;font:22px Arial;color:var(--sub)}
+.move-choice b{font-size:15px}
+.move-choice small{font-weight:400;margin-top:3px}
+.move-foot{margin:14px 0 0}
+.move-choice:active{background:var(--pale)}
+.move-select{display:grid;gap:7px;margin:10px 0}
+.move-select button{display:flex;gap:8px;align-items:center;text-align:left;background:var(--paper);color:var(--text);font-size:14px;border:1px solid var(--line);padding:12px;border-radius:14px;min-height:48px}
+.move-select button[aria-pressed=true]{background:var(--pale);border-color:var(--green)}
+.move-select button b{margin-right:auto}
+.move-select button small{font-size:12px;font-weight:400;color:var(--sub)}
+.move-select svg{color:var(--green);flex-shrink:0}
+@media(max-width:355px){.move-panel,.move-review{padding-inline:13px}.move-select button{padding:10px 8px;gap:5px}.move-choice{gap:8px}}
+
+.move-steps{padding:0;list-style:none;counter-reset:step;margin:10px 0 12px}
+.move-steps li{position:relative;font-size:13px;line-height:1.6;padding:2px 0 4px 32px;counter-increment:step}
+.move-steps li:before,.move-books i{display:grid;place-items:center;font:600 12px system-ui;color:var(--green);background:var(--pale);border-radius:50%;width:23px;height:23px}
+.move-steps li:before{content:counter(step);position:absolute;top:1px;left:0}
+.move-books{margin:12px 0;border:1px solid var(--line);background:var(--paper);border-radius:14px;padding:0 14px}
+.move-books summary{color:var(--green);font-weight:600;font-size:14px;line-height:22px;padding:12px 0}
+.move-books>div{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.move-books span{min-width:0;overflow-wrap:anywhere}
+.move-books i{height:34px;width:26px;border-radius:2px 5px 5px 2px;border-left:2px solid #c5a76e;flex-shrink:0}
+.move-books small{display:block;color:var(--sub);margin-top:4px}

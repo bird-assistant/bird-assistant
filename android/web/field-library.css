@@ -7,6 +7,8 @@ main[data-page=guide]{padding-bottom:35vh}
 .gl-cover h1{font-size:24px;margin:0 0 3px;color:white;letter-spacing:.05em}
 .gl-tools{background:var(--bg);position:sticky;top:0;z-index:2;padding-top:10px}
 .gl-tools label{display:flex;align-items:center;margin:0;background:var(--paper);border-radius:17px;padding:0 12px;color:var(--sub);border:1px solid var(--line)}
+.gl-tools label:focus-within{box-shadow:0 0 0 2px var(--green)}
+.gl-tools label:focus-within input:focus{outline:none}
 .gl-tools input{padding:6px 8px;width:100%;min-width:0;height:44px;margin:0;background:none;color:var(--text);border:0;min-height:0;font-size:14px}
 .gl-tools>div,.gl-explore,.gl-layout,.gl-family,.gl-group header,.gl-species{display:flex;align-items:center}
 .gl-tools>div{border-bottom:1px solid var(--line)}
@@ -69,3 +71,48 @@ main[data-page=guide]{padding-bottom:35vh}
  .gl-group header i,.gl-family i{font-size:12px}
  .gl-group header{font-size:15px}
 }
+.gl-tools label{padding-right:76px}
+.gl-tools .clue-button{position:absolute;right:2px;top:11px;padding:4px 13px;color:var(--green);font-weight:600;min-height:44px;border-radius:0 16px 16px 0}
+.gl-tools .clue-button:before{content:"";width:1px;height:21px;background:var(--line);position:absolute;left:0}
+.clue-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-top:10px}
+.clue-fields label{margin:0;color:var(--sub);font-size:13px}
+.clue-fields select{font-size:15px;min-width:0;margin:3px 0 0;padding:6px 8px;min-height:45px;color:var(--text)}
+.clue-input{position:relative;margin-top:8px}
+.clue-input input{padding:7px 12px 7px 39px;min-height:46px}
+.clue-input svg{position:absolute;left:11px;top:13px;color:var(--sub)}
+.clue-quick,.clue-item,.clue-dock .scroller,.clue-status{display:flex;align-items:center}
+.clue-quick{gap:6px;margin:14px 0}
+.clue-quick button{flex:1;font-size:14px;min-width:0;min-height:44px;border-radius:25px;padding:6px 4px;background:var(--pale);color:var(--green)}
+.clue-quick button[aria-pressed=true],.clue-item>button[aria-pressed=true]{background:var(--action);color:#fff}
+.clue-status{justify-content:space-between}
+.clue-status b{font-size:17px}
+.clue-legend{display:block;line-height:1.6;font-size:12px;padding:4px 0}
+.clue-list{margin-top:9px}
+.clue-item{border-radius:17px;overflow:hidden;margin-top:7px;background:var(--paper);border:1px solid var(--line)}
+.clue-item .cell{min-width:0;flex:1;border:none;padding:10px;font-size:15px;margin:0}
+.clue-item .cell .body{margin-right:2px}
+.clue-item .cell img{width:49px;height:49px}
+.clue-item .cell small{font-size:12px}
+.clue-item .cell>svg:last-child{display:none}
+.clue-item>button:last-child{border-radius:50%;width:44px;height:44px;margin-right:8px;flex:none;color:var(--green);background:var(--pale)}
+.clue-dock{padding:11px 16px;background:var(--paper);border-top:1px solid var(--line);text-align:center}
+.clue-dock .scroller:not(:empty){gap:7px;margin-bottom:8px;overflow-x:auto}
+.clue-dock .scroller button{flex:none;color:var(--green);background:var(--pale);white-space:normal;font-size:14px;border-radius:20px;max-width:160px;min-height:42px;padding:5px 10px}
+.clue-picture{display:block;max-width:100%;max-height:38vh;border-radius:14px;margin:12px auto}
+.clue-info .field-title b{font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clue-info summary,.clue-info details p{font-size:12px;color:var(--sub);padding:7px 0}
+.clue-callout{margin-top:14px;background:var(--pale);color:var(--green);padding:13px;border-radius:14px}
+@media(max-width:350px){
+ .gl-tools input{font-size:12px}
+ .clue-quick button{font-size:13px}
+ .clue-quick svg{width:16px}
+ .clue-item .cell img{height:38px;width:38px}
+ .clue-fields select{font-size:14px}
+}
+@media(max-height:449px) and (orientation:landscape){
+ .clue-fields{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .clue-dock{display:flex;align-items:center;padding:6px 11px}
+ .clue-dock .scroller:not(:empty){flex:1;min-width:0;margin:0 10px 0 0}
+ .clue-dock .primary{width:auto}
+}
+.clue-page .field-title [data-act="clue:clear"]{white-space:nowrap;padding:5px;width:48px;color:var(--green);font-weight:600}

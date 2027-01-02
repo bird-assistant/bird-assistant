@@ -63,8 +63,8 @@ const GuideLibrary=(()=>{
  }
  function view(){
   const pic=birdPhoto('Alcedo atthis')||birdPhoto('Aix galericulata');
-  return `<div class="gl-cover"><img alt="" src="${esc(pic)}">${circle('back','back','返回')}<div><h1>鸟类图鉴</h1><span id="gl-count">${index().length} 种 · ${new Set(index().map(b=>b.family).filter(Boolean)).size} 科</span></div></div>
-  <div class="gl-tools"><label>${icon('search',18)}<input type="search" aria-label="搜索鸟种" placeholder="中文名、英文名、学名或科目" id="search" value="${esc(search)}"></label>
+  return `<div class="gl-cover"><button data-act="quiz:open" class="quiz-tag">林间五问</button><img alt="" src="${esc(pic)}">${circle('back','back','返回')}<div><h1>鸟类图鉴</h1><span id="gl-count">${index().length} 种 · ${new Set(index().map(b=>b.family).filter(Boolean)).size} 科</span></div></div>
+  <div class="gl-tools"><label>${icon('search',18)}<input type="search" aria-label="搜索鸟种" placeholder="中文名、英文名或学名" id="search" value="${esc(search)}"></label><button class="clue-button" data-act="clue:open" aria-label="按生境和习性筛选">按线索</button>
   <div>${Object.keys(titles).map(k=>`<button aria-pressed="${k===shelf}" data-act="gl:tab,${k}">${titles[k]}</button>`).join('')}</div></div>
   <div id="results">${results()}</div>`;
  }

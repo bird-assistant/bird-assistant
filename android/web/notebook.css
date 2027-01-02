@@ -9,7 +9,9 @@
 #tripGoals button{color:var(--green);background:var(--pale);margin:3px 6px 0 0;font-size:14px}
 [data-page=notes] .note-filter{display:flex;justify-content:space-between;flex-wrap:wrap}
 [data-page=notes] .note-filter button{padding:4px 10px;margin:0;min-width:48px}
-.memo-pref{background:var(--pale);min-height:52px;border-radius:15px;margin-bottom:14px;padding:4px 12px}
+.memo-pref{background:var(--paper);min-height:54px;border-radius:15px;margin-bottom:5px;padding:6px 12px}
+.memo-manage{display:flex;margin:0 0 6px auto;min-height:44px;padding:6px 5px;color:var(--green);font-size:14px}
+#memoGroups:not(:empty){margin-bottom:10px}
 .memo-pref img{width:37px;height:37px;object-fit:contain}
 .memo-card,.memo-pad{background:var(--paper);background-image:repeating-linear-gradient(0deg,transparent 0,transparent 26px,#977c4720 26px,#977c4720 27px)}
 .memo-card{border-radius:12px 12px 22px 12px;box-shadow:0 4px 8px #4e45150c}
@@ -117,7 +119,7 @@
 .memo-rail button{padding:6px;width:56px;height:100%;display:flex;flex-direction:column;border-radius:0;font-size:13px;color:var(--green)}
 .memo-rail button svg+span{margin:5px 0 0}
 .memo-rail .warn{background:var(--paper);color:var(--red)}
-.memo-rail .warn:before{content:'';position:absolute;inset:0 0 0 auto;width:56px;background:currentColor;opacity:.08;pointer-events:none}
+.memo-rail .warn:before{content:'';position:absolute;top:0;right:0;bottom:0;left:auto;width:56px;background:currentColor;opacity:.08;pointer-events:none}
 .memo-entry.shifting .memo-front{transition:none}
 .memo-entry.shifting button:active{transform:none}
 @media(prefers-reduced-motion:reduce){.memo-front{transition:none}}
@@ -164,3 +166,7 @@ label.trip-controls span{font-weight:600}
  .trip h2{font-size:19px}
  .trip .trip-link{padding-left:10px;padding-right:6px}
 }
+.trip-season{display:grid;grid-template-columns:1fr 1.25fr;gap:3px;padding:3px;background:var(--pale);border-radius:15px}
+.trip-season button{background:transparent;font-size:14px;min-height:44px;padding:5px;color:var(--sub)}
+.trip-season button[aria-pressed=true]{background:var(--action);color:white;border-radius:12px}
+.trip-match div{min-width:0}

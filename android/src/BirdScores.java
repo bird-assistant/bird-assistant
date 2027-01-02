@@ -4,6 +4,11 @@ package cn.yuji.field;
 final class BirdScores {
     static final int BACKGROUND=964;
     private BirdScores(){}
+    static int[] live(byte[] scores){
+        int[][] candidates=top(scores,null);
+        int runnerUp=Math.max(candidates[1][1],scores[BACKGROUND]&255);
+        return new int[]{candidates[0][0],candidates[0][1],runnerUp};
+    }
     static int[][] top(byte[] first,byte[] reflected){
         int[][] best=new int[3][2];
         int[] sums=new int[3];

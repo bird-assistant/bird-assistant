@@ -17,7 +17,17 @@ with sync_playwright() as pw:
         p.goto('https://appassets.androidplatform.net/index.html',timeout=30000)
         p.wait_for_selector('.hero')
         ev=p.evaluate
-        assert ev("()=>{act('user');return root.getAnimations().length>0&&getComputedStyle(root).transform==='none'}")
+        # Tab switches animate the destination glyph. Fading the entire root
+        # makes a mounted page look like it is loading again.
+        assert ev("""()=>{
+         const button=nav.querySelector('[data-act="user"]');
+         const icon=button.querySelector('svg');
+         button.click();
+         return button.isConnected&&button.matches('[aria-current="page"]')&&
+          nav.querySelectorAll('[aria-current="page"]').length===1&&
+          !root.getAnimations().length&&getComputedStyle(root).transform==='none'&&
+          icon.getAnimations().some(a=>a.effect.getKeyframes().some(k=>k.transform));
+        }""")
         p.wait_for_timeout(290)
         ev("act('so:account')")
         p.wait_for_timeout(310)
@@ -40,10 +50,10 @@ with sync_playwright() as pw:
         ev("act('so:account')")
         assert ev("!document.querySelector('.retiring')&&document.querySelectorAll('#loginID').length===1")
         ev("back();data.quiet=true;act('home');act('user');act('so:account');back()")
-        assert ev("!document.querySelector('.retiring')&&!root.getAnimations().length&&!overlay.firstChild")
+        assert ev("!document.querySelector('.retiring')&&!root.getAnimations().length&&!overlay.firstChild&&!nav.querySelector('.active svg').getAnimations().length")
         ev("data.quiet=false;render()")
         p.emulate_media(reduced_motion='reduce')
-        assert ev("()=>{act('home');return !root.getAnimations().length&&Motion.less()}")
+        assert ev("()=>{act('home');return !root.getAnimations().length&&!nav.querySelector('.active svg').getAnimations().length&&Motion.less()}")
         assert not errors,errors
         print(w,'navigation, inert dismissal, rapid reopen, IME bounds and both motion settings passed')
         p.close()

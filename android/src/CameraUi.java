@@ -24,15 +24,16 @@ final class CameraUi {
     private final Map<String,Bitmap> icons=new HashMap<>();
     private FrameLayout ui;
     private TextView curtain;
-    private LinearLayout nav,bottom,handle,shutterRow,modeBar;
+    private LinearLayout nav,bottom,handle,shutterRow,modeBar,clues;
     private TextView quick,single,time,readout,caption,count,clueStatus,receipt;
     final boolean night;
     final int ink,paper,green,soft,muted,tile;
     private ImageView clueArrow,zoomArrow;
     private View tool;
     private ZoomPanel panelZoom;
+    private ZoomReadout magnification;
     private int topInset;
-    private final ArrayList<LinearLayout> tabs=new ArrayList<>();
+    private final ArrayList<FrameLayout> tabs=new ArrayList<>();
     private CameraSheet sheet;
     private boolean shortView,wide;
     private Boolean micGranted;
@@ -102,25 +103,35 @@ final class CameraUi {
         a.host.setBackgroundColor(Viewfinder.INK);
         if(!a.trayOnly)edgePreview();
         a.host.setLayoutParams(new LinearLayout.LayoutParams(-1,0,1));
-        nav=a.line();nav.setBackgroundColor(tile);nav.setClipChildren(false);nav.setClipToPadding(false);
+        nav=a.line();nav.setClipChildren(false);nav.setClipToPadding(false);
+        // The raised Identify button straddles the top edge. Paint the rule behind it.
+        LayerDrawable surface=new LayerDrawable(new Drawable[]{
+            new ColorDrawable(tile),new ColorDrawable(night?0xff37574e:0xffdfe6db)
+        });
+        surface.setLayerHeight(1,d(1));
+        surface.setLayerGravity(1,Gravity.TOP|Gravity.FILL_HORIZONTAL);
+        nav.setBackground(surface);
         String[] labels={"首页","手帐","识别","鸟友","我的"};
-        String[] ids={"home","journal","scan","chat","user"};
+        String[] ids={"home","journal","focus","chat","user"};
         for(int i=0;i<ids.length;i++){
             final int k=i;
-            LinearLayout tab=stack();tabs.add(tab);
+            FrameLayout tab=new FrameLayout(a);tabs.add(tab);tab.setClipChildren(false);
+            ImageView glyph=new ImageView(a);
+            glyph.setImageResource(a.getResources().getIdentifier("tab_"+ids[k],"drawable",a.getPackageName()));
+            int sub=night?0xffbdd0c8:0xff57716a;
+            glyph.setColorFilter(i==2?Color.WHITE:sub);
             if(i==2){
-                ImageView ring=icon("scan",WHITE);
-                GradientDrawable back=bg(GREEN,32);back.setStroke(d(3),tile);ring.setBackground(back);
-                ring.setPadding(d(13),d(13),d(13),d(13));
-                tab.addView(ring,lp(d(54),d(54)));
-                tab.addView(one("识别",12,green,true),lp(-1,d(18)));
-                tab.setTranslationY(-d(10));
-            }else{
-                tab.addView(icon(ids[i],muted),lp(d(20),d(20)));gap(tab,0,3);
-                tab.addView(one(labels[i],12,muted,false),lp(-1,d(18)));
+                GradientDrawable back=bg(night?0xff137558:0xff075943,32);
+                back.setStroke(d(3),tile);glyph.setBackground(back);
+                glyph.setElevation(d(5));glyph.setOutlineSpotShadowColor(0xff093322);
             }
+            tab.addView(glyph);
+            TextView title=one(labels[i],12,i==2?(night?0xff91d9ba:0xff07654e):sub,i==2);
+            tab.addView(title);
+            tab.setSelected(i==2);
             press(tab,i==2?"返回识别首页":labels[i],v->a.route(k==2?"tools":ids[k]));
-            flex(nav,tab,-2);
+            if(i==2)tab.setOnLongClickListener(v->{a.route("trail:open");return true;});
+            flex(nav,tab,-1);
         }
         a.root.setClipChildren(false);
         a.root.addView(nav,lp(-1,d(67)));
@@ -167,20 +178,24 @@ final class CameraUi {
     }
     void arrange(Configuration c){
         if(nav==null)return;
-        boolean compact=c.screenHeightDp<510;
-        nav.setLayoutParams(lp(-1,d(compact?48:67)));
+        boolean compact=c.screenHeightDp<=504&&c.screenWidthDp>=540;
+        // Match web/style.css. The active icon overhangs without shrinking its hit area.
+        nav.setLayoutParams(lp(-1,d(compact?55:67)));
         for(int i=0;i<tabs.size();i++){
-            LinearLayout tab=tabs.get(i);
+            FrameLayout tab=tabs.get(i);
             boolean active=i==2;
-            int size=d(active?(compact?26:54):(compact?17:20));
-            tab.getChildAt(0).setLayoutParams(lp(size,size));
+            int size=d(active?(compact?43:54):20);
+            FrameLayout.LayoutParams g=at(size,size,Gravity.TOP|Gravity.CENTER_HORIZONTAL);
+            g.topMargin=d(active?(compact?-10:-16):(compact?7:13));
+            View glyph=tab.getChildAt(0);
+            glyph.setLayoutParams(g);
             if(active){
-                int inset=d(compact?5:13);
-                tab.getChildAt(0).setPadding(inset,inset,inset,inset);
-                tab.setTranslationY(compact?0:-d(10));
+                int inset=d(compact?10:13);
+                glyph.setPadding(inset,inset,inset,inset);
             }
-            TextView name=(TextView)tab.getChildAt(tab.getChildCount()-1);
-            name.setTextSize(compact?10:12);name.setLayoutParams(lp(-1,d(compact?14:18)));
+            FrameLayout.LayoutParams label=at(-1,d(18),Gravity.TOP|Gravity.CENTER_HORIZONTAL);
+            label.topMargin=g.topMargin+size+d(4);
+            tab.getChildAt(1).setLayoutParams(label);
         }
         if(ui!=null)ui.post(this::layout);
     }
@@ -251,7 +266,7 @@ final class CameraUi {
         press(zoom,"变焦刻度尺",v->{if(a.max>a.min)toggle(1);else note("当前镜头不支持变焦");});
         if(a.max<=a.min)zoomArrow.setVisibility(View.GONE);
         handle.addView(zoom,lp(d(78),d(43)));gap(handle,8,0);
-        LinearLayout bar=a.line();bar.setBackground(bg(GLASS,24));bar.setPadding(d(11),0,d(10),0);
+        LinearLayout bar=clues=a.line();bar.setBackground(bg(GLASS,24));bar.setPadding(d(11),0,d(10),0);
         bar.addView(icon("scan",WHITE),lp(d(17),d(17)));gap(bar,5,0);
         bar.addView(one("画面线索",12,WHITE,true));gap(bar,5,0);
         readout=one("",12,0xffe5eee3,false);readout.setGravity(Gravity.END|Gravity.CENTER_VERTICAL);
@@ -289,6 +304,11 @@ final class CameraUi {
         tray.addView(one("复核素材",12,WHITE,false));press(tray,"复核素材",v->openTray());flex(shutterRow,tray,d(60));
         bottom.addView(shutterRow,lp(-1,-2));
         caption=one("轻触拍照，长按录制无声短片",11,0xdff7f9ed,false);bottom.addView(caption,lp(-1,d(18)));
+        magnification=new ZoomReadout(a);
+        ui.addView(magnification,at(-1,-1,Gravity.CENTER));
+        bottom.addOnLayoutChangeListener((v,l,t,r,b,ol,ot,or,ob)->{
+            if(v==bottom)magnification.place(l,t,wide);
+        });
         ui.addView(bottom);layout();refreshCount();a.liveButton();
     }
     private ImageView arrow(LinearLayout l){
@@ -324,14 +344,22 @@ final class CameraUi {
             !a.live&&!a.shooting?(a.quick?"实时未开启":"拍后识别"):
             label.startsWith("正在寻找")||label.startsWith("实时识别中")?"正在寻找":
             label.startsWith("关注区")?"关注区":label.split(" · ")[0];
-        if(!line.contentEquals(readout.getText()))readout.setText(line);
-        if(panel==2&&clueStatus!=null)clueStatus.setText(bird.isEmpty()?label:bird+" · 轻点鸟框可切换");
+        if(!line.contentEquals(readout.getText())){
+            readout.setText(line);
+            clues.setContentDescription("画面线索，"+line+"，点按展开");
+        }
+        if(panel==2&&clueStatus!=null)clueStatus.setText(bird.isEmpty()?label:bird+" · 拍照核对");
         if(label.contains("暂不可用")||label.contains("已暂停")||label.contains("未完成")||label.contains("不可用"))note(label);
     }
     void zoomChanged(){
         if(panelZoom!=null)panelZoom.sync();
+        if(magnification!=null)magnification.showRatio(a.zoom);
     }
-    void stopZoom(){if(panelZoom!=null)panelZoom.stop();}
+    void interruptGlide(){if(panelZoom!=null)panelZoom.stop();}
+    void stopZoom(){
+        interruptGlide();
+        if(magnification!=null)magnification.clear();
+    }
     void fold(){
         if(tool!=null){bottom.removeView(tool);tool=null;}
         if(clueArrow!=null){clueArrow.setRotation(180);zoomArrow.setRotation(180);}
@@ -366,7 +394,7 @@ final class CameraUi {
             box.addView(seg,lp(-1,-2));gap(box,0,5);
             LinearLayout info=a.line();info.setPadding(d(6),0,0,0);
             String target=a.live?a.overlay.target():"";
-            clueStatus=text(sound?"仅本机保存 · 最长 60 秒":target.isEmpty()?last:target+" · 轻点鸟框可切换",12,ink,false);
+            clueStatus=text(sound?"仅本机保存 · 最长 60 秒":target.isEmpty()?last:target+" · 拍照核对",12,ink,false);
             clueStatus.setGravity(Gravity.START|Gravity.CENTER_VERTICAL);
             clueStatus.setMaxLines(2);clueStatus.setEllipsize(TextUtils.TruncateAt.END);
             flex(info,clueStatus,d(44));gap(info,5,0);

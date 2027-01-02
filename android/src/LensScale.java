@@ -38,6 +38,18 @@ final class LensScale {
         while(i<stops.size()-1&&z*z>stops.get(i)*stops.get(i+1))i++;
         return i;
     }
+    // Ring only a displayed preset. The nearest stop still guides scrolling between presets.
+    static int active(List<Float> stops,float zoom){
+        int nearest=closest(stops,zoom);
+        return Math.round(zoom*10)==Math.round(stops.get(nearest)*10)?nearest:-1;
+    }
+    static int adjacent(List<Float> stops,float zoom,boolean higher){
+        int n=closest(stops,zoom);
+        int current=Math.round(zoom*10),preset=Math.round(stops.get(n)*10);
+        if(higher&&preset<=current)n++;
+        if(!higher&&preset>=current)n--;
+        return n>=0&&n<stops.size()?n:-1;
+    }
     // Fit complete, square touch targets. A long row scrolls in the remaining space.
     static int presetSize(int available,int count,int minimum,int preferred){
         int slots=Math.max(1,Math.min(count,available/minimum));

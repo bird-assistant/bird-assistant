@@ -50,7 +50,7 @@ set -e
 npm ci --prefix renderer --ignore-scripts
 python build.py
 mkdir -p .build/test
-javac --release 8 -encoding UTF-8 -d .build/test src/Optics.java src/BirdBoxes.java src/LiveTrack.java src/ClipSelection.java src/WavSegment.java tests/OpticsTest.java tests/BirdBoxesTest.java tests/LiveTrackTest.java tests/ClipSelectionTest.java tests/WavSegmentTest.java
+javac --release 8 -encoding UTF-8 -d .build/test src/Optics.java src/BirdBoxes.java src/LiveTrack.java src/LiveFrame.java src/ClipSelection.java src/WavSegment.java tests/OpticsTest.java tests/BirdBoxesTest.java tests/LiveTrackTest.java tests/ClipSelectionTest.java tests/WavSegmentTest.java
 for suite in Optics BirdBoxes LiveTrack ClipSelection WavSegment
 do
   java -cp .build/test cn.yuji.field.${suite}Test

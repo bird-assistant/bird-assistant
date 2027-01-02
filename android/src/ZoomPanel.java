@@ -20,7 +20,7 @@ final class ZoomPanel extends LinearLayout {
     private final TextView less,more;
     private final ZoomRail rail;
     private ValueAnimator glide;
-    private int selected=-1;
+    private int selected=-1,nearest=-1;
     private String last="";
     private boolean adjusting;
     private int d(int dp){return host.dp(dp);}
@@ -57,11 +57,8 @@ final class ZoomPanel extends LinearLayout {
             @Override public boolean onTouchEvent(MotionEvent e){
                 if(!swipe)return super.onTouchEvent(e);
                 if(e.getActionMasked()==MotionEvent.ACTION_UP&&Math.abs(e.getX()-x)>d(20)){
-                    float dir=x-e.getX();
-                    int n=selected;
-                    if(dir>0&&stops.get(n)<=host.zoom+.05f)n++;
-                    if(dir<0&&stops.get(n)>=host.zoom-.05f)n--;
-                    if(n>=0&&n<stops.size())choose(stops.get(n));
+                    int n=LensScale.adjacent(stops,host.zoom,x>e.getX());
+                    if(n>=0)choose(stops.get(n));
                 }
                 return true;
             }
@@ -100,8 +97,8 @@ final class ZoomPanel extends LinearLayout {
         });
     }
     private void reveal(boolean animate){
-        if(viewport.getWidth()==0||selected<0)return;
-        TextView key=keys.get(selected);
+        if(viewport.getWidth()==0||nearest<0)return;
+        TextView key=keys.get(nearest);
         int to=LensScale.scrollTarget(key.getLeft()+key.getWidth()/2,viewport.getWidth(),row.getWidth());
         if(animate&&ValueAnimator.areAnimatorsEnabled())viewport.smoothScrollTo(to,0);
         else viewport.scrollTo(to,0);
@@ -116,27 +113,27 @@ final class ZoomPanel extends LinearLayout {
         state(less,host.zoom>host.min);state(more,host.zoom<host.max);
         if(reading.equals(last))return;
         last=reading;
-        int i=LensScale.closest(stops,host.zoom);
-        if(selected!=i){
-            if(selected>=0){
-                TextView prev=keys.get(selected);
-                prev.setText(LensScale.label(stops.get(selected)));
-                prev.setContentDescription("变焦 "+prev.getText());
-                prev.setTextColor(WHITE);prev.setSelected(false);prev.setBackground(null);
-            }
-            selected=i;
-            GradientDrawable dot=new GradientDrawable();
-            dot.setShape(GradientDrawable.OVAL);dot.setColor(0xd0083026);
-            dot.setStroke(Math.max(1,d(1)),0x8ceaf9bb);
-            TextView key=keys.get(i);
-            android.graphics.drawable.InsetDrawable circle=new android.graphics.drawable.InsetDrawable(dot,d(3));
-            key.setBackground(circle);key.setSelected(true);key.setTextColor(LIME);
+        nearest=LensScale.closest(stops,host.zoom);
+        int active=LensScale.active(stops,host.zoom);
+        if(selected!=active){
+            if(selected>=0)highlight(selected,false);
+            selected=active;
+            if(selected>=0)highlight(selected,true);
         }
-        TextView key=keys.get(i);
+        TextView key=keys.get(nearest);
         if(!adjusting&&(key.getLeft()<viewport.getScrollX()||
                 key.getRight()>viewport.getScrollX()+viewport.getWidth()))reveal(true);
-        key.setText(reading);
-        key.setContentDescription("当前 "+reading+"，点按回到 "+LensScale.label(stops.get(i)));
+    }
+    private void highlight(int index,boolean on){
+        // Keep the preset's label, talkback name and tap target identical for its lifetime.
+        TextView key=keys.get(index);
+        key.setSelected(on);
+        key.setTextColor(on?LIME:WHITE);
+        if(!on){key.setBackground(null);return;}
+        GradientDrawable dot=new GradientDrawable();
+        dot.setShape(GradientDrawable.OVAL);dot.setColor(0xd0083026);
+        dot.setStroke(Math.max(1,d(1)),0x8ceaf9bb);
+        key.setBackground(new android.graphics.drawable.InsetDrawable(dot,d(3)));
     }
     void choose(float z){
         stop();

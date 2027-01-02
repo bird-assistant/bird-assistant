@@ -9,7 +9,37 @@ public class LensScaleTest {
         check(LensScale.stops(1,10).size()==5&&LensScale.stops(1,1).size()==1);
         check(LensScale.stops(1,4).get(3)==4);
         check(LensScale.label(2f).equals("2×")&&LensScale.label(3.5f).equals("3.5×"));
+        java.util.List<Float> stops=LensScale.stops(1,10);
+        check(stops.equals(java.util.Arrays.asList(1f,2f,3.5f,5f,10f)));
+        for(float z:new float[]{1.2f,1.5f,1.9f,2.1f,3.4f,4.9f,9.9f})
+            check(LensScale.active(stops,z)==-1);
+        check(LensScale.active(stops,2)==1&&LensScale.active(stops,3.5f)==2);
+        check(LensScale.adjacent(stops,1.9f,true)==1&&LensScale.adjacent(stops,1.9f,false)==0);
+        check(LensScale.adjacent(stops,2,true)==2&&LensScale.adjacent(stops,2,false)==0);
+        check(LensScale.adjacent(stops,1,false)==-1&&LensScale.adjacent(stops,10,true)==-1);
         check(LensScale.step(1,144,1,1,10)==2);
+        ZoomCue cue=new ZoomCue();
+        check(cue.opacity(0)==0);
+        cue.update(0,true);
+        check(cue.scale(0)<1&&cue.opacity(0)==0);
+        for(long t=12;t<1300;t+=12){
+            float previous=cue.opacity(t);
+            cue.update(t,true);
+            check(cue.opacity(t)==previous);
+            if(t>=ZoomCue.IN)check(previous==1&&cue.scale(t)==1);
+        }
+        long last=1296;
+        check(cue.opacity(last+ZoomCue.HOLD)==1);
+        long halfway=last+ZoomCue.HOLD+ZoomCue.OUT/2;
+        float fading=cue.opacity(halfway);
+        check(fading>.48f&&fading<.52f);
+        cue.update(halfway,true);
+        check(cue.opacity(halfway)==fading&&cue.scale(halfway)==1);
+        check(cue.opacity(halfway+ZoomCue.IN)==1);
+        check(cue.opacity(halfway+ZoomCue.HOLD+ZoomCue.OUT)==0);
+        cue.update(4000,false);
+        check(cue.scale(4000)==1&&cue.opacity(4000)==1&&!cue.animating(4000));
+        check(cue.opacity(4000+ZoomCue.HOLD)==0);
         check(LensScale.presetSize(220,5,43,46)==44);
         check(LensScale.presetSize(240,5,43,46)==46);
         check(LensScale.presetSize(220,7,43,46)==44);
@@ -23,7 +53,12 @@ public class LensScaleTest {
         for(float min:new float[]{.5f,.6f,1,1.1f})for(float max:new float[]{1.85f,2,4,5,10,30,100}){
             java.util.List<Float> keys=LensScale.stops(min,max);
             check(keys.get(0)==min&&keys.get(keys.size()-1)==max);
-            for(int i=0;i<keys.size();i++)check(LensScale.closest(keys,keys.get(i))==i);
+            for(int i=0;i<keys.size();i++){
+                check(LensScale.closest(keys,keys.get(i))==i);
+                check(LensScale.active(keys,keys.get(i))==i);
+                check(LensScale.adjacent(keys,keys.get(i),true)==(i+1<keys.size()?i+1:-1));
+                check(LensScale.adjacent(keys,keys.get(i),false)==i-1);
+            }
             float prev=-1;
             for(LensScale.Tick t:LensScale.ticks(min,max)){
                 check(t.value>prev&&t.value>=min&&t.value<=max);
@@ -66,6 +101,6 @@ public class LensScaleTest {
                 }
             }
         }
-        System.out.println("Lens bounds, drag, 0.1 nudges, labels, selector visibility and crop passed");
+        System.out.println("Lens bounds, drag, 0.1 nudges, fixed presets, fade timing, selector visibility and crop passed");
     }
 }

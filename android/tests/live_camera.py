@@ -42,8 +42,23 @@ def check(browser, w, h):
         ev("act('photo:live')")
         assert ev("opened.length") == count + 1
     assert ev("!opened.length")
+    ev("window.initialTab=nav.children[2]")
     hub()
+    ev("window.initialHub=root.querySelector('.rec-live');window.scrollTo(0,91)")
+    top=ev("scrollY")
     hub()
+    assert ev("window.initialHub===root.querySelector('.rec-live')&&scrollY") == top
+    for dest in ['journal','user','home','chat']:
+        p.locator('nav [data-act="'+dest+'"]').tap()
+        assert ev("nav.querySelectorAll('[aria-current=page]').length===1&&nav.querySelector('.active').dataset.act") == dest
+        ev("window.pane=root.firstElementChild")
+        p.locator('nav [data-act="'+dest+'"]').tap()
+        assert ev("window.pane===root.firstElementChild")
+        hub()
+        assert ev("initialTab===nav.children[2]&&initialTab.getAttribute('aria-current')==='page'&&scrollY") == top
+    ev("window.initialHub=root.querySelector('.rec-live');receive('cameraRoute','tools')")
+    assert ev("initialHub===root.querySelector('.rec-live')&&scrollY") == top
+    ev("scrollTo(0,0)")
     assert ev("!opened.length&&!busy")
     enter()
     ev("receive('denied','')")
@@ -51,7 +66,8 @@ def check(browser, w, h):
     ev('back()')
     assert ev("page==='focus'&&opened.length===1")
     enter()
-    ev("window.trayCount=2; receive('cancel','')")
+    ev("window.initialHub=root.querySelector('.rec-live');window.trayCount=2; receive('cancel','')")
+    assert ev("initialHub===root.querySelector('.rec-live')")
     assert "2 份" in p.locator('[data-act="photo:tray"]').inner_text()
     tap('photo:tray')
     assert ev("opened.at(-1)==='tray'&&busy")

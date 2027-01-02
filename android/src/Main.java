@@ -358,7 +358,7 @@ public final class Main extends Activity {
             capture="capture-"+UUID.randomUUID()+".jpg";
             worker.execute(this::releaseModels);
             LiveReview.allow(online?social:null,capture);
-            startActivityForResult(new Intent(this,Viewfinder.class).putExtra("dest",capture)
+            startActivityForResult(new Intent(this,Viewfinder.class).addFlags(Intent.FLAG_ACTIVITY_NO_ANIMATION).putExtra("dest",capture)
                 .putExtra("live","live".equals(action))
                 .putExtra("field",true).putExtra("night",nightPalette)
                 .putExtra("quick",!"finder".equals(action))

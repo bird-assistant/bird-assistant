@@ -120,6 +120,19 @@ def guide_audio():
     (A/"calls.json").write_text(json.dumps(catalogue,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     (A/"calls-index.js").write_text("const callIndex="+json.dumps({i:len(r) for i,r in catalogue.items()})+";",encoding="utf-8")
 
+def camera_tabs():
+    # Use the exact same path data as the five APK tabs, including the scan plus.
+    ui = Path("web/ui.js").read_text(encoding="utf8")
+    for key in ("home", "journal", "focus", "chat", "user"):
+        path = re.search(r"^\s*" + key + r":'([A-Za-z0-9., -]+)'", ui, re.M)
+        if path is None:
+            raise ValueError("Missing navigation path " + key)
+        xml = ('<vector xmlns:android="http://schemas.android.com/apk/res/android" '
+               'android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">'
+               '<path android:strokeColor="#FFFFFFFF" android:strokeWidth="1.8" android:strokeLineCap="round" '
+               'android:strokeLineJoin="round" android:pathData="' + path.group(1) + '"/></vector>')
+        (B / "res/drawable" / ("tab_" + key + ".xml")).write_text(xml, encoding="utf8")
+
 def stage():
     if not (CAT/"avilist_v2026_global.csv").is_file():
         raise RuntimeError("Set YUJI_CATALOG to the team's backend/config/catalog directory")
@@ -140,6 +153,7 @@ def stage():
     (B/"res/drawable-nodpi").mkdir(parents=True)
     (B/"res/values").mkdir()
     (B/"res/drawable").mkdir()
+    camera_tabs()
     shutil.copy("message_mark.xml",B/"res/drawable/message_mark.xml")
     shutil.copy("theme.xml", B/"res/values/theme.xml")
     icon = MP/"miniprogram/assets/brand/yuji.png"
@@ -272,7 +286,7 @@ def build():
             f.write(secrets.token_hex(24))
         run("keytool","-genkeypair","-keystore",ks,"-storepass:file",pw,"-keypass:file",pw,
             "-alias","pilot","-keyalg","RSA","-keysize","3072","-validity","3650","-dname","CN=Yuji Android Internal Test")
-    out = B/"Yuji-0.5.42.apk"
+    out = B/"Yuji-0.5.43.apk"
     run(bt/"apksigner","sign","--ks",ks,"--ks-pass","file:"+str(pw),"--v4-signing-enabled","false","--out",out,B/"aligned.apk")
     run(bt/"apksigner","verify","--verbose","--print-certs",out)
     run(bt/"zipalign","-c","-P","16","4",out)

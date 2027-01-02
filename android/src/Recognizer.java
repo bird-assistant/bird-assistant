@@ -28,28 +28,31 @@ final class Recognizer {
         model.put(weights).rewind();
         net=new Interpreter(model,new Interpreter.Options().setNumThreads(2));
     }
-    JSONArray rank(AssetManager assets,Bitmap photo,int[] bounds) throws Exception {
-        return classify(assets,photo,bounds,false);
+    // Include background in the margin even though it has no bird name.
+    int[] live(AssetManager assets,Bitmap photo,int[] bounds) throws Exception {
+        prepare(assets,photo,bounds);
+        return BirdScores.live(run(false));
     }
     JSONArray still(AssetManager assets,Bitmap photo,int[] bounds) throws Exception {
         if(bounds==null){
             int w=photo.getWidth(),h=photo.getHeight(),s=Math.min(w,h);
             bounds=new int[]{(w-s)/2,(h-s)/2,(w-s)/2+s,(h-s)/2+s};
         }
-        return classify(assets,photo,bounds,true);
+        prepare(assets,photo,bounds);
+        return stillRanks();
     }
-    private JSONArray classify(AssetManager assets,Bitmap photo,int[] bounds,boolean reflect) throws Exception {
+    private void prepare(AssetManager assets,Bitmap photo,int[] bounds) throws Exception {
         if(net==null)load(assets);
         // Alpha in a PNG must never expose pixels left by a previous shot.
         canvas.drawColor(Color.BLACK);
         canvas.drawBitmap(photo,new Rect(bounds[0],bounds[1],bounds[2],bounds[3]),new Rect(0,0,224,224),paint);
         tile.getPixels(pixels,0,224,0,0,224,224);
+    }
+    private JSONArray stillRanks() throws Exception {
         byte[] first=run(false),second=null;
         // Only stills and selected frames get two passes. Live preview stays single-pass.
-        if(reflect){
-            try{second=run(true);}
-            catch(RuntimeException failure){close();} // Keep the valid first result.
-        }
+        try{second=run(true);}
+        catch(RuntimeException failure){close();} // Keep the valid first result.
         JSONArray ranks=new JSONArray();
         for(int[] entry:BirdScores.top(first,second)){
             if(entry[1]==0)break;

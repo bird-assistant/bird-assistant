@@ -52,6 +52,10 @@ public final class Viewfinder extends Activity {
     void resumeView(){
         paused=false;preview.setVisibility(View.VISIBLE);open();
     }
+    @Override public void finish(){
+        super.finish();
+        if(field!=null&&!trayOnly)overridePendingTransition(0,0);
+    }
     void route(String key){
         if(shooting||saving)return;
         setResult(ROUTE,new Intent().putExtra("route",key));finish();
@@ -316,7 +320,7 @@ public final class Viewfinder extends Activity {
     void gestures(){
         ScaleGestureDetector pinch=new ScaleGestureDetector(this,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
             public boolean onScaleBegin(ScaleGestureDetector d){
-                if(field!=null)field.stopZoom();
+                if(field!=null)field.interruptGlide();
                 return true;
             }
             public boolean onScale(ScaleGestureDetector d){setZoom(zoom*d.getScaleFactor());return true;}
@@ -554,7 +558,7 @@ public final class Viewfinder extends Activity {
         if(session==null||shooting||max==min)return;
         float next=Optics.clamp(z,min,max);
         if(!Float.isFinite(next)||Math.abs(zoom-next)<.0001f)return;
-        overlay.reset();zoom=next;zoomValue.setText(multiple());
+        overlay.zoom(next/zoom);zoom=next;zoomValue.setText(multiple());
         if(field!=null)field.zoomChanged();
         focused=false;region=null;reticle.setVisibility(View.GONE);schedule();
     }

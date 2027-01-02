@@ -42,12 +42,15 @@ function patch(change){
  return true;
 }
 function draft(change){return patch({draft:Object.assign({},data.draft,change)});}
-function go(to,clear=false){
+// Store only an offset per top-level tab. Sensitive content is always read
+// from the current account and draft, never from a retained page snapshot.
+const tabOffsets=new Map();
+function go(to,clear=false,scroll=0){
  Walk.end();
  Writing.close();
  if(clear)historyStack=[];
  else if(page!==to)historyStack.push([page,window.scrollY,chosen,page==='post'?netPage:'']);
- page=to;render();
+ page=to;render(scroll);
 }
 function back(skipPlan=false){
  if(Walk.end())return true;
@@ -236,7 +239,7 @@ function stats(preview=false){
  ${section('偏好')}<div class="box">${row('reed:preferences','常用工具与外观','快捷入口、悬浮鸟、日历与系统主题','palette')+row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.42','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.43','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -547,7 +550,13 @@ function render(scroll=0,returning=false){
  document.body.classList.toggle('dark',!!data.dark);Look.apply();
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
- nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
+ // Keep the tab bar mounted across renders, including camera returns.
+ if(!nav.children.length)nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],'',k)).join('');
+ for(const item of nav.children){
+  const active=item.dataset.act===page;
+  item.classList.toggle('active',active);
+  if(!active)item.removeAttribute('aria-current');
+ }
  const screens={media:LocalMedia.screen,flock:Flock.screen,vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,encounter:Encounter.screen,encounterRepair:Encounter.repairScreen,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:Library.birdList};
@@ -701,7 +710,7 @@ function send(share){
  if(c.dataset.ready!=='yes')return toast('图片还在生成，请稍候。');
  try{native.send(paperJpeg(c,.94).split(',')[1],share);}catch(e){toast('没有生成图片。');}
 }
-function act(action){
+function act(action,fromTab=false){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
@@ -772,12 +781,13 @@ function act(action){
  if(key==='nickSave'&&!patch({nick:$('#nick').value.trim()}))return;
  closeSheet();
  if(menu[key]){
+  if(fromTab&&menu[page])tabOffsets.set(page,window.scrollY);
   if(key==='journal'){showOnly=false;filter='';exactSpecies='';}
   if(key==='chat'&&online&&netPage!=='posts'){
    requestID++;pending=failed=false;netPage='posts';
    if(!network.posts)fetchPublic('posts');
   }else if(key==='chat'&&online&&!network.posts&&!pending)fetchPublic('posts');
-  return go(key,true);
+  return go(key,true,fromTab?tabOffsets.get(key)||0:0);
  }
  switch(key){
  case 'target':return Recognition.target(i);
@@ -886,6 +896,7 @@ function act(action){
  }
 }
 function stopNetwork(){
+ tabOffsets.clear();
  FieldPages.forgetGuides();
  Recognition.cancelOnline();SoundEvidence.cancelOnline();
  Atlas.reset();SocialUI.reset();historyStack=historyStack.filter(([p])=>!['thread','inbox','composePost','post','flock'].includes(p));
@@ -905,8 +916,8 @@ window.receive=(type,value)=>{
  }
  if(type==='cameraRoute'){
   busy=false;PhotoIntake.reset();
-  if(['home','journal','chat','user'].includes(value))return act(value);
-  if(value==='tools'){go('focus',true);return;}
+  if(['home','journal','chat','user'].includes(value))return act(value,true);
+  if(value==='tools'){if(page!=='focus')go('focus',true);return;}
   if(['audio','record','album','video','manual'].includes(value))return start(value);
   if(['enc:open','fs:tray','trail:open','rec:range','guide','stars'].includes(value))return act(value);
   return;
@@ -968,7 +979,7 @@ window.receive=(type,value)=>{
  if(type==='importing'){busy=true;return toast('正在导入素材…');}
  if(type==='busy'){busy=true;return toast('正在本机识别…');}
  if(['denied','error','cancel'].includes(type))PhotoIntake.reset();
- if(type==='cancel'&&page==='focus'&&native.cameraItems&&!overlay.firstChild)return render(window.scrollY,true);
+ // The tray counter above is the only part that changed on camera cancellation.
  if(type==='denied')return sheet('还可以从相册识别','没有获得相机权限。你也可以先用手机自带相机拍照，再来这里选图。',
   btn('photo:album','从相册选择','primary','image')+btn('manual','手动记录','secondary top','edit'));
  if(type==='micDenied')return sheet('还可以导入已有录音','没有获得麦克风权限。你可以从本机文件中选择已有录音，或前往系统设置开启麦克风权限。',
@@ -984,7 +995,8 @@ document.addEventListener('click',e=>{
  if(!b||overlay.firstChild&&!overlay.contains(b))return;
  if(b.failedFrame)return PhotoCards.retry(b);
  if(b.dataset.act.startsWith('pc:')){if(b.dataset.act!=='pc:scale')PhotoCards.turn(b);return;}
- act(b.dataset.act);
+ if(b.parentElement===nav&&b.dataset.act===page)return;
+ act(b.dataset.act,b.parentElement===nav);
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='when')Itinerary.refresh();

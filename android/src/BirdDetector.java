@@ -25,13 +25,17 @@ final class BirdDetector {
     }
     void close(){if(net!=null)net.close();net=null;model=null;}
     List<BirdBoxes.Box> detect(AssetManager assets, Bitmap photo,int limit)throws Exception{
+        return detect(assets,photo,limit,null);
+    }
+    List<BirdBoxes.Box> detect(AssetManager assets,Bitmap photo,int limit,Rect region)throws Exception{
         if(net==null){
             byte[] data=Main.read(assets.open("detector.tflite"),8000000);
             model=ByteBuffer.allocateDirect(data.length).order(ByteOrder.nativeOrder());
             model.put(data).rewind();
             net=new Interpreter(model,new Interpreter.Options().setNumThreads(2));
         }
-        canvas.drawBitmap(photo,null,size,paint);
+        canvas.drawColor(Color.BLACK);
+        canvas.drawBitmap(photo,region,size,paint);
         tile.getPixels(pixels,0,300,0,0,300,300);
         rgb.clear();
         for(int p:pixels)rgb.put((byte)(p>>16)).put((byte)(p>>8)).put((byte)p);

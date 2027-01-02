@@ -42,12 +42,15 @@ function patch(change){
  return true;
 }
 function draft(change){return patch({draft:Object.assign({},data.draft,change)});}
-function go(to,clear=false){
+// Store only an offset per top-level tab. Sensitive content is always read
+// from the current account and draft, never from a retained page snapshot.
+const tabOffsets=new Map();
+function go(to,clear=false,scroll=0){
  Walk.end();
  Writing.close();
  if(clear)historyStack=[];
  else if(page!==to)historyStack.push([page,window.scrollY,chosen,page==='post'?netPage:'']);
- page=to;render();
+ page=to;render(scroll);
 }
 function back(skipPlan=false){
  if(Walk.end())return true;
@@ -109,7 +112,7 @@ function home(entering){
  +section('出门前看看')+`<div class="box">${row('guide','查鸟种','中文名、英文名或学名','search')}${row('creek:trip','千问出行顾问','时间、停留时长、范围与目标鸟种','quill')}${row('plan','出行清单',data.plan?data.plan.where+' · '+data.plan.done.filter(Boolean).length+'/4 项准备就绪':'离线整理目的地与随身物品','list')}</div>`;
 }
 function focus(){
- return head()+Recognition.hub()+resume()+
+ return head()+Recognition.hub()+(native.cameraItems?row('photo:tray','复核素材','本机原件 · '+native.cameraItems()+' 份','image'):'')+resume()+
  section('用样片试一试')+'<div class="pairs">'+sample('mandarin-water','湖上的鸳鸯')+sample('common-kingfisher','枝头的翠鸟')+'</div>'+
  '<div class="notice">本机可比对 964 种鸟，默认不上传。云端辅助、照片复核和 BirdNET 鸟鸣识别需登录后单独授权。</div>'+btn('rec:range','查询本机识别范围','secondary top','search');
 }
@@ -124,7 +127,7 @@ function recordList(list){
 }
 function album(){
  const list=matchingRecords();
- return (exactSpecies?bar('观察记录')+`<h1>${esc(exactSpecies)}</h1>`:head()+Studio.portal()+'<div class="between" id="logbook"><h2>观察记录</h2>'+circle('manual','plus','新建记录')+'</div>'+resume())+
+ return (exactSpecies?bar('观察记录')+`<h1>${esc(exactSpecies)}</h1>`:head()+Studio.portal()+'<div class="between" id="logbook"><h2>观察记录</h2><div class="record-tools">'+btn('photo:album','从相册添加','','image')+circle('manual','plus','新建记录')+'</div></div>'+resume())+
  `<div class="top"><input aria-label="搜索手帐" placeholder="搜索鸟名、地点或笔记" id="filter" value="${esc(filter)}"></div>
  ${exactSpecies?Duet.entry(exactSpecies)+btn('clearSpecies','查看全部鸟种','secondary top','back'):''}<div class="between top"><small id="count">共 ${list.length} 条</small>${btn('only','只看珍藏','chip'+(showOnly?' on':''),'mark')}</div><div id="items">`+
  recordList(list)+`</div>`;
@@ -146,8 +149,8 @@ function editor(){
  ${Creek.photoTime(d)}<label for="place">地点 · 选填</label><input id="place" maxlength="64" placeholder="例如，湖边的柳树下" value="${esc(d.place)}">
  ${btn('geo:pickEdit',d.point?'调整地图选点':'地图选点','map-pick','pin')}
  <label for="note">随手记 · 选填</label><textarea id="note" rows="3" maxlength="600" placeholder="它在做什么？">${esc(d.note)}</textarea>
- ${section('手帐纸色')}${styles(d.theme)}
- <div class="actions">${btn('commit','保存到手帐','primary','check')+btn('discard','放弃更改','danger')}</div>`;
+ ${section('分享卡配色')}<div class="record-colors">${styles(d.theme)}</div>
+ <div class="actions">${btn('commit','保存观察','primary','check')+btn('discard','放弃更改','danger')}</div>`;
 }
 function styles(index){return classes.map((label,i)=>btn('theme:'+i,label,'chip'+(i===index?' on':''))).join('');}
 let autosave=0;
@@ -168,9 +171,13 @@ function saveForm(){
 }
 function detail(){
  const r=byId(current);
- return bar('手帐详情',circle('fav','mark',r.fav?'取消珍藏':'珍藏',r.fav))+
- Postcard.frame(r)+SoundEvidence.summary(r,true)+
- `<div class="pairs">${btn('export','导出与分享','primary','share')+btn('modify','编辑记录','secondary','edit')}</div>`+
+ const src=r.sourcePhoto||r.photo;
+ const stamp=[r.date||'日期未知',r.observedTime?r.observedTime+' 北京时间':'',Outing.count(r),r.place].filter(Boolean).join(' · ');
+ return bar('观察详情',circle('fav','mark',r.fav?'取消珍藏':'珍藏',r.fav))+
+ (src?`<button class="record-view" data-act="pc:zoom" aria-label="放大观察照片"><img class="record-photo" src="${esc(src)}" alt="${esc(r.name)} · 完整画面"></button>`:'')+
+ `<div class="record-caption"><h2>${esc(r.name)}</h2><small>${esc(stamp)}</small>${r.note?'<p class="wrap">'+esc(r.note)+'</p>':''}</div>`+
+ SoundEvidence.summary(r,true)+
+ `<div class="pairs">${btn('modify','编辑观察','primary','edit')+btn('export','分享卡片','secondary','share')}</div>`+
  (r.clip?btn('playArchiveClip',r.clip.type==='video'?'播放原视频':'播放原录音','secondary top',r.clip.type==='video'?'video':'mic'):'')+
  (FieldSession.queue().length?FieldSession.entry():'')+Recognition.saved(r)+
  (r.photo?Duet.entry(r.name,r):'')+
@@ -178,8 +185,7 @@ function detail(){
  (SocialUI.own()?btn('fs:discuss',r.name==='待辨认'?'请鸟友帮忙辨认':'写成讨论草稿','secondary top','chat'):'')+
  CloudRecords.saveLink(r)+
  (r.point?row('geo:show','地图位置',r.place,'pin'):'')+
- section('完整记录')+`<div class="panel"><h3>${esc(r.name)}</h3><p>${esc([r.date||'日期未知',r.observedTime?r.observedTime+' 北京时间':'',Outing.count(r),r.place].filter(Boolean).join(' · '))}</p><div class="line"></div><div class="wrap">${esc(r.note||'还没有笔记。')}</div></div>`+
- (r.photo?section('完整画面')+`<img class="scene" style="object-fit:contain" src="${esc(r.photo)}" alt="">`:'')+
+ section('观察卡片')+Postcard.frame(r)+
  btn('delete','删除这条记录','danger top');
 }
 function share(){
@@ -236,7 +242,7 @@ function stats(preview=false){
  ${section('偏好')}<div class="box">${row('reed:preferences','常用工具与外观','快捷入口、悬浮鸟、日历与系统主题','palette')+row('look:open','外观与装扮','头像、封面、纸纹与聊天背景','palette')+row('switch','首页封面',HomeCover.label(),'image')+
  `<button class="cell" data-act="dark" role="switch" aria-checked="${!!data.dark}">${icon('moon')}<span class="body">深色模式</span><span class="toggle"><i></i></span></button>
  <button class="cell" data-act="quiet" role="switch" aria-checked="${!!data.quiet}">${icon('focus')}<span class="body">减少动态效果</span><span class="toggle"><i></i></span></button>`}</div>
- ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.40','journal')}</div></div></div>`;
+ ${section('数据与隐私')}<div class="box">${(SocialUI.own()?row('so:account','账号与退出','消息与讨论','chat'):'')+row('move:open','从微信迁移','手帐与原件 · 核对后导入','toDevice')+row('vault:open','私人同步','可编辑原稿 · 收藏地点','lock')+row('fs:device','设备与权限','可用空间、相机与麦克风','lock')+row('lib:storage','本机存储','','storage')+row('lib:help','操作指南','','help')+row('privacy','本机数据与联网',online?'已允许本次公开内容读取':'离线模式','lock')+row('credits','资源与许可','羽迹 Android 0.5.44','journal')}</div></div></div>`;
 }
 const tasks=['确认开放时间和路线','查看天气，带好饮用水','带上望远镜或相机','保持距离，不打扰鸟群'];
 function planProgress(done){
@@ -505,12 +511,12 @@ function privacy(){
   ['pin','地图与定位','地图默认离线。勾选自动联网后，下次进入鸟讯地图会自动加载上次选择的底图。关闭底图或停止联网可取消。定位只在点按后执行一次，选中的坐标仅存本机。确认载入腾讯地图后，羽迹服务按当前视野读取公开鸟讯，并代理请求街道或卫星底图、地名建议与区县信息，不上传相册或手帐。'],
   ['lock','私人观察与公开范围','使用用户名或邮箱登录后，可逐条保存观察副本，或批量保存日期和鸟种。日期和已确认的鸟种会随副本保存。照片、地点、笔记由你选择。保存不会自动发布。地图和讨论需另行预览、确认，地图默认显示约十公里范围。删除本机原稿不影响云端副本。'],
   ['chat','消息与讨论','访客书签仅在本机保存标题、作者、日期和帖子编号。可用用户名或邮箱和密码登录，也可使用微信小程序的一次性连接码。开启保持登录后，本机会加密保存登录凭证，下次打开时自动联网验证。连续 90 天未续期需重新登录。退出或停止联网会清除凭证。不会保存密码。账号资料、私信和临时草稿只在本次会话中保留。手动保存的讨论副本和原始附件在退出账号或发布后仍留在本机，同一账号可以打开或删除。提交回复、转发或发送消息会把所选内容发给服务端。可在小程序里撤销微信连接。'],
-  ['focus','识别、相机与麦克风','离线识别在本机完成，不读取 GPS。取景器须单独确认才会向识别服务发送鸟类目标裁剪图，最多每两秒一张，拍照或切到后台即停止。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。听写仅在你主动选择时上传录音进行转写。鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
+  ['focus','识别、相机与麦克风','取景器的照片和录音录像原件保留在本机「复核素材」，可另存或删除，不随观察备份。离线识别在本机完成，不读取 GPS。取景器须单独确认才会向识别服务发送鸟类目标裁剪图，最多每两秒一张，拍照或切到后台即停止。拍摄与现场录音分别按需申请摄像头和麦克风权限；从相册选图或导入已有录音无需权限。听写仅在你主动选择时上传录音进行转写。鸟鸣默认仅本机试听，仅在你连接鸟友号并再次确认后才上传所选 1–60 秒单声道片段（BirdNET）或去元数据照片副本。'],
   ['image','照片与分享','导入的照片会移除原始元数据，副本最长边为 1800 像素。分享时默认不含笔记和地点，可在预览中单独选上。'],
   ['quill','千问与听写','生成时按选择发送文字、缩图或录音。手帐页缩图会包含页面上可见的文字。页面助手只发送选定的参数、允许的文字和参考摘录。建议需自行核实，不会自动发布。主动保留的文字会进入本机存储及本机备份。'],
   ['journal','手帐素材','手帐和观察可共用照片，删除最后一份引用后才移除副本。导入的音视频原文件副本可能含有元数据。整页导出会包含页面上所有可见文字。'],
   ['lock','谁能看到手帐？','同一系统用户下，能打开羽迹的人都能查看手帐。卸载或清除应用数据会丢失本机记录，请提前导出重要内容。'],
-  ['share','保存到其他位置的文件','另存的原始 JPEG 可能含有相机元数据。原图、导出的图片和发给其他应用的副本不会随手帐删除。']
+  ['share','保存到其他位置的文件','另存的原始 JPEG 可能含有相机元数据。手机相册原图、导出的图片和发给其他应用的副本不会随观察或手帐删除。']
  ];
  return bar('本机数据与联网')+`<div class="panel connection"><div class="eyebrow">公开内容</div>
  <h2>${online?'本次已允许联网':'当前离线'}</h2>
@@ -547,7 +553,13 @@ function render(scroll=0,returning=false){
  document.body.classList.toggle('dark',!!data.dark);Look.apply();
  nav.hidden=!menu[page]||(page==='journal'&&!!exactSpecies);
  root.dataset.page=page;
- nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],k===page?'active':'',k)).join('');
+ // Keep the tab bar mounted across renders, including camera returns.
+ if(!nav.children.length)nav.innerHTML=Object.keys(menu).map(k=>btn(k,menu[k],'',k)).join('');
+ for(const item of nav.children){
+  const active=item.dataset.act===page;
+  item.classList.toggle('active',active);
+  if(!active)item.removeAttribute('aria-current');
+ }
  const screens={media:LocalMedia.screen,flock:Flock.screen,vault:PrivateBooks.screen,sharedRead:SharedPages.reader,received:Reading.screen,receivedRead:Reading.reader,calendar:Library.calendar,notes:Notebook.screen,storage:Library.storage,help:Library.help,compare:Library.compare,composePost:SocialUI.composer,inbox:SocialUI.inbox,thread:SocialUI.chat,studio:Studio.editor,readBook:Studio.reader,encounter:Encounter.screen,encounterRepair:Encounter.repairScreen,home,focus,seen:Library.birdList,edit:editor,identify,journal:album,guide,bird:species,record:detail,export:share,user:stats,
   plan,chat:publicPage,post:publicPage,map:Atlas.view,privacy,credits,
   stars:Library.birdList};
@@ -639,14 +651,14 @@ const PhotoIntake=(()=>{
 })();
 function start(action){
  if(data.draft&&action==='modify'&&data.draft.id===current)return go('edit');
- const image=['camera','finder','system','album','live','mandarin-water','common-kingfisher'].includes(action);
+ const image=['camera','field','tray','finder','system','album','live','mandarin-water','common-kingfisher'].includes(action);
  if(data.draft&&!image)return sheet('还有一份草稿','先继续编辑，或放弃草稿后再开始。已保存的原记录不会受影响。',btn('resume','继续草稿')+btn('discard','放弃草稿','danger'));
  if(action==='audio'||action==='record')return SoundEvidence.begin(action);
  if(action==='camera'){
-  return sheet('拍照识别','照片只在本机识别。拍摄需要相机权限，也可以只从相册选择。',
+  return sheet('拍照识别','照片默认在本机识别，副本长边最多 1800 像素。需要保留高清原片时，请先用手机相机拍摄，再从相册导入。',
    '<div class="box cameraMenu">'+row('photo:finder','羽迹相机','点按对焦、变焦和曝光，按设备能力显示','focus')+
    row('photo:system','系统相机','使用手机自带的拍摄界面','camera')+
-   row('photo:album','从相册选取','也可导入手机相机拍下的高清照片','image')+'</div>');
+   row('photo:album','从相册选取','手机相册保留原片，羽迹保存去除元数据的副本','image')+'</div>');
  }
  if(action==='manual'){
   if(patch({draft:fresh()})) go('edit');
@@ -680,7 +692,7 @@ function commit(){
  if(!patch({records:[record,...records().filter(r=>r.id!==record.id)],draft:null}))return;
  Recognition.cancelOnline();SoundEvidence.cancelOnline();
  Studio.release(previous.concat(RecordPhoto.sources(d)));
- current=record.id;exactSpecies='';filter='';showOnly=false;historyStack=[['journal',0]];page='record';render();toast('已保存到本机手帐');
+ current=record.id;exactSpecies='';filter='';showOnly=false;historyStack=[['user',0]];page='record';render();toast('观察已保存到本机');
 }
 function findPage(){
  const name=data.draft;
@@ -701,7 +713,7 @@ function send(share){
  if(c.dataset.ready!=='yes')return toast('图片还在生成，请稍候。');
  try{native.send(paperJpeg(c,.94).split(',')[1],share);}catch(e){toast('没有生成图片。');}
 }
-function act(action){
+function act(action,fromTab=false){
  if(busy)return;
  $('#toast').textContent='';
  const [key,arg]=action.split(':'),i=Number(arg);
@@ -772,12 +784,13 @@ function act(action){
  if(key==='nickSave'&&!patch({nick:$('#nick').value.trim()}))return;
  closeSheet();
  if(menu[key]){
+  if(fromTab&&menu[page])tabOffsets.set(page,window.scrollY);
   if(key==='journal'){showOnly=false;filter='';exactSpecies='';}
   if(key==='chat'&&online&&netPage!=='posts'){
    requestID++;pending=failed=false;netPage='posts';
    if(!network.posts)fetchPublic('posts');
   }else if(key==='chat'&&online&&!network.posts&&!pending)fetchPublic('posts');
-  return go(key,true);
+  return go(key,true,fromTab?tabOffsets.get(key)||0:0);
  }
  switch(key){
  case 'target':return Recognition.target(i);
@@ -886,6 +899,7 @@ function act(action){
  }
 }
 function stopNetwork(){
+ tabOffsets.clear();
  FieldPages.forgetGuides();
  Recognition.cancelOnline();SoundEvidence.cancelOnline();
  Atlas.reset();SocialUI.reset();historyStack=historyStack.filter(([p])=>!['thread','inbox','composePost','post','flock'].includes(p));
@@ -893,6 +907,24 @@ function stopNetwork(){
 }
 function blank(){return {records:[],draft:null,stars:[],nick:'',cover:0,coverMode:'return',dark:false};}
 window.receive=(type,value)=>{
+ // Refresh just the count when a review opens on top of an existing draft.
+ // Rebuilding the whole page here would close the draft confirmation.
+ if(page==='focus'&&native.cameraItems&&['cameraSound','photo','error','cancel','cameraRoute'].includes(type)){
+  const count=root.querySelector('[data-act="photo:tray"] small');
+  if(count)count.textContent='本机原件 · '+native.cameraItems()+' 份';
+ }
+ if(type==='cameraSound'){
+  PhotoIntake.reset();
+  return SoundEvidence.begin('cameraSound');
+ }
+ if(type==='cameraRoute'){
+  busy=false;PhotoIntake.reset();
+  if(['home','journal','chat','user'].includes(value))return act(value,true);
+  if(value==='tools'){if(page!=='focus')go('focus',true);return;}
+  if(['audio','record','album','video','manual'].includes(value))return start(value);
+  if(['enc:open','fs:tray','trail:open','rec:range','guide','stars'].includes(value))return act(value);
+  return;
+ }
  if(type==="photoClock")return Creek.clock(value);
  if(type==="systemTheme")return Reed.refreshTheme();
  if(type==='guideAudio')return Creek.sound(value);
@@ -950,6 +982,7 @@ window.receive=(type,value)=>{
  if(type==='importing'){busy=true;return toast('正在导入素材…');}
  if(type==='busy'){busy=true;return toast('正在本机识别…');}
  if(['denied','error','cancel'].includes(type))PhotoIntake.reset();
+ // The tray counter above is the only part that changed on camera cancellation.
  if(type==='denied')return sheet('还可以从相册识别','没有获得相机权限。你也可以先用手机自带相机拍照，再来这里选图。',
   btn('photo:album','从相册选择','primary','image')+btn('manual','手动记录','secondary top','edit'));
  if(type==='micDenied')return sheet('还可以导入已有录音','没有获得麦克风权限。你可以从本机文件中选择已有录音，或前往系统设置开启麦克风权限。',
@@ -965,7 +998,8 @@ document.addEventListener('click',e=>{
  if(!b||overlay.firstChild&&!overlay.contains(b))return;
  if(b.failedFrame)return PhotoCards.retry(b);
  if(b.dataset.act.startsWith('pc:')){if(b.dataset.act!=='pc:scale')PhotoCards.turn(b);return;}
- act(b.dataset.act);
+ if(b.parentElement===nav&&b.dataset.act===page)return;
+ act(b.dataset.act,b.parentElement===nav);
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='when')Itinerary.refresh();

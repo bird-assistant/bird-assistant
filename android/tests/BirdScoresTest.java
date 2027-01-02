@@ -17,6 +17,9 @@ public final class BirdScoresTest {
         check(BirdScores.top(a,b),9,143,0,0,0,0);
         a[964]=(byte)204;
         check(BirdScores.top(a,null),18,204,0,0,0,0);
+        if(!Arrays.equals(BirdScores.live(a),new int[]{18,204,204}))throw new AssertionError();
+        a[964]=(byte)203;
+        if(!Arrays.equals(BirdScores.live(a),new int[]{18,204,203}))throw new AssertionError();
         a[964]=(byte)255;
         check(BirdScores.top(a,b),0,0,0,0,0,0);
         System.out.println("Rank fusion, single pass, background and unsigned outputs passed");

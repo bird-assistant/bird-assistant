@@ -10,8 +10,10 @@
 .rec-layout .target-frame,.rec-detail .target-frame{margin:0 auto;border-radius:14px}
 .rec-layout .target-frame img,.rec-detail img{height:100%;width:100%;object-fit:contain}
 .rec-layout .target-frame button{display:block;overflow:visible;transform:none}
-.rec-layout .target-frame button span{position:absolute;left:-2px;top:-2px;border-radius:7px;padding:1px 5px;
- color:#102921;background:#fff;font-size:12px;line-height:16px}
+.rec-layout .target-frame button span,.enc-photo-wrap .target-frame button span{position:absolute;display:grid;place-items:center;pointer-events:none;
+ width:var(--badge-size,19px);height:var(--badge-size,19px);margin:0;border-radius:50%;padding:0;box-shadow:0 1px 3px #00171052;
+ color:#102921;background:#fff;font-size:11px;line-height:1;font-variant-numeric:tabular-nums}
+.rec-layout .target-frame button span[hidden],.enc-photo-wrap .target-frame button span[hidden]{display:none}
 .rec-layout .target-frame button[aria-pressed=true] span{background:#ffd980}
 .rec-tools,.rec-heading,.rec-viewer>div:first-child{
  display:flex;align-items:center;justify-content:space-between;gap:6px
@@ -21,7 +23,12 @@
 .rec-layout .targets button{flex:1 0 auto;margin:0;white-space:nowrap;min-height:44px;padding:6px;font-size:14px}
 .rec-scroll{overflow-y:auto;min-height:0;flex:1;padding:6px 0;overscroll-behavior:contain}
 .rec-heading h2{font-size:18px;line-height:1.35;margin:6px 0}
+.rec-heading{flex:none;border-bottom:1px solid var(--line)}
+.rec-heading h2{overflow-wrap:anywhere}
 .rec-heading button{flex:none}
+.rec-heading [data-act="rec:results"]{gap:4px;padding:6px 3px 6px 8px;font-size:13px;touch-action:manipulation}
+.rec-heading [data-act="rec:results"] svg{transform:rotate(-90deg)}
+.rec-heading [data-act="rec:results"][aria-pressed=true] svg{transform:rotate(90deg)}
 .rec-scroll .cell{margin:7px 0;padding:9px 11px;min-height:58px;border-radius:15px}
 .rec-scroll .cell img{width:46px;height:46px}
 /* Adjacent controls need spacing on WebViews without flex gap. */
@@ -35,7 +42,7 @@
 .rec-detail .target-frame{margin:auto;flex:none;border-radius:0;user-select:none;-webkit-user-select:none}
 .rec-detail button{display:none}
 .rec-crop .target-frame{touch-action:none}
-.rec-crop i{position:absolute;border:2px solid #ffd980;box-shadow:0 0 0 200vmax #00171075;pointer-events:none}
+.rec-crop i{position:absolute;border:1.5px solid #ffd980;box-shadow:0 0 0 200vmax #00171075;pointer-events:none}
 @media(orientation:landscape) and (min-width:560px){
  #root[data-page=identify]{max-width:1100px}
  .rec-layout{flex-direction:row;gap:16px}

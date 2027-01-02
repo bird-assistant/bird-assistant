@@ -25,9 +25,8 @@ body.dark .enc-pill.warn{color:#ffd296}
 .enc-photo-wrap{position:relative;width:100%;max-height:320px;display:grid;place-items:center;overflow:hidden;margin:8px 0}
 .enc-photo-wrap .target-frame{position:relative;margin:0;border-radius:0;display:inline-block;max-width:100%;max-height:320px}
 .enc-photo-wrap img{display:block;max-width:100%;max-height:320px;width:auto;height:auto;object-fit:contain}
-.enc-photo-wrap .target-frame button{position:absolute;min-width:0;min-height:0;padding:0;border:2px solid #fff;border-radius:8px;background:rgba(255,213,125,.12);overflow:visible}
-.enc-photo-wrap .target-frame button[aria-pressed=true]{border-color:#ffd57d;background:rgba(255,213,125,.24)}
-.enc-photo-wrap .target-frame button span{position:absolute;left:-2px;top:-2px;border-radius:6px;padding:1px 5px;font-size:11px;line-height:15px;background:#fff;color:#102921;font-weight:700}
+.enc-photo-wrap .target-frame button{position:absolute;min-width:0;min-height:0;padding:0;border:1px solid #fff;border-radius:6px;background:transparent;overflow:visible}
+.enc-photo-wrap .target-frame button[aria-pressed=true]{border-color:#ffd57d;background:transparent}
 .enc-photo-wrap .target-frame button[aria-pressed=true] span{background:#ffd57d}
 .enc-chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
 .enc-chips button{min-height:44px;min-width:44px;padding:6px 10px;font-size:13px}

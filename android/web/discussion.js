@@ -156,7 +156,7 @@ const PhotoCards=(()=>{
    const view=b.closest('.photo-view'),by=b.dataset.act==='pc:next'?1:-1;
    return view?view.advance(by):PhotoLayout.step(b.closest('.photo-run'),by);
   }
-  if(b.dataset.act==='pc:zoom')return zoom(b.closest('.plate,.reply-pic').querySelector('img'));
+  if(b.dataset.act==='pc:zoom')return zoom(b.closest('.plate,.reply-pic,.record-view').querySelector('img'));
   if(Date.now()<(b.ignoreUntil||0))return;
   const flipped=b.getAttribute('aria-pressed')!=='true';
   b.setAttribute('aria-pressed',flipped);

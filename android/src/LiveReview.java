@@ -37,12 +37,18 @@ final class LiveReview {
         camera=host;generation=epoch;
         account=capture!=null&&capture.equals(host.getIntent().getStringExtra("dest"))?session.get():null;
         chip=host.button("云端辅助",v->toggle());
-        chip.setMaxWidth(host.dp(215));chip.setSingleLine(true);chip.setEllipsize(TextUtils.TruncateAt.END);
+        chip.setMaxWidth(host.dp(host.field==null?215:145));chip.setSingleLine(true);chip.setEllipsize(TextUtils.TruncateAt.END);
         chip.setTextSize(13);
         FrameLayout.LayoutParams p=new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.END);
-        p.setMargins(host.dp(8),host.dp(8),host.dp(8),0);
+        p.setMargins(host.dp(8),host.dp(host.field==null?8:65),host.dp(12),0);
         host.frame.addView(chip,p);
         label("");
+    }
+    void position(int inset,boolean wide){
+        FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)chip.getLayoutParams();
+        p.gravity=Gravity.TOP|(wide?Gravity.START:Gravity.END);
+        p.setMargins(camera.dp(12),inset+camera.dp(wide?102:65),camera.dp(12),0);
+        chip.setLayoutParams(p);
     }
     private boolean allowed(){return account!=null&&account.epoch()==generation&&account.token()!=null;}
     private boolean current(CloudFrame s){return s!=null&&s==stream&&allowed();}

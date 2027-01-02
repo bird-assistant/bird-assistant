@@ -1,4 +1,4 @@
-"""Keep old Android WebViews from laying the full-size card button over the actions below."""
+"""Keep old Android WebViews from laying the full-size card button over adjacent actions."""
 import os
 import re
 from fixtures import assets
@@ -31,7 +31,8 @@ def check(browser, w, h):
        const rect=s=>document.querySelector(s).getBoundingClientRect();
        const card=rect('.log-paper'), button=rect('.log-turn');
        return Math.abs(button.top-card.top)<1 && Math.abs(button.bottom-card.bottom)<1
-         && button.bottom<rect('[data-act="sd:record"]').top;
+         && rect('[data-act="sd:record"]').bottom<button.top
+         && button.bottom<rect('[data-act="delete"]').top;
     }""")
     tap('postcard:turn')
     assert ev("""()=>{

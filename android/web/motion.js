@@ -197,7 +197,7 @@ const Motion=(()=>{
   const switching=from>=0&&to>=0,sign=switching?Math.sign(to-from):returning?-1:1;
   // The root owns fixed controls, map tiles, camera surfaces and the IME dock.
   // Animate only the visible flow content, in the destination scroll position.
-  if(!legacyPaper)root.animate([{opacity:switching ? .87 : .72},{opacity:1}],{duration:180,easing:ease});
+  if(!legacyPaper&&!switching)root.animate([{opacity:.72},{opacity:1}],{duration:180,easing:ease});
   if(switching&&nav.children[to]){
    const glyph=nav.children[to].querySelector('svg');
    if(glyph)playEffect(glyph,[{transform:'scale(.86)'},{transform:'scale(1.09)',offset:.57},{transform:'scale(1)'}],{duration:270,easing:ease});

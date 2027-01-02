@@ -152,6 +152,7 @@ const SoundEvidence=(()=>{
   const d=data.draft;
   pending={kind,d};
   busy=true;
+  if(kind==='cameraSound')return;
   if(kind==='trim'||kind==='listen'){
    const s=(kind==='listen'?byId(current):d).sound;
    native.reviewSound(s.src,s.startMs,s.endMs,kind==='listen');
@@ -164,7 +165,7 @@ const SoundEvidence=(()=>{
   busy=false;pending=null;
   const item=JSON.parse(value),d=data.draft;
   const file=type==='photo'?item.photo:item.imported?item.src:'';
-  const expectedAudio=request&&(request.kind==='audio'||request.kind==='record');
+  const expectedAudio=request&&(request.kind==='audio'||request.kind==='record'||request.kind==='cameraSound');
   if(!request||request.d!==d||(type==='sound'&&(item.imported?!expectedAudio:request.kind!=='trim'||
     !d||!d.sound||item.src!==d.sound.src))){
    if(file)native.remove(file);
@@ -173,6 +174,10 @@ const SoundEvidence=(()=>{
   if(type==='photo'){
    if(d.photo||!draft(item)){native.remove(file);return true;}
    page='identify';render();return true;
+  }
+  if(request.kind==='cameraSound'&&d){
+   if(file)native.remove(file);
+   toast('已有草稿，录音仍在复核素材中');return true;
   }
   const before=d&&d.sound;
   const sound={src:item.src,startMs:item.startMs,endMs:item.endMs,durationMs:item.durationMs};

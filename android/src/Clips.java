@@ -28,7 +28,13 @@ final class Clips {
         throw new IOException();
     }
     static JSONObject copy(Activity owner,Uri uri,boolean video)throws Exception{
-        String format=format(owner.getContentResolver().getType(uri),video);
+        String format;
+        if("file".equals(uri.getScheme())){
+            File file=new CameraTray(owner.getFilesDir()).find(uri.getLastPathSegment());
+            if(file==null||!Uri.fromFile(file).equals(uri)||video||!file.getName().endsWith(".m4a"))
+                throw new IOException();
+            format="m4a";
+        }else format=format(owner.getContentResolver().getType(uri),video);
         File dir=owner.getFilesDir(),out=new File(dir,UUID.randomUUID()+"."+format);
         File poster=new File(dir,UUID.randomUUID()+".jpg");
         boolean success=false;

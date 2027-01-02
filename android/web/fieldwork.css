@@ -78,7 +78,14 @@
 .vote-pair i{position:absolute;top:0;right:auto;bottom:0;left:0;background:var(--green);opacity:.12;pointer-events:none}
 .desk-grid{display:grid;grid-template-columns:1.35fr 1fr 1fr;gap:8px}
 .desk-grid label,.desk-grid select,.desk-grid input{width:100%;min-width:0;font-size:14px}
-.desk-grid select,.desk-grid input{padding:4px}
+.desk-grid select,.desk-grid input{padding:7px 8px;margin-top:5px;font-weight:400;min-height:44px}
+.desk-grid label{margin:14px 0 0}
+@media(max-width:409px){
+ .desk-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .desk-grid label:first-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+ .desk-grid label:first-child input{width:136px;margin:0}
+ .desk-grid label+label{margin:0}
+}
 .desk-hours{overflow:auto}
 .desk-hours>div{padding:10px;background:var(--paper);border-radius:12px;flex:none}
 #ask-trip{min-height:76px;max-height:144px}

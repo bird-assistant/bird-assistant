@@ -123,7 +123,7 @@ const FieldSession=(()=>{
   const free=Number.isFinite(info.space)?info.space<1073741824?Math.floor(info.space/1048576)+' MiB':(info.space/1073741824).toFixed(1)+' GiB':'未读取';
   const line=(k,s)=>'<div><span>'+k+'</span><b>'+esc(s)+'</b></div>';
   const status=p=>p===true?'已允许':p===false?'未允许':'未读取';
-  return '<div class="device-status">'+line('羽迹',info.version||'0.5.40')+line('Android',info.android||'—')+
+  return '<div class="device-status">'+line('羽迹',info.version||'0.5.44')+line('Android',info.android||'—')+
    line('WebView',info.webview||'—')+line('设备可用空间',free)+line('相机',status(perms.camera))+line('麦克风',status(perms.mic))+
    line('公开内容',online?'本次已允许':'离线')+line('识别暂存',queue().length+' 张')+'</div>'+
    (native.copyText?btn('fs:copyDevice','复制设备检查结果','secondary top','storage'):'')+
@@ -133,8 +133,9 @@ const FieldSession=(()=>{
  window.addEventListener('focus',refresh);
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
  function album(){
-  if(!records().some(r=>r.photo))return '';
-  return section('观察相册',btn('lib:recordsHere','查看全部','','right'))+
+  const add=btn('photo:album','从相册添加','album-import','image');
+  if(!records().some(r=>r.photo))return section('观察相册',add);
+  return section('观察相册','<div class="record-tools">'+add+btn('lib:recordsHere','全部','','right')+'</div>')+
    '<div class="grove-filters">'+['最近','待辨认','有声音'].map((label,i)=>btn('fs:album,'+i,label,'chip')).join('')+
    '</div><div class="grove-album scroller"></div>';
  }

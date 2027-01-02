@@ -14,6 +14,8 @@ FROM python:${PYTHON_VERSION} AS base
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
+    OMP_NUM_THREADS=1 \
+    MKL_NUM_THREADS=1 \
     OPENBLAS_NUM_THREADS=1 \
     PYTHONPATH=/app/backend/src
 
@@ -34,7 +36,11 @@ COPY backend/config ./config
 RUN pip install --no-cache-dir --upgrade pip setuptools \
     && pip install --no-cache-dir --no-build-isolation -e .
 
-RUN mkdir -p /var/lib/bird-business /var/lib/bird-photo /var/lib/bird-audio /var/cache/bird-vision \
+RUN mkdir -p \
+        /var/lib/bird-business \
+        /var/lib/bird-photo \
+        /var/lib/bird-audio/tmp \
+        /var/cache/bird-vision/species-text-cache \
     && chown -R bird:bird /app /var/lib/bird-business /var/lib/bird-photo /var/lib/bird-audio /var/cache/bird-vision
 
 # ---- Target 1: Public Business API Service (:8200) ----
@@ -66,7 +72,7 @@ CMD ["python", "-m", "uvicorn", "bird_audio.app:create_app", "--factory", "--hos
 # ---- Target 4: Vision Service (CPU / Demo mode on :18000) ----
 FROM base AS vision-cpu
 ENV BIRD_VISION_DEVICE=cpu \
-    BIRD_VISION_ALLOW_CPU_FALLBACK=1
+    BIRD_VISION_ALLOW_PRODUCTION_CPU=true
 USER bird
 EXPOSE 18000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
@@ -77,6 +83,8 @@ CMD ["bird-vision", "--host", "127.0.0.1", "--port", "18000", "--workers", "1"]
 FROM base AS vision-gpu
 RUN pip install --no-cache-dir ".[gpu]"
 ENV BIRD_VISION_DEVICE=cuda \
+    BIRD_VISION_DETECTOR_BACKEND=yolo \
+    BIRD_VISION_SPECIES_BACKEND=bioclip \
     BIRD_VISION_DETECTION_HIGH_RESOLUTION_ENABLED=true \
     HF_HUB_OFFLINE=1 \
     TRANSFORMERS_OFFLINE=1

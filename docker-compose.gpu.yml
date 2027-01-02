@@ -1,5 +1,6 @@
 # NVIDIA GPU 覆盖编排（与 docker-compose.yml 组合使用）
 # 用法: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+# 需预先将离线权重放入 ./models/vision（如 yolo11n.pt 与 BioCLIP 2 离线缓存）
 
 services:
   bird-vision:
@@ -8,11 +9,19 @@ services:
       dockerfile: backend/Dockerfile
       target: vision-gpu
     environment:
-      BIRD_VISION_DETECTOR_BACKEND: ultralytics
-      BIRD_VISION_SPECIES_BACKEND: openclip
+      BIRD_VISION_DETECTOR_BACKEND: yolo
+      BIRD_VISION_SPECIES_BACKEND: bioclip
       BIRD_VISION_DEVICE: cuda
-      BIRD_VISION_ALLOW_CPU_FALLBACK: "0"
+      BIRD_VISION_ALLOW_PRODUCTION_CPU: "false"
+      BIRD_VISION_MODEL_PATH: ${BIRD_VISION_MODEL_PATH:-/app/backend/models/yolo11n.pt}
+      BIRD_VISION_MODEL_SHA256: ${BIRD_VISION_MODEL_SHA256:-}
+      BIRD_VISION_BIOCLIP_MODEL_REVISION: ${BIRD_VISION_BIOCLIP_MODEL_REVISION:-}
+      BIRD_VISION_BIOCLIP_EXPECTED_FINGERPRINT: ${BIRD_VISION_BIOCLIP_EXPECTED_FINGERPRINT:-}
+      BIRD_VISION_SPECIES_CATALOG_PATH: /app/backend/config/catalog/avilist_v2026_global.csv
       BIRD_VISION_DETECTION_HIGH_RESOLUTION_ENABLED: "true"
+      OMP_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
       HF_HUB_OFFLINE: "1"
       TRANSFORMERS_OFFLINE: "1"
     volumes:

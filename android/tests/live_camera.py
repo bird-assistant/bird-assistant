@@ -28,10 +28,23 @@ def check(browser, w, h):
     ev = p.evaluate
     def tap(key):
         p.locator('[data-act="'+key+'"]').first.tap()
-    def enter():
+    def hub():
+        count = ev("opened.length")
         p.locator('nav [data-act="focus"]').tap()
-        assert ev("opened.at(-1)==='field'&&busy")
+        assert ev("page==='focus'&&!busy") and ev("opened.length") == count
+        for action in ('live', 'album', 'camera', 'tray', 'video', 'record', 'audio'):
+            assert p.locator('[data-act="photo:'+action+'"]').first.is_visible()
+    def enter():
+        hub()
+        count = ev("opened.length")
+        tap('photo:live')
+        assert ev("busy&&opened.at(-1)==='live'&&opened.length") == count + 1
+        ev("act('photo:live')")
+        assert ev("opened.length") == count + 1
     assert ev("!opened.length")
+    hub()
+    hub()
+    assert ev("!opened.length&&!busy")
     enter()
     ev("receive('denied','')")
     assert ev("!busy&&!!overlay.querySelector('[data-act=\"photo:album\"]')")
@@ -75,7 +88,7 @@ def check(browser, w, h):
     ev("selectedPhoto()")
     assert ev("page==='identify'&&!busy&&data.draft.photo==='local/mandarin-water.jpg'")
     assert not errors, errors
-    print(w, h, 'Direct tab, denial, tools, navigation, review, media and draft protection passed')
+    print(w, h, 'Camera-free hub, explicit live entry, denial, tools, navigation, review, media and draft protection passed')
     p.close()
 
 with sync_playwright() as pw:

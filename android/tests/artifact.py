@@ -5,7 +5,7 @@ from pathlib import Path
 from zipfile import ZipFile
 import hashlib, json, subprocess, os, re
 base=Path(__file__).resolve().parents[1]
-apk=base/'.build/Yuji-0.5.41.apk'
+apk=base/'.build/Yuji-0.5.42.apk'
 bt=Path(os.environ.get('BUILD_TOOLS',str(Path(os.environ['ANDROID_HOME'])/'build-tools/35.0.0')))
 from tempfile import TemporaryDirectory
 with ZipFile(apk) as z, TemporaryDirectory() as staging:
@@ -86,7 +86,7 @@ with ZipFile(apk) as z, TemporaryDirectory() as staging:
     assert Image.open(BytesIO(z.read('assets/yuji.png'))).convert('RGBA').tobytes()==Image.open(BytesIO(z.read('res/drawable-nodpi-v4/yuji.png'))).convert('RGBA').tobytes()
 info=subprocess.check_output([str(bt/('aapt.exe' if os.name=='nt' else 'aapt')),'dump','badging',str(apk)]).decode()
 app="cn.yuji.field.studio"+{"1":".preview","lab":".lab","field":".field","move":".move","rescue":".rescue","grove":".grove","creek":".creek","dawn":".dawn"}.get(os.getenv("YUJI_PREVIEW"),"")
-assert f"package: name='{app}' versionCode='50' versionName='0.5.41'" in info
+assert f"package: name='{app}' versionCode='51' versionName='0.5.42'" in info
 assert "launchable-activity: name='cn.yuji.field.Main'" in info
 assert {l.split("'")[1] for l in info.splitlines() if l.startswith("uses-permission:")}=={"android.permission.ACCESS_COARSE_LOCATION","android.permission.ACCESS_FINE_LOCATION","android.permission.INTERNET","android.permission.CAMERA","android.permission.RECORD_AUDIO","android.permission.POST_NOTIFICATIONS","android.permission.ACCESS_NETWORK_STATE"}
 print('Passed packaged files, model label mapping, platform and permission checks')
@@ -120,7 +120,7 @@ with ZipFile(apk) as z, TemporaryDirectory() as staging:
         assert z.read('assets/mini-'+icon+'.png').startswith(b'\x89PNG')
     dex=z.read('classes.dex')
     assert b'onRenderProcessGone' in dex
-    for cls in ['CameraUi','CameraTray','CameraSheet','FieldRecorder','LensScale','ZoomRail','ChatStream','CloudFrame','JournalMovie','MovieBridge','GuideCalls','JournalPdf']:
+    for cls in ['CameraUi','CameraTray','CameraSheet','FieldRecorder','LensScale','ZoomRail','ZoomPanel','CameraButtons','ChatStream','CloudFrame','JournalMovie','MovieBridge','GuideCalls','JournalPdf']:
         assert ('Lcn/yuji/field/'+cls+';').encode() in dex,cls
     assert b'Lcn/yuji/field/Viewfinder;' in dex
     assert b'Lcn/yuji/field/SoundRecorder;' in dex

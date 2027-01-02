@@ -44,6 +44,12 @@ final class LiveReview {
         host.frame.addView(chip,p);
         label("");
     }
+    void position(int inset,boolean wide){
+        FrameLayout.LayoutParams p=(FrameLayout.LayoutParams)chip.getLayoutParams();
+        p.gravity=Gravity.TOP|(wide?Gravity.START:Gravity.END);
+        p.setMargins(camera.dp(12),inset+camera.dp(wide?102:65),camera.dp(12),0);
+        chip.setLayoutParams(p);
+    }
     private boolean allowed(){return account!=null&&account.epoch()==generation&&account.token()!=null;}
     private boolean current(CloudFrame s){return s!=null&&s==stream&&allowed();}
     private void label(String name){

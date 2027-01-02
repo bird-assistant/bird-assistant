@@ -315,6 +315,10 @@ public final class Viewfinder extends Activity {
     }
     void gestures(){
         ScaleGestureDetector pinch=new ScaleGestureDetector(this,new ScaleGestureDetector.SimpleOnScaleGestureListener(){
+            public boolean onScaleBegin(ScaleGestureDetector d){
+                if(field!=null)field.stopZoom();
+                return true;
+            }
             public boolean onScale(ScaleGestureDetector d){setZoom(zoom*d.getScaleFactor());return true;}
         });
         GestureDetector tap=new GestureDetector(this,new GestureDetector.SimpleOnGestureListener(){
@@ -356,6 +360,7 @@ public final class Viewfinder extends Activity {
     }
     @Override protected void onDestroy(){if(field!=null)field.dispose();if(assist!=null)assist.destroy();if(overlay!=null)overlay.destroy();if(thumb!=null){thumb.recycle();thumb=null;}thread.quitSafely();main.removeCallbacksAndMessages(null);super.onDestroy();}
     void closeCamera(){
+        if(field!=null)field.stopZoom();
         main.removeCallbacks(liveTick);
         if(assist!=null)assist.stop();
         if(overlay!=null)overlay.release();
@@ -547,7 +552,9 @@ public final class Viewfinder extends Activity {
     String multiple(){return String.format(Locale.US,"%.1f×",zoom);}
     void setZoom(float z){
         if(session==null||shooting||max==min)return;
-        overlay.reset();zoom=Optics.clamp(z,min,max);zoomValue.setText(multiple());
+        float next=Optics.clamp(z,min,max);
+        if(!Float.isFinite(next)||Math.abs(zoom-next)<.0001f)return;
+        overlay.reset();zoom=next;zoomValue.setText(multiple());
         if(field!=null)field.zoomChanged();
         focused=false;region=null;reticle.setVisibility(View.GONE);schedule();
     }

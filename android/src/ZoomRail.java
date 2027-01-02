@@ -3,74 +3,103 @@ package cn.yuji.field;
 import android.graphics.*;
 import android.view.*;
 import android.widget.SeekBar;
-import java.util.Locale;
+import java.util.List;
 
-/** A continuous draggable log ruler. SeekBar retains native keyboard and TalkBack controls. */
+/** Transparent logarithmic ruler with a fixed focus line and native accessibility. */
 final class ZoomRail extends SeekBar {
     private final Viewfinder host;
-    private final float dp;
-    private final Paint paint=new Paint(Paint.ANTI_ALIAS_FLAG);
-    private float down,z;
-    private boolean moving;
-    ZoomRail(Viewfinder host){
+    private final ZoomPanel panel;
+    private final List<LensScale.Tick> ticks;
+    private final float dp,slop;
+    private final Paint pen=new Paint(Paint.ANTI_ALIAS_FLAG);
+    private float downX,downY,anchor;
+    private int axis;
+    private String reading="";
+    ZoomRail(Viewfinder host,ZoomPanel panel){
         super(host);
-        this.host=host;dp=getResources().getDisplayMetrics().density;
+        this.host=host;this.panel=panel;
+        ticks=LensScale.ticks(host.min,host.max);
+        dp=getResources().getDisplayMetrics().density;
+        slop=ViewConfiguration.get(host).getScaledTouchSlop();
         setMax(Math.max(1,Math.round((host.max-host.min)*10)));
-        setProgress(Math.round((host.zoom-host.min)*10));
         setKeyProgressIncrement(1);
         setBackground(null);setThumb(null);setProgressDrawable(null);setPadding(0,0,0,0);
-        paint.setTextAlign(Paint.Align.CENTER);paint.setTextSize(11*dp);
+        pen.setTextAlign(Paint.Align.CENTER);pen.setTextSize(11.5f*dp);
+        pen.setTypeface(Typeface.create("sans-serif-medium",Typeface.NORMAL));
+        pen.setStrokeCap(Paint.Cap.ROUND);
+        pen.setShadowLayer(dp*2,0,dp,0xff06110e);
         setOnSeekBarChangeListener(new OnSeekBarChangeListener(){
             public void onStartTrackingTouch(SeekBar v){}
             public void onStopTrackingTouch(SeekBar v){}
             public void onProgressChanged(SeekBar v,int progress,boolean user){
-                if(user)host.setZoom(host.min+(host.max-host.min)*progress/getMax());
+                if(user){
+                    panel.stop();
+                    host.setZoom(host.min+(host.max-host.min)*progress/getMax());
+                }
             }
         });
-        sync();
     }
     void sync(){
-        setProgress(host.max<=host.min?0:Math.round((host.zoom-host.min)*getMax()/(host.max-host.min)));
-        setContentDescription("调整变焦，当前 "+host.multiple());
+        int p=Math.round((host.zoom-host.min)*getMax()/(host.max-host.min));
+        if(p!=getProgress())setProgress(p);
+        String value=LensScale.label(host.zoom);
+        if(!reading.equals(value)){
+            reading=value;setContentDescription("左右滑动变焦，当前 "+value);
+        }
         invalidate();
     }
     @Override protected synchronized void onDraw(Canvas c){
         float mid=getWidth()*.5f;
-        float from=LensScale.step(host.zoom,-mid,dp,host.min,host.max);
-        float to=LensScale.step(host.zoom,mid,dp,host.min,host.max);
-        float last=-100*dp,lastText=-80*dp;
-        // Half-stop labels at the wide end. Reduce tick density at telephoto.
-        int stride=host.zoom>20?10:host.zoom>8?5:host.zoom>4?2:1;
-        for(int i=(int)Math.ceil(from*10);i<=to*10+.001f;i++){
-            if(i%stride!=0&&i%10!=0)continue;
-            float x=mid+LensScale.offset(host.zoom,i*.1f,dp);
-            boolean big=i%10==0||(i%5==0&&host.zoom<2.2);
+        float last=-100*dp,lastRight=-100*dp;
+        pen.setColor(0x65ffffff);pen.setStrokeWidth(.6f*dp);
+        c.drawLine(dp*5,20*dp,getWidth()-5*dp,20*dp,pen);
+        for(LensScale.Tick tick:ticks){
+            float x=mid+LensScale.offset(host.zoom,tick.value,dp);
+            if(x<=0||x>=getWidth())continue;
+            boolean big=tick.text!=null;
             if(!big&&x-last<4*dp)continue;
             last=x;
-            paint.setColor(big?0xfff6f7ef:0x94ffffff);paint.setStrokeWidth(big?1.4f*dp:dp);
-            c.drawLine(x,(big?5:11)*dp,x,19*dp,paint);
-            if(big&&x-lastText>30*dp&&x>10*dp&&x<getWidth()-10*dp){
-                c.drawText(i%10==0?String.valueOf(i/10):String.format(Locale.US,"%.1f",i*.1f),x,34*dp,paint);
-                lastText=x;
+            float fade=Math.min(1,Math.min(x,getWidth()-x)/(mid*.21f));
+            pen.setColor(Color.WHITE);pen.setAlpha((int)((big?250:188)*fade));
+            pen.setStrokeWidth(big?1.55f*dp:dp);
+            c.drawLine(x,(big?7:13)*dp,x,19*dp,pen);
+            if(big){
+                float half=pen.measureText(tick.text)*.5f;
+                if(x-half>=lastRight+7*dp&&x>=half&&x+half<=getWidth()){
+                    c.drawText(tick.text,x,36*dp,pen);lastRight=x+half;
+                }
             }
         }
-        paint.setColor(0xffe3fa96);paint.setStrokeWidth(2.6f*dp);paint.setStrokeCap(Paint.Cap.ROUND);
-        c.drawLine(mid,2*dp,mid,22*dp,paint);
+        pen.setColor(0xffe4ffa3);pen.setStrokeWidth(2.6f*dp);
+        c.drawLine(mid,3*dp,mid,23*dp,pen);
+    }
+    private void drag(float dx){
+        float value=LensScale.step(anchor,-dx,dp,host.min,host.max);
+        host.setZoom(LensScale.tenth(value,host.min,host.max));
     }
     @Override public boolean onTouchEvent(MotionEvent e){
-        switch(e.getActionMasked()){
-            case MotionEvent.ACTION_DOWN:
-                down=e.getX();z=host.zoom;moving=false;
-                getParent().requestDisallowInterceptTouchEvent(true);return true;
-            case MotionEvent.ACTION_MOVE:
-                if(Math.abs(e.getX()-down)>3*dp)moving=true;
-                if(moving)host.setZoom(LensScale.step(z,down-e.getX(),dp,host.min,host.max));
-                return true;
-            case MotionEvent.ACTION_UP:
-                if(!moving)host.setZoom(LensScale.step(z,e.getX()-getWidth()/2f,dp,host.min,host.max));
-                performClick();return true;
-            default:return true;
+        int action=e.getActionMasked();
+        if(action==MotionEvent.ACTION_DOWN){
+            panel.startDrag();anchor=host.zoom;axis=0;
+            downX=e.getX();downY=e.getY();
+            getParent().requestDisallowInterceptTouchEvent(true);return true;
         }
+        if(action==MotionEvent.ACTION_CANCEL||e.getPointerCount()!=1){
+            axis=-1;panel.finishDrag();return true;
+        }
+        float dx=e.getX()-downX,dy=e.getY()-downY;
+        if(axis==0&&Math.max(Math.abs(dx),Math.abs(dy))>slop)
+            axis=Math.abs(dy)>Math.abs(dx)*1.2f?2:1;
+        if(axis==1)drag(dx);
+        if(action==MotionEvent.ACTION_UP){
+            panel.finishDrag();
+            if(axis==2&&dy>28*dp)panel.dismiss();
+            if(axis==0){
+                float z=LensScale.step(anchor,e.getX()-getWidth()/2f,dp,host.min,host.max);
+                panel.choose(LensScale.tenth(z,host.min,host.max));performClick();
+            }
+        }
+        return true;
     }
     @Override public boolean performClick(){super.performClick();return true;}
 }

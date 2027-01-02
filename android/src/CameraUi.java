@@ -15,23 +15,24 @@ import java.io.*;
 
 import java.util.*;
 
-/** UI for the identification tab. Attachment cameras keep their explicit confirmation step. */
+/** Live camera reached from the identification hub. Attachment cameras keep their explicit confirmation step. */
 final class CameraUi {
     static final int MIC=81,SAVE=82;
     static final int INK=0xff163d33, GREEN=0xff065b47, MUTED=0xff536f64, SOFT=0xffe7efe7,
         GLASS=0xd20a241f, WHITE=0xfffbfcf4, LIME=0xffe0f59f;
     final Viewfinder a;
     private final Map<String,Bitmap> icons=new HashMap<>();
-    private final Map<Float,TextView> stops=new LinkedHashMap<>();
     private FrameLayout ui;
     private TextView curtain;
-    private LinearLayout head,nav,bottom,handle,shutterRow,modeBar;
+    private LinearLayout nav,bottom,handle,shutterRow,modeBar;
     private TextView quick,single,time,readout,caption,count,clueStatus,receipt;
     final boolean night;
     final int ink,paper,green,soft,muted,tile;
     private ImageView clueArrow,zoomArrow;
     private View tool;
-    private ZoomRail rail;
+    private ZoomPanel panelZoom;
+    private int topInset;
+    private final ArrayList<LinearLayout> tabs=new ArrayList<>();
     private CameraSheet sheet;
     private boolean shortView,wide;
     private Boolean micGranted;
@@ -79,7 +80,7 @@ final class CameraUi {
     }
     Bitmap asset(String name){
         if(!icons.containsKey(name)){
-            String file=name.equals("yuji")?"yuji.png":"mini-"+name+".png";
+            String file="mini-"+name+".png";
             try(InputStream in=a.getAssets().open(file)){icons.put(name,BitmapFactory.decodeStream(in));}
             catch(IOException ignored){}
         }
@@ -99,32 +100,14 @@ final class CameraUi {
         a.root.setOrientation(LinearLayout.VERTICAL);
         a.root.setBackgroundColor(paper);
         a.host.setBackgroundColor(Viewfinder.INK);
-        a.getWindow().setStatusBarColor(paper);a.getWindow().setNavigationBarColor(tile);
-        a.getWindow().getDecorView().setSystemUiVisibility(night?0:View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR|View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        Configuration screen=a.getResources().getConfiguration();
-        boolean compact=screen.screenWidthDp<360||screen.screenHeightDp<=650;
-        head=a.line();head.setBackgroundColor(paper);head.setPadding(d(18),0,d(9),0);
-        ImageView badge=icon("yuji",0);
-        badge.setBackground(bg(paper,32));badge.setClipToOutline(true);
-        int mark=d(compact?34:40);
-        head.addView(badge,lp(mark,mark));gap(head,compact?7:9,1);
-        TextView brand=text("羽迹",compact?21:24,ink,true);
-        brand.setLetterSpacing(.04f);brand.setPadding(0,d(3),0,0);brand.setGravity(Gravity.CENTER_VERTICAL|Gravity.START);
-        flex(head,brand,-1);
-        LinearLayout tools=a.line();
-        tools.setPadding(d(10),0,d(10),0);
-        tools.addView(icon("scan",green),lp(d(17),d(17)));gap(tools,6,1);
-        tools.addView(one("识别工具",13,green,true));
-        press(tools,"识别工具，打开批量识别、相遇对照和手动记录",v->a.route("tools"));
-        head.addView(tools,lp(-2,d(44)));
-        a.root.addView(head,0,lp(-1,d(screen.screenHeightDp<=650?54:64)));
+        if(!a.trayOnly)edgePreview();
         a.host.setLayoutParams(new LinearLayout.LayoutParams(-1,0,1));
         nav=a.line();nav.setBackgroundColor(tile);nav.setClipChildren(false);nav.setClipToPadding(false);
         String[] labels={"首页","手帐","识别","鸟友","我的"};
         String[] ids={"home","journal","scan","chat","user"};
         for(int i=0;i<ids.length;i++){
             final int k=i;
-            LinearLayout tab=stack();
+            LinearLayout tab=stack();tabs.add(tab);
             if(i==2){
                 ImageView ring=icon("scan",WHITE);
                 GradientDrawable back=bg(GREEN,32);back.setStroke(d(3),tile);ring.setBackground(back);
@@ -136,11 +119,15 @@ final class CameraUi {
                 tab.addView(icon(ids[i],muted),lp(d(20),d(20)));gap(tab,0,3);
                 tab.addView(one(labels[i],12,muted,false),lp(-1,d(18)));
             }
-            press(tab,i==2?"识别工具":labels[i],v->a.route(k==2?"tools":ids[k]));
+            press(tab,i==2?"返回识别首页":labels[i],v->a.route(k==2?"tools":ids[k]));
             flex(nav,tab,-2);
         }
         a.root.setClipChildren(false);
         a.root.addView(nav,lp(-1,d(67)));
+        View topShade=new View(a);
+        topShade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+            new int[]{0x88041512,0x33041512,0x00041512}));
+        a.host.addView(topShade,at(-1,d(122),Gravity.TOP));
         curtain=text("正在打开相机…",14,0xffd9eae0,false);
         curtain.setBackgroundColor(Viewfinder.INK);
         curtain.setCompoundDrawablePadding(d(14));
@@ -156,34 +143,80 @@ final class CameraUi {
             if(r-l!=or-ol||b-t!=ob-ot)layout();
         });
     }
+    // The image may run behind the clock. Controls always clear system bars and cutouts.
+    private void edgePreview(){
+        Window window=a.getWindow();
+        window.setStatusBarColor(Color.TRANSPARENT);window.setNavigationBarColor(tile);
+        int flags=View.SYSTEM_UI_FLAG_LAYOUT_STABLE|View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN;
+        if(!night)flags|=View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        window.getDecorView().setSystemUiVisibility(flags);
+        if(Build.VERSION.SDK_INT>=30)window.setDecorFitsSystemWindows(false);
+        a.root.setOnApplyWindowInsetsListener((v,in)->{
+            if(Build.VERSION.SDK_INT>=30){
+                Insets p=in.getInsets(WindowInsets.Type.systemBars()|WindowInsets.Type.displayCutout());
+                topInset=p.top;
+                v.setPadding(p.left,0,p.right,p.bottom);
+            }else{
+                topInset=in.getSystemWindowInsetTop();
+                DisplayCutout cut=in.getDisplayCutout();
+                if(cut!=null)topInset=Math.max(topInset,cut.getSafeInsetTop());
+            }
+            if(ui!=null){ui.setPadding(0,topInset,0,0);ui.post(this::layout);}
+            return Build.VERSION.SDK_INT>=30?WindowInsets.CONSUMED:in.consumeSystemWindowInsets();
+        });
+    }
     void arrange(Configuration c){
-        if(head==null)return;
-        boolean portrait=c.screenHeightDp>c.screenWidthDp;
-        head.setVisibility(!portrait||c.screenHeightDp<480?View.GONE:View.VISIBLE);
-        nav.setVisibility(!portrait||c.screenHeightDp<520?View.GONE:View.VISIBLE);
+        if(nav==null)return;
+        boolean compact=c.screenHeightDp<510;
+        nav.setLayoutParams(lp(-1,d(compact?48:67)));
+        for(int i=0;i<tabs.size();i++){
+            LinearLayout tab=tabs.get(i);
+            boolean active=i==2;
+            int size=d(active?(compact?26:54):(compact?17:20));
+            tab.getChildAt(0).setLayoutParams(lp(size,size));
+            if(active){
+                int inset=d(compact?5:13);
+                tab.getChildAt(0).setPadding(inset,inset,inset,inset);
+                tab.setTranslationY(compact?0:-d(10));
+            }
+            TextView name=(TextView)tab.getChildAt(tab.getChildCount()-1);
+            name.setTextSize(compact?10:12);name.setLayoutParams(lp(-1,d(compact?14:18)));
+        }
         if(ui!=null)ui.post(this::layout);
     }
     private void layout(){
         if(sheet!=null&&sheet.isShowing())sheet.resize();
         if(bottom==null||ui.getWidth()==0||a.paused)return;
-        int w=ui.getWidth(),h=ui.getHeight();
+        int w=ui.getWidth(),h=ui.getHeight()-topInset;
         boolean shrunk=h<d(455),horizontal=w>h&&w>=d(490);
         boolean changed=shortView!=shrunk||wide!=horizontal;
         shortView=shrunk;wide=horizontal;
         int pos=Gravity.BOTTOM|(wide?Gravity.END:Gravity.CENTER_HORIZONTAL);
-        bottom.setLayoutParams(at(wide?Math.min(d(340),w/2):Math.min(w,d(535)),-2,pos));
+        int controlsWidth=wide?Math.min(d(340),w/2):Math.min(w,d(535));
+        bottom.setLayoutParams(at(controlsWidth,-2,pos));
+        int topWidth=wide?Math.min(d(350),w-controlsWidth):Math.min(d(420),w);
+        int sp=topWidth<d(285)?12:14;
+        quick.setTextSize(sp);single.setTextSize(sp);
+        modeBar.setLayoutParams(at(topWidth,-2,Gravity.TOP|(wide?Gravity.START:Gravity.CENTER_HORIZONTAL)));
+        modeBar.setPadding(d(12),d(wide?6:12),d(12),0);
+        FrameLayout.LayoutParams clock=at(-2,d(36),Gravity.TOP|Gravity.START);
+        clock.setMargins((wide?0:(w-topWidth)/2)+d(12),d(wide?60:69),0,0);
+        time.setLayoutParams(clock);
+        time.setMaxWidth(Math.min(d(152),w-d(175)));
+        a.assist.position(topInset,wide);
         caption.setVisibility(shortView?View.GONE:View.VISIBLE);
-        time.setVisibility(h<d(258)?View.GONE:View.VISIBLE);
-        bottom.setPadding(d(w<d(334)?10:16),d(5),d(w<d(334)?10:16),d(shortView?6:nav.getVisibility()==View.VISIBLE?24:13));
+        time.setVisibility(h<d(230)&&!wide?View.GONE:View.VISIBLE);
+        int edge=d(controlsWidth<d(334)?6:16);
+        bottom.setPadding(edge,0,edge,d(shortView?7:23));
         if(changed)fold();
     }
     void setup(){
         ui.removeAllViews();ui.setVisibility(View.VISIBLE);lastSaved=null;
         a.main.removeCallbacks(hide);
-        stops.clear();rail=null;panel=0;tool=null;clueStatus=null;last="";
+        if(panelZoom!=null)panelZoom.stop();panelZoom=null;panel=0;tool=null;clueStatus=null;last="";
         View shade=new View(a);
-        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00061f1a,0x6606241f,0xe605241f}));
-        ui.addView(shade,at(-1,d(248),Gravity.BOTTOM));
+        shade.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,new int[]{0x00061f1a,0x6308211c,0xd707211c}));
+        ui.addView(shade,at(-1,d(shortView?238:320),Gravity.BOTTOM));
         LinearLayout row=modeBar=a.line();
         row.setPadding(d(12),d(10),d(12),0);
         LinearLayout modes=a.line();modes.setBackground(bg(0xdde7efe4,16));
@@ -195,9 +228,9 @@ final class CameraUi {
         row.addView(modes,new LinearLayout.LayoutParams(0,d(48),1));
         modes.setMinimumWidth(0);
         gap(row,12,0);
-        row.addView(glassIcon("settings","相机设置",v->settings()),lp(d(44),d(44)));
+        row.addView(press(new CameraButtons(a,true),"相机设置",v->settings()),lp(d(44),d(44)));
         gap(row,7,0);
-        row.addView(glassIcon("minus","暂停取景",v->a.suspendView()),lp(d(44),d(44)));
+        row.addView(press(new CameraButtons(a,false),"暂停取景",v->a.suspendView()),lp(d(44),d(44)));
         ui.addView(row,at(Math.min(d(350),a.host.getWidth()>0?a.host.getWidth():d(350)),-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL));
         time=one("",12,WHITE,true);
         time.setPadding(d(10),0,d(10),0);time.setBackground(bg(GLASS,11));
@@ -261,10 +294,6 @@ final class CameraUi {
     private ImageView arrow(LinearLayout l){
         ImageView arrow=icon("chevron",WHITE);arrow.setRotation(180);gap(l,5,0);l.addView(arrow,lp(d(12),d(12)));return arrow;
     }
-    private ImageView glassIcon(String key,String label,View.OnClickListener tap){
-        ImageView v=icon(key,INK);v.setPadding(d(11),d(11),d(11),d(11));
-        v.setBackground(bg(0xdce7efe4,14));return press(v,label,tap);
-    }
     private Drawable shutter(boolean recording){
         GradientDrawable rim=bg(0x40172c24,40);rim.setStroke(d(2),WHITE);
         GradientDrawable core=bg(recording?0xffed6b52:0xfff3f6e6,recording?8:40);
@@ -300,22 +329,13 @@ final class CameraUi {
         if(label.contains("暂不可用")||label.contains("已暂停")||label.contains("未完成")||label.contains("不可用"))note(label);
     }
     void zoomChanged(){
-        if(rail!=null)rail.sync();
-        float nearest=Float.MAX_VALUE;TextView focus=null;
-        for(Map.Entry<Float,TextView> entry:stops.entrySet()){
-            float delta=Math.abs(entry.getKey()-a.zoom);
-            if(delta<nearest){nearest=delta;focus=entry.getValue();}
-        }
-        for(TextView t:stops.values()){
-            boolean active=t==focus&&nearest<.055f;
-            t.setSelected(active);t.setTextColor(active?LIME:WHITE);
-            t.setBackground(active?bg(0xe00b3329,22):null);
-        }
+        if(panelZoom!=null)panelZoom.sync();
     }
+    void stopZoom(){if(panelZoom!=null)panelZoom.stop();}
     void fold(){
         if(tool!=null){bottom.removeView(tool);tool=null;}
         if(clueArrow!=null){clueArrow.setRotation(180);zoomArrow.setRotation(180);}
-        rail=null;stops.clear();clueStatus=null;panel=0;
+        stopZoom();panelZoom=null;clueStatus=null;panel=0;
     }
     boolean collapse(){if(panel==0)return false;fold();return true;}
     private void toggle(int n){
@@ -327,19 +347,8 @@ final class CameraUi {
         if(n==1)zoomArrow.setRotation(0);else clueArrow.setRotation(0);
         LinearLayout box=stack();box.setClickable(true);
         if(n==1){
-            box.setPadding(d(7),d(4),d(7),0);box.setBackground(bg(0x85062720,18));
-            HorizontalScrollView viewport=new HorizontalScrollView(a);
-            viewport.setHorizontalScrollBarEnabled(false);viewport.setFillViewport(true);
-            LinearLayout ticks=a.line();
-            for(float stop:LensScale.stops(a.min,a.max)){
-                String label=String.format(Locale.US,stop==Math.rint(stop)?"%.0f×":"%.1f×",stop);
-                TextView t=one(label,13,WHITE,true);t.setMinWidth(d(46));
-                t.setPadding(d(4),0,d(4),0);stops.put(stop,t);
-                press(t,"变焦 "+label,v->a.setZoom(stop));
-                ticks.addView(t,new LinearLayout.LayoutParams(-2,d(38),1));
-            }
-            viewport.addView(ticks);box.addView(viewport,lp(-1,d(40)));
-            rail=new ZoomRail(a);box.addView(rail,lp(-1,d(43)));zoomChanged();
+            panelZoom=new ZoomPanel(a,this::fold);
+            box.addView(panelZoom,lp(-1,-2));
         }else{
             boolean sound=n==3;
             box.setBackground(bg(night?0xf5101f1d:0xf4f4f7ef,17));box.setPadding(d(7),d(6),d(7),d(6));
@@ -392,7 +401,7 @@ final class CameraUi {
         });
     }
     void beforePhoto(){
-        hide.run();
+        hide.run();stopZoom();
         if(panel!=1||shortView)fold();
     }
     void receipt(File file){
@@ -484,10 +493,12 @@ final class CameraUi {
         curtain.setText("取景已中断");curtain.setVisibility(View.VISIBLE);
     }
     void pause(){
+        stopZoom();
         if(a.shutter!=null)a.shutter.cancelLongPress();
         if(sheet!=null&&!a.showingTray)sheet.dismiss();
     }
     void dispose(){
+        stopZoom();
         if(sheet!=null){sheet.setOnDismissListener(null);sheet.dismiss();}
         a.main.removeCallbacks(hide);
     }

@@ -1,0 +1,97 @@
+{
+	auto_https off
+}
+
+:8080 {
+	redir /admin /admin/ 308
+	handle /admin/* {
+		request_body {
+			max_size 8KiB
+		}
+		header Cache-Control no-store
+		reverse_proxy 127.0.0.1:8200
+	}
+
+	handle /reading/* {
+		request_body {
+			max_size 2KiB
+		}
+		reverse_proxy 127.0.0.1:8200
+	}
+
+	@privacy path /privacy /privacy/
+	handle @privacy {
+		reverse_proxy 127.0.0.1:8200
+	}
+
+	@realtime path /api/v1/community/realtime/*
+	handle @realtime {
+		reverse_proxy 127.0.0.1:8200 {
+			flush_interval -1
+		}
+	}
+
+	@blocked path /api/v1/community/moderation /api/v1/community/moderation/* /api/v1/community/books/web/moderation/* /api/v1/community/books/*/web-review /api/v1/community/books/*/web-review/*
+	handle @blocked {
+		respond 404
+	}
+
+	@media path /api/v1/community/media /api/v1/community/account/showcase/cover
+	request_body @media {
+		max_size 25MiB
+	}
+	@clips path /api/v1/community/clips/audio /api/v1/community/clips/video
+	request_body @clips {
+		max_size 17MiB
+	}
+	@audioUpload path /api/v1/audio/analyses
+	request_body @audioUpload {
+		max_size 11MiB
+	}
+	@other not path /api/v1/community/media /api/v1/community/account/showcase/cover /api/v1/audio/analyses /api/v1/community/clips/audio /api/v1/community/clips/video
+	request_body @other {
+		max_size 7MB
+	}
+
+	@business path /healthz /readyz /api/v1/journal/* /api/v1/vision/auth/wechat /api/v1/observations /api/v1/observations/* /api/v1/community/* /api/v1/species /api/v1/species/* /api/v1/map/* /api/v2/observations /api/v2/observations/*
+	handle @business {
+		reverse_proxy 127.0.0.1:8200
+	}
+
+	handle /api/v1/photo/healthz {
+		rewrite * /healthz
+		reverse_proxy 127.0.0.1:8210
+	}
+	handle /api/v1/photo/readyz {
+		rewrite * /readyz
+		reverse_proxy 127.0.0.1:8210
+	}
+
+	handle /api/v1/audio/readyz {
+		rewrite * /readyz
+		reverse_proxy 127.0.0.1:8220
+	}
+	handle /api/v1/audio/analyses {
+		reverse_proxy 127.0.0.1:8220
+	}
+
+	handle /api/v1/vision/readyz {
+		rewrite * /readyz
+		reverse_proxy 127.0.0.1:18000
+	}
+	@review {
+		path /api/v1/vision/analyses
+		header X-Bird-Photo-Review 1
+	}
+	handle @review {
+		reverse_proxy 127.0.0.1:8210
+	}
+	@vision path /api/v1/vision/analyses /api/v1/vision/sessions /api/v1/vision/sessions/*
+	handle @vision {
+		reverse_proxy 127.0.0.1:18000
+	}
+
+	handle {
+		respond 404
+	}
+}

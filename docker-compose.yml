@@ -1,0 +1,119 @@
+# Bird Assistant (羽迹) 容器化编排配置
+# 默认模式（CPU / 离线演示与全链路接口验证）:
+#   cp .env.docker.example .env
+#   docker compose up -d --build
+#
+# 启用 NVIDIA GPU 真实视觉推理:
+#   docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+#
+# 可选启用 BirdNET 音频推理容器（需挂载模型文件至 ./models/birdnet）:
+#   docker compose --profile audio up -d --build
+
+services:
+  gateway:
+    image: caddy:2-alpine
+    container_name: bird-gateway
+    restart: unless-stopped
+    ports:
+      - "${BIRD_PORT:-8080}:8080"
+    volumes:
+      - ./deploy/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8080/privacy >/dev/null 2>&1 || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  bird-business:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: business
+    container_name: bird-business
+    restart: unless-stopped
+    network_mode: "service:gateway"
+    depends_on:
+      - gateway
+    environment:
+      BIRD_BUSINESS_DATABASE_PATH: /var/lib/bird-business/observations.sqlite3
+      BIRD_BUSINESS_ALLOW_ANONYMOUS: ${BIRD_ALLOW_ANONYMOUS:-false}
+      BIRD_BUSINESS_MOBILE_SIGNING_KEY: ${BIRD_MOBILE_SIGNING_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      BIRD_BUSINESS_ANDROID_LINK: ${BIRD_BUSINESS_ANDROID_LINK:-true}
+      BIRD_BUSINESS_ANDROID_NATIVE_AUTH: ${BIRD_BUSINESS_ANDROID_NATIVE_AUTH:-true}
+      BIRD_BUSINESS_ANDROID_RECOGNITION: ${BIRD_BUSINESS_ANDROID_RECOGNITION:-true}
+      BIRD_BUSINESS_OFFLINE_DISTRICTS: ${BIRD_BUSINESS_OFFLINE_DISTRICTS:-true}
+      BIRD_BUSINESS_VISION_UPSTREAM_PORT: "18000"
+      BIRD_BUSINESS_JOURNAL_WEB_ORIGIN: ${BIRD_BUSINESS_JOURNAL_WEB_ORIGIN:-}
+      BIRD_BUSINESS_WECHAT_APP_ID: ${BIRD_BUSINESS_WECHAT_APP_ID:-}
+      BIRD_BUSINESS_WECHAT_APP_SECRET: ${BIRD_BUSINESS_WECHAT_APP_SECRET:-}
+      BIRD_BUSINESS_TENCENT_MAP_KEY: ${BIRD_BUSINESS_TENCENT_MAP_KEY:-}
+      BIRD_BUSINESS_QWEN_API_KEY: ${BIRD_BUSINESS_QWEN_API_KEY:-}
+      DASHSCOPE_API_KEY: ${DASHSCOPE_API_KEY:-}
+    volumes:
+      - business-data:/var/lib/bird-business
+
+  bird-photo:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: photo
+    container_name: bird-photo
+    restart: unless-stopped
+    network_mode: "service:gateway"
+    depends_on:
+      - gateway
+    environment:
+      BIRD_BUSINESS_ALLOW_ANONYMOUS: ${BIRD_ALLOW_ANONYMOUS:-false}
+      BIRD_BUSINESS_MOBILE_SIGNING_KEY: ${BIRD_MOBILE_SIGNING_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      BIRD_DONGNIAO_API_KEY: ${BIRD_DONGNIAO_API_KEY:-}
+      BIRD_PHOTO_STATE_DIR: /var/lib/bird-photo
+    volumes:
+      - photo-data:/var/lib/bird-photo
+
+  bird-vision:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: vision-cpu
+    container_name: bird-vision
+    restart: unless-stopped
+    network_mode: "service:gateway"
+    depends_on:
+      - gateway
+    environment:
+      BIRD_VISION_ALLOW_ANONYMOUS: ${BIRD_ALLOW_ANONYMOUS:-false}
+      BIRD_VISION_MOBILE_SIGNING_KEY: ${BIRD_MOBILE_SIGNING_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      BIRD_VISION_DETECTOR_BACKEND: ${BIRD_VISION_DETECTOR_BACKEND:-mock}
+      BIRD_VISION_SPECIES_BACKEND: ${BIRD_VISION_SPECIES_BACKEND:-disabled}
+      BIRD_VISION_DEVICE: ${BIRD_VISION_DEVICE:-cpu}
+      BIRD_VISION_ALLOW_CPU_FALLBACK: ${BIRD_VISION_ALLOW_CPU_FALLBACK:-1}
+    volumes:
+      - vision-cache:/var/cache/bird-vision
+
+  bird-audio:
+    profiles: ["audio"]
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: audio
+    container_name: bird-audio
+    restart: unless-stopped
+    network_mode: "service:gateway"
+    depends_on:
+      - gateway
+    environment:
+      BIRD_AUDIO_ALLOW_ANONYMOUS: ${BIRD_ALLOW_ANONYMOUS:-false}
+      BIRD_AUDIO_MOBILE_SIGNING_KEY: ${BIRD_MOBILE_SIGNING_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}
+      BIRD_AUDIO_MODEL_PATH: /models/birdnet/Model_FP32.tflite
+    volumes:
+      - ./models/birdnet:/models/birdnet:ro
+
+volumes:
+  business-data:
+  photo-data:
+  vision-cache:
+  caddy-data:
+  caddy-config:

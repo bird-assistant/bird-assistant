@@ -1,0 +1,27 @@
+# NVIDIA GPU 覆盖编排（与 docker-compose.yml 组合使用）
+# 用法: docker compose -f docker-compose.yml -f docker-compose.gpu.yml up -d --build
+
+services:
+  bird-vision:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: vision-gpu
+    environment:
+      BIRD_VISION_DETECTOR_BACKEND: ultralytics
+      BIRD_VISION_SPECIES_BACKEND: openclip
+      BIRD_VISION_DEVICE: cuda
+      BIRD_VISION_ALLOW_CPU_FALLBACK: "0"
+      BIRD_VISION_DETECTION_HIGH_RESOLUTION_ENABLED: "true"
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    volumes:
+      - vision-cache:/var/cache/bird-vision
+      - ./models/vision:/app/backend/models:ro
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
